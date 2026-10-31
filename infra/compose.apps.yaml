@@ -1,0 +1,73 @@
+# Per-mode application stack. Run with:  docker compose -p citibike-<mode> -f infra/compose.apps.yaml ...
+# with CITIBIKE_MODE and WEB_PORT exported (see Makefile). Joins the shared infra network.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  collector:
+    image: citibike/app:py3.12
+    build: { context: ./python }
+    command: ["python", "-m", "citibike.streaming.collector", "--mode", "${CITIBIKE_MODE:?set CITIBIKE_MODE}"]
+    environment:
+      HADOOP_USER_NAME: citibike
+      WEBHDFS_URL: http://namenode:9870
+      KAFKA_BOOTSTRAP: kafka:9092
+      COLLECTOR_STATE_DIR: /var/lib/collector
+    volumes:
+      - "${PROJECT_DIR:?}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+      - "collector-state:/var/lib/collector"
+    user: "0:0"   # named volume ownership; process has no host access beyond the read-only mounts
+    mem_limit: 256m
+    restart: unless-stopped
+    stop_grace_period: 90s
+    logging: *logging
+    networks: [citibike]
+
+  streaming:
+    image: citibike/spark:3.5.9-j17
+    entrypoint: ["/opt/project/scripts/container/spark-submit.sh"]
+    command: ["/opt/project/src/citibike/streaming/stream_job.py", "--mode", "${CITIBIKE_MODE}"]
+    environment:
+      HADOOP_USER_NAME: citibike
+      PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:?}
+      SPARK_DRIVER_MEMORY: 768m
+      SPARK_EXECUTOR_MEMORY: 1g
+      SPARK_EXECUTOR_CORES: "1"
+      SPARK_CORES_MAX: "1"
+    volumes:
+      - "${PROJECT_DIR}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+      - "${PROJECT_DIR}/scripts:/opt/project/scripts:ro"
+    mem_limit: 1400m
+    restart: unless-stopped
+    logging: *logging
+    networks: [citibike]
+
+  web:
+    image: citibike/app:py3.12
+    command: ["streamlit", "run", "/opt/project/src/citibike/web/app.py", "--server.port", "8501",
+              "--server.address", "0.0.0.0", "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    environment:
+      CITIBIKE_MODE: ${CITIBIKE_MODE}
+      PG_HOST: postgres
+      PG_WEB_PASSWORD: ${PG_WEB_PASSWORD:?}
+      FRESHNESS_SECONDS: "300"
+    volumes:
+      - "${PROJECT_DIR}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-18501}:8501"   # loopback only (annarbor); no public exposure
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *logging
+    networks: [citibike]
+
+volumes:
+  collector-state: {}
+
+networks:
+  citibike:
+    external: true
+    name: citibike-net

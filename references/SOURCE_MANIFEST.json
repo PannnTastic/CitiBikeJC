@@ -1,0 +1,34 @@
+[
+  {
+    "file": "Proposal_CitiBike_BigData.pdf",
+    "sha256": "08f554e84d353906f740649279c5b7a1fed546caf46f88dab588a70eaaa16225",
+    "bytes": 751792,
+    "note": "Original proposal with team identities. NYC scope/old split superseded for pilot by active JC v1.1 addendum; PDF preserved unchanged.",
+    "pages": 10
+  },
+  {
+    "file": "Panduan_Proyek_Akhir_Analisis_Big_Data.pdf",
+    "sha256": "967ec8108d324b334f20a3418d9741ab43bbbe77ff45cf970dc24f7e1e6edb23",
+    "bytes": 291585,
+    "note": "Course guide supplied by user; all 7 pages read.",
+    "pages": 7
+  },
+  {
+    "file": "CitiBike_Pipeline.png",
+    "sha256": "80d4947743280c5a8b3b384b09deff998d182d629584d0cb95ed9cb0b1b97d14",
+    "bytes": 601988,
+    "note": "Original architecture reference; active JC diagram is diagrams/JC_Pipeline.mmd."
+  },
+  {
+    "file": "JC_SOURCE_AUDIT.json",
+    "sha256": "54c5732d60152e6ee5524eca3766e47a857f6526d0c3628c6a2f076d2ca01c5c",
+    "bytes": 5765,
+    "note": "Source precheck, not runtime pipeline proof."
+  },
+  {
+    "file": "JC_SOURCE_CHECK.txt",
+    "sha256": "15afc7b6208f7e12ed4046a1a6819cd0d18a44f8fd58aacf8560b652ea06dcaa",
+    "bytes": 1933,
+    "note": "Source precheck, not runtime pipeline proof."
+  }
+]

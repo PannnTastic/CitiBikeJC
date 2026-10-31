@@ -1,0 +1,5 @@
+ Container citibike-infra-spark-client-run-8968159801ea Creating 
+ Container citibike-infra-spark-client-run-8968159801ea Created 
+[2026-10-31T11:09:50.173591Z] JC-202501-citibike-tripdata.csv.zip: SKIPPED_VERIFIED_EXISTING sha256=85c2011b564d7b76…
+[2026-10-31T11:09:50.240710Z] JC-202501-citibike-tripdata.csv.zip: Bronze already holds verified identical archive -> SKIP (idempotent rerun)
+[2026-10-31T11:09:50.242659Z] done: archives=1 rows=50611 zip_bytes=1742971 csv_bytes=11081709 statuses={'2025-01': 'SKIPPED_VERIFIED_IDENTICAL'}

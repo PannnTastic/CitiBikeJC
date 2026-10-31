@@ -1,0 +1,28 @@
+SOURCE PRECHECK — 31 October 2026
+Method: public HTTP GET to GBFS discovery, three discovered feeds and one real JC archive.
+No Spark/Kafka/HDFS/model/web implementation was run. This is source feasibility evidence only.
+
+Shared GBFS station_information: 2,518 entries; station_status: 2,518 entries.
+Resolved system_regions: JC District=70, Hoboken District=311 at this observation.
+JC region: 78 metadata entries, all 78 have a station_status record; this includes inactive/
+zero-capacity possibilities. JC/HB short_name candidates combined: 109, not the JC-only count.
+Three HB candidates had missing region_id: region mapping is not complete for every station.
+Example Newport PATH: short_name JC066; station_id 66dd6721-0aca-11e7-82f6-3863bb44ef7c.
+Observed source timestamps and SHA256 hashes are in JC_SOURCE_AUDIT.json; counts may change.
+Historical sample JC-202609-citibike-tripdata.csv.zip: 3,713,499 ZIP bytes; 106,628 raw CSV rows;
+222 distinct nonempty endpoint station IDs. All 222 matched current GBFS short_name strings
+at this check (candidate match only; no geographic/temporal validity established).
+77 distinct IDs began JC and 31 began HB; other numerical IDs also occurred. This confirms
+why the archive prefix is not a geographic filter. No rows were asserted clean/eligible yet.
+Raw snapshots and full archive are not bundled in this plan; hash/URL/member-schema evidence
+supports refetch. Repeat bounded checks on the actual target runtime and preserve raw inputs.
+
+Official documentation:
+https://citibikenyc.com/system-data
+https://citibikenyc.com/nj
+https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json
+https://www.hobokennj.gov/resources/bike-share
+
+S3 listing size audit (earlier in this conversation, same date):
+JC-2025: 12 archives, 35,255,424 bytes. JC-2026 through September: 9 archives, 26,291,783 bytes.
+Combined 61,547,207 bytes. Expanded CSV and scoped dataset sizes have not been measured here.

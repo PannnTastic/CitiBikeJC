@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ docker\ run\ --rm\ -v\ \"\$\(pwd\)\":/opt/project\ -w\ /opt/project\ -e\ CITIBIKE_RUN_ID\ --user\ \"\$\(id\ -u\):\$\(id\ -g\)\"\ python:3.12.16-slim-bookworm\ python\ -I\ scripts/pilot/source_pilot.py 

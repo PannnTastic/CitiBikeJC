@@ -1,0 +1,37 @@
+{
+  "run_id": null,
+  "phase": null,
+  "execution_status": "NOT_STARTED",
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "command_sanitized": null,
+  "working_directory": null,
+  "exit_code": null,
+  "git_commit": null,
+  "config_sha256": null,
+  "dependency_lock": null,
+  "input_manifests": [],
+  "outputs": [],
+  "counts": {
+    "input_rows": null,
+    "retained_rows": null,
+    "excluded_unique_rows": null,
+    "duplicates": null,
+    "unmatched_station_ids": null
+  },
+  "metrics": {},
+  "resource_usage": {
+    "wall_seconds": null,
+    "peak_memory_bytes": null,
+    "disk_written_bytes": null
+  },
+  "checks": [],
+  "log_paths": [],
+  "blocker_ids": [],
+  "notes": "Fill only from an actual execution. NULL means not measured, not zero.",
+  "scope_id": null,
+  "mode": null,
+  "source_months": [],
+  "station_allowlist_version": null,
+  "acceptance_checks": []
+}

@@ -1,0 +1,223 @@
+historical_id,id_class,historical_name,n_names,start_trips,end_trips,match,gbfs_station_id,gbfs_name,name_equal,distance_m,gbfs_region_id,gbfs_region_name,capacity_now
+4157.10,numeric_decimal,Bergen St & Vanderbilt Ave,1,0,1,short_name_unique,8caf71df-76c3-43fb-be98-d555d2291460,Bergen St & Vanderbilt Ave,True,0.0,71,NYC District,27
+4528.03,numeric_decimal,Lafayette Ave & Franklin Ave,1,0,1,short_name_unique,1965202298784063998,Lafayette Ave & Franklin Ave,True,0.0,71,NYC District,27
+4614.04,numeric_decimal,Atlantic Ave & Furman St,1,0,1,short_name_unique,66dbef15-0aca-11e7-82f6-3863bb44ef7c,Atlantic Ave & Furman St,True,0.0,71,NYC District,55
+4628.05,numeric_decimal,Willoughby St & Fleet St,1,0,1,short_name_unique,66db3d2a-0aca-11e7-82f6-3863bb44ef7c,Willoughby St & Fleet St,True,0.0,71,NYC District,62
+4821.03,numeric_decimal,Sands St & Jay St,1,0,2,short_name_unique,4543214c-c9d4-4f20-9cd9-dd05cc365931,Sands St & Jay St,True,0.0,71,NYC District,48
+4832.07,numeric_decimal,Central Ave & Melrose St,1,0,1,short_name_unique,75352ab4-8a31-4926-8b59-048a9e506452,Central Ave & Melrose St,True,0.0,71,NYC District,17
+4895.03,numeric_decimal,Front St & Jay St,1,0,1,short_name_unique,9505c2b7-0c3a-4791-8471-d2092a86291f,Front St & Jay St,True,0.0,71,NYC District,24
+4953.04,numeric_decimal,South St & Gouverneur Ln,1,0,2,short_name_unique,66db75cc-0aca-11e7-82f6-3863bb44ef7c,South St & Gouverneur Ln,True,0.0,71,NYC District,43
+4993.02,numeric_decimal,Pearl St & Hanover Square,1,0,3,short_name_unique,66dbf667-0aca-11e7-82f6-3863bb44ef7c,Pearl St & Hanover Square,True,0.0,71,NYC District,68
+4993.13,numeric_decimal,Old Slip & South St,1,0,1,short_name_unique,ff2869f0-4381-4cf3-863e-a0d776ec53b4,Old Slip & South St,True,0.0,71,NYC District,93
+4993.15,numeric_decimal,Water St & Gouverneur Ln,1,0,1,short_name_unique,8ec47777-852d-4059-a5ea-12eef71a9606,Water St & Gouverneur Ln,True,0.0,71,NYC District,37
+5105.01,numeric_decimal,Liberty St & Broadway,1,0,2,short_name_unique,66db3583-0aca-11e7-82f6-3863bb44ef7c,Liberty St & Broadway,True,0.0,71,NYC District,67
+5114.06,numeric_decimal,West Thames St,1,0,1,short_name_unique,66dbcbbc-0aca-11e7-82f6-3863bb44ef7c,West Thames St,True,0.0,71,NYC District,73
+5114.08,numeric_decimal,South End Ave & Albany St,1,0,3,short_name_unique,1794096824496960148,South End Ave & Albany St,True,0.0,71,NYC District,45
+5137.10,numeric_decimal,Spruce St & Nassau St,1,0,2,short_name_unique,66db3898-0aca-11e7-82f6-3863bb44ef7c,Spruce St & Nassau St,True,0.0,71,NYC District,34
+5137.11,numeric_decimal,Fulton St & William St,1,0,4,short_name_unique,66db7637-0aca-11e7-82f6-3863bb44ef7c,Fulton St & William St,True,0.0,71,NYC District,43
+5145.02,numeric_decimal,Albany St & Greenwich St,1,0,8,short_name_unique,3e9e50cc-f336-439f-bd0b-dec5499c038d,Albany St & Greenwich St,True,0.0,71,NYC District,46
+5175.08,numeric_decimal,Fulton St & Broadway,1,0,1,short_name_unique,66db79a3-0aca-11e7-82f6-3863bb44ef7c,Fulton St & Broadway,True,0.0,71,NYC District,49
+5184.08,numeric_decimal,West St & Liberty St,1,0,4,short_name_unique,3b530cff-dd26-4cfd-b570-a85fd53354fe,West St & Liberty St,True,0.0,71,NYC District,48
+5238.05,numeric_decimal,St James Pl & Oliver St,1,0,1,short_name_unique,66db7152-0aca-11e7-82f6-3863bb44ef7c,St James Pl & Oliver St,True,0.0,71,NYC District,48
+5247.10,numeric_decimal,Reade St & Broadway,1,0,1,short_name_unique,66db90f1-0aca-11e7-82f6-3863bb44ef7c,Reade St & Broadway,True,0.0,71,NYC District,62
+5270.05,numeric_decimal,Pike St & E Broadway,1,0,1,short_name_unique,66db6889-0aca-11e7-82f6-3863bb44ef7c,Pike St & E Broadway,True,0.0,71,NYC District,34
+5288.09,numeric_decimal,Warren St & W Broadway,1,0,1,short_name_unique,66db3053-0aca-11e7-82f6-3863bb44ef7c,Warren St & W Broadway,True,0.0,71,NYC District,71
+5297.02,numeric_decimal,Vesey Pl & River Terrace,1,0,40,short_name_unique,66db8d89-0aca-11e7-82f6-3863bb44ef7c,Vesey Pl & River Terrace,True,0.0,71,NYC District,57
+5329.09,numeric_decimal,Murray St & West St (NW Corner),1,0,3,short_name_unique,2239346024496294782,Murray St & West St (NW Corner),True,0.0,71,NYC District,74
+5329.13,numeric_decimal,Murray St & West St (NE Corner),1,0,2,short_name_unique,2254550579741656756,Murray St & West St (NE Corner),True,0.0,71,NYC District,61
+5359.10,numeric_decimal,Hudson St & Reade St,1,0,1,short_name_unique,66db2e3a-0aca-11e7-82f6-3863bb44ef7c,Hudson St & Reade St,True,0.0,71,NYC District,55
+5359.12,numeric_decimal,Duane St & Hudson St,1,0,2,short_name_unique,1b038e21-e199-4c47-bef0-f4bcdc06b73b,Duane St & Hudson St,True,0.0,71,NYC District,44
+5368.03,numeric_decimal,River Ter & Warren St,1,0,7,short_name_unique,a6492ad5-d13e-48b0-a0d5-08e60ad93e53,River Ter & Warren St,True,0.0,71,NYC District,69
+5379.10,numeric_decimal,N 6 St & Bedford Ave,1,0,1,short_name_unique,66dd039b-0aca-11e7-82f6-3863bb44ef7c,N 6 St & Bedford Ave,True,0.0,71,NYC District,48
+5411.10,numeric_decimal,Driggs Ave & N 12 St,1,0,2,short_name_unique,2256067489208956714,Driggs Ave & N 12 St,True,0.0,71,NYC District,39
+5419.04,numeric_decimal,N 5 St & Wythe Ave,1,0,1,short_name_unique,1786697003367719132,N 5 St & Wythe Ave,True,0.0,71,NYC District,39
+5450.04,numeric_decimal,N 12 St & Bedford Ave,1,0,5,short_name_unique,66dd1846-0aca-11e7-82f6-3863bb44ef7c,N 12 St & Bedford Ave,True,0.0,71,NYC District,47
+5470.10,numeric_decimal,Greenwich St & Hubert St,1,0,2,short_name_unique,66de867e-0aca-11e7-82f6-3863bb44ef7c,Greenwich St & Hubert St,True,0.0,71,NYC District,35
+5470.12,numeric_decimal,North Moore St & Greenwich St,1,0,3,short_name_unique,c1e24edf-7192-433f-8d38-be5b6b3647c5,North Moore St & Greenwich St,True,0.0,71,NYC District,29
+5492.05,numeric_decimal,Cleveland Pl & Spring St,1,0,2,short_name_unique,66db2fd0-0aca-11e7-82f6-3863bb44ef7c,Cleveland Pl & Spring St,True,0.0,71,NYC District,33
+5509.02,numeric_decimal,Washington St & Laight St,1,0,3,short_name_unique,9b0c2c99-214f-4e15-b476-1626c03a9e4e,Washington St & Laight St,True,0.0,71,NYC District,63
+5520.09,numeric_decimal,N 15 St & Wythe Ave,1,0,2,short_name_unique,66dd1ad8-0aca-11e7-82f6-3863bb44ef7c,N 15 St & Wythe Ave,True,0.0,71,NYC District,54
+5539.06,numeric_decimal,Laight St & Hudson St,1,0,4,short_name_unique,66db402c-0aca-11e7-82f6-3863bb44ef7c,Laight St & Hudson St,True,0.0,71,NYC District,87
+5550.05,numeric_decimal,Bedford Ave & Nassau Ave,1,0,1,short_name_unique,66dd1bf3-0aca-11e7-82f6-3863bb44ef7c,Bedford Ave & Nassau Ave,True,0.0,71,NYC District,49
+5561.08,numeric_decimal,Lafayette St & Jersey St,1,0,5,short_name_unique,66de6dc1-0aca-11e7-82f6-3863bb44ef7c,Lafayette St & Jersey St,True,0.0,71,NYC District,60
+5679.08,numeric_decimal,Bleecker St & Crosby St,1,0,2,short_name_unique,412c1416-d15b-4e6a-9691-da4c3cc0d0d2,Bleecker St & Crosby St,True,0.0,71,NYC District,63
+5687.04,numeric_decimal,MacDougal St & Prince St,1,0,1,short_name_unique,66db2afe-0aca-11e7-82f6-3863bb44ef7c,MacDougal St & Prince St,True,0.0,71,NYC District,56
+5696.03,numeric_decimal,Pier 40 - Hudson River Park,1,0,2,short_name_unique,66ddbdb1-0aca-11e7-82f6-3863bb44ef7c,Pier 40 - Hudson River Park,True,0.0,71,NYC District,23
+5721.01,numeric_decimal,Sullivan St & Washington Sq,1,0,1,short_name_unique,66db9845-0aca-11e7-82f6-3863bb44ef7c,Sullivan St & Washington Sq,True,0.0,71,NYC District,57
+5721.14,numeric_decimal,LaGuardia Pl & W 3 St,1,0,1,short_name_unique,66db3273-0aca-11e7-82f6-3863bb44ef7c,LaGuardia Pl & W 3 St,True,0.0,71,NYC District,51
+5772.05,numeric_decimal,Morton St & Greenwich St,1,0,1,short_name_unique,549b5bc4-b949-4eeb-8ffb-2215e1e49892,Morton St & Greenwich St,True,0.0,71,NYC District,56
+5854.09,numeric_decimal,1 Ave & E 18 St,1,0,2,short_name_unique,66dc8f1f-0aca-11e7-82f6-3863bb44ef7c,1 Ave & E 18 St,True,0.0,71,NYC District,54
+5922.07,numeric_decimal,Perry St & Bleecker St,1,0,1,short_name_unique,66db3fc9-0aca-11e7-82f6-3863bb44ef7c,Perry St & Bleecker St,True,0.0,71,NYC District,35
+5971.08,numeric_decimal,E 20 St & 2 Ave,1,0,1,short_name_unique,66dc259a-0aca-11e7-82f6-3863bb44ef7c,E 20 St & 2 Ave,True,0.0,71,NYC District,84
+6039.06,numeric_decimal,Washington St & Gansevoort St,1,0,2,short_name_unique,66dbf215-0aca-11e7-82f6-3863bb44ef7c,Washington St & Gansevoort St,True,0.0,71,NYC District,51
+6055.08,numeric_decimal,E 20 St & Park Ave,1,0,1,short_name_unique,66dc7773-0aca-11e7-82f6-3863bb44ef7c,E 20 St & Park Ave,True,0.0,71,NYC District,45
+6072.06,numeric_decimal,Greenwich Ave & 8 Ave,1,0,1,short_name_unique,66db631c-0aca-11e7-82f6-3863bb44ef7c,Greenwich Ave & 8 Ave,True,0.0,71,NYC District,75
+6115.06,numeric_decimal,Hudson St & W 13 St,1,0,1,short_name_unique,0c923abb-298a-4a47-b132-9fae73cc59e6,Hudson St & W 13 St,True,0.0,71,NYC District,0
+6157.04,numeric_decimal,10 Ave & W 14 St,1,0,2,short_name_unique,116dbc02-a3c1-4b65-9f73-2a09a2aa1379,10 Ave & W 14 St,True,0.0,71,NYC District,81
+6173.08,numeric_decimal,Broadway & W 25 St,1,0,2,short_name_unique,daefc84c-1b16-4220-8e1f-10ea4866fdc7,Broadway & W 25 St,True,0.0,71,NYC District,109
+6215.04,numeric_decimal,W 25 St & 6 Ave,1,0,2,short_name_unique,66dc2995-0aca-11e7-82f6-3863bb44ef7c,W 25 St & 6 Ave,True,0.0,71,NYC District,51
+6224.03,numeric_decimal,W 22 St & 8 Ave,1,0,1,short_name_unique,66dc209c-0aca-11e7-82f6-3863bb44ef7c,W 22 St & 8 Ave,True,0.0,71,NYC District,66
+6230.04,numeric_decimal,FDR Drive & E 35 St,1,0,1,short_name_unique,66dc7659-0aca-11e7-82f6-3863bb44ef7c,FDR Drive & E 35 St,True,0.0,71,NYC District,123
+6233.04,numeric_decimal,Pier 61 at Chelsea Piers,1,0,5,short_name_unique,1929504694747056164,Pier 61 at Chelsea Piers,True,0.0,71,NYC District,43
+6233.05,numeric_decimal,W 16 St & The High Line,1,0,1,short_name_unique,66db3606-0aca-11e7-82f6-3863bb44ef7c,W 16 St & The High Line,True,0.0,71,NYC District,0
+6239.08,numeric_decimal,E 31 St & 3 Ave,1,0,1,short_name_unique,66dc3e89-0aca-11e7-82f6-3863bb44ef7c,E 31 St & 3 Ave,True,0.0,71,NYC District,65
+6280.12,numeric_decimal,E 32 St & Park Ave,1,0,1,short_name_unique,66dc3a1a-0aca-11e7-82f6-3863bb44ef7c,E 32 St & Park Ave,True,0.0,71,NYC District,55
+6306.01,numeric_decimal,W 20 St & 10 Ave,1,0,1,short_name_unique,55ccb271-7035-422e-bee1-20e84caa0217,W 20 St & 10 Ave,True,0.0,71,NYC District,49
+6432.09,numeric_decimal,Park Ave & E 42 St,1,0,1,short_name_unique,66dc8025-0aca-11e7-82f6-3863bb44ef7c,Park Ave & E 42 St,True,0.0,71,NYC District,83
+6432.11,numeric_decimal,E 40 St & Park Ave,1,0,2,short_name_unique,c638ec67-9ac0-416f-944f-619926144931,E 40 St & Park Ave,True,0.0,71,NYC District,123
+6459.07,numeric_decimal,W 30 St & 10 Ave,1,0,2,short_name_unique,e51c8b72-460f-41c2-a5ca-de85d3f46a30,W 30 St & 10 Ave,True,0.0,71,NYC District,56
+6464.08,numeric_decimal,E 45 St & 3 Ave,1,0,1,short_name_unique,66dc17df-0aca-11e7-82f6-3863bb44ef7c,E 45 St & 3 Ave,True,0.0,71,NYC District,46
+6483.06,numeric_decimal,W 36 St & 7 Ave,1,0,1,short_name_unique,d7c56fef-1bf9-4315-85af-8638c534b402,W 36 St & 7 Ave,True,0.0,71,NYC District,38
+6492.04,numeric_decimal,W 33 St & 10 Ave,1,0,1,short_name_unique,e3470e29-934c-41f1-8fe7-82135ed2d620,W 33 St & 10 Ave,True,0.0,71,NYC District,61
+6492.08,numeric_decimal,9 Ave & W 33 St,1,0,7,short_name_unique,1869743938848725856,9 Ave & W 33 St,True,0.0,71,NYC District,94
+6498.10,numeric_decimal,E 47 St & 2 Ave,1,0,1,short_name_unique,66db32fb-0aca-11e7-82f6-3863bb44ef7c,E 47 St & 2 Ave,True,0.0,71,NYC District,102
+6517.08,numeric_decimal,W 42 St & 6 Ave,1,0,1,short_name_unique,2c366f4b-8319-41bf-ab8e-2fba3a952feb,W 42 St & 6 Ave,True,0.0,71,NYC District,54
+6526.01,numeric_decimal,W 35 St & 8 Ave,1,0,1,short_name_unique,96e72113-3681-4d19-88bb-032e76720093,W 35 St & 8 Ave,True,0.0,71,NYC District,45
+6535.04,numeric_decimal,W 34 St & Hudson Blvd E,1,0,9,short_name_unique,cb05443c-e68e-48f7-8d17-35353fa19d4d,W 34 St & Hudson Blvd E,True,0.0,71,NYC District,57
+6535.05,numeric_decimal,10 Ave & W 34 St,1,0,1,short_name_unique,2171919049376995084,10 Ave & W 34 St,True,0.0,71,NYC District,33
+6541.03,numeric_decimal,E 48 St & 3 Ave,1,0,2,short_name_unique,66db3997-0aca-11e7-82f6-3863bb44ef7c,E 48 St & 3 Ave,True,0.0,71,NYC District,78
+6551.02,numeric_decimal,W 44 St & 5 Ave,1,0,1,short_name_unique,66dc48ef-0aca-11e7-82f6-3863bb44ef7c,W 44 St & 5 Ave,True,0.0,71,NYC District,68
+6560.14,numeric_decimal,W 40 St & 7 Ave,1,0,1,short_name_unique,f72a253f-3cef-4da8-9591-0cbd3a692162,W 40 St & 7 Ave,True,0.0,71,NYC District,45
+6569.09,numeric_decimal,W 35 St & 9 Ave,1,0,1,short_name_unique,05c5e17c-7aa9-49b7-9da3-9db4858ec1fc,W 35 St & 9 Ave,True,0.0,71,NYC District,32
+6578.01,numeric_decimal,W 34 St & 11 Ave,1,0,18,short_name_unique,66dc8382-0aca-11e7-82f6-3863bb44ef7c,W 34 St & 11 Ave,True,0.0,71,NYC District,80
+6602.03,numeric_decimal,W 41 St & 8 Ave,1,0,2,short_name_unique,66dc3f08-0aca-11e7-82f6-3863bb44ef7c,W 41 St & 8 Ave,True,0.0,71,NYC District,105
+6611.02,numeric_decimal,W 37 St & 10 Ave,1,0,2,short_name_unique,66dc1d80-0aca-11e7-82f6-3863bb44ef7c,W 37 St & 10 Ave,True,0.0,71,NYC District,39
+6611.07,numeric_decimal,Hudson Blvd W & W 36 St,1,0,6,short_name_unique,88c1303b-3349-4591-bf08-c7e40cf3537a,Hudson Blvd W & W 36 St,True,0.0,71,NYC District,47
+6617.02,numeric_decimal,E 53 St & 3 Ave,1,0,1,short_name_unique,66dea7b5-0aca-11e7-82f6-3863bb44ef7c,E 53 St & 3 Ave,True,0.0,71,NYC District,41
+6617.09,numeric_decimal,E 53 St & Lexington Ave,1,0,5,short_name_unique,66dbcdfc-0aca-11e7-82f6-3863bb44ef7c,E 53 St & Lexington Ave,True,0.0,71,NYC District,57
+6626.11,numeric_decimal,W 48 St & Rockefeller Plaza,1,0,1,short_name_unique,d29ea280-8b64-4a35-b12b-245525ae2a3a,W 48 St & Rockefeller Plaza,True,0.0,71,NYC District,57
+6650.07,numeric_decimal,E 55 St & 2 Ave,1,0,1,short_name_unique,66dbe7b6-0aca-11e7-82f6-3863bb44ef7c,E 55 St & 2 Ave,True,0.0,71,NYC District,29
+6659.01,numeric_decimal,E 51 St & Lexington Ave,1,0,1,short_name_unique,66dc81ce-0aca-11e7-82f6-3863bb44ef7c,E 51 St & Lexington Ave,True,0.0,71,NYC District,0
+6676.02,numeric_decimal,W 45 St & 8 Ave,1,0,1,short_name_unique,66dca682-0aca-11e7-82f6-3863bb44ef7c,W 45 St & 8 Ave,True,0.0,71,NYC District,65
+6691.11,numeric_decimal,E 56 St & 3 Ave,1,0,1,short_name_unique,66dc28bd-0aca-11e7-82f6-3863bb44ef7c,E 56 St & 3 Ave,True,0.0,71,NYC District,79
+6700.01,numeric_decimal,W 52 St & 5 Ave,1,0,1,short_name_unique,66dc80b4-0aca-11e7-82f6-3863bb44ef7c,W 52 St & 5 Ave,True,0.0,71,NYC District,61
+6717.01,numeric_decimal,W 44 St & 9 Ave,1,0,1,short_name_unique,2227531312359792274,W 44 St & 9 Ave,True,0.0,71,NYC District,31
+6740.01,numeric_decimal,W 52 St & 6 Ave,1,0,1,short_name_unique,66de8a86-0aca-11e7-82f6-3863bb44ef7c,W 52 St & 6 Ave,True,0.0,71,NYC District,59
+6747.07,numeric_decimal,8 Ave & W 49 St,1,0,1,short_name_unique,053312f2-e77e-4674-b28b-ad357fbcb4ee,8 Ave & W 49 St,True,0.0,71,NYC District,65
+6753.08,numeric_decimal,1 Ave & E 62 St,1,0,1,short_name_unique,66dd4356-0aca-11e7-82f6-3863bb44ef7c,1 Ave & E 62 St,True,0.0,71,NYC District,45
+6756.05,numeric_decimal,W 44 St & 11 Ave,1,0,1,short_name_unique,2c321ea3-e1dd-4d32-be70-bd158fe1f568,W 44 St & 11 Ave,True,0.0,71,NYC District,79
+6765.01,numeric_decimal,12 Ave & W 40 St,1,0,4,short_name_unique,66dc7d58-0aca-11e7-82f6-3863bb44ef7c,12 Ave & W 40 St,True,0.0,71,NYC District,76
+6809.07,numeric_decimal,W 56 St & 6 Ave,1,0,1,short_name_unique,66dbc551-0aca-11e7-82f6-3863bb44ef7c,W 56 St & 6 Ave,True,0.0,71,NYC District,54
+6822.09,numeric_decimal,1 Ave & E 68 St,1,0,1,short_name_unique,66dd42eb-0aca-11e7-82f6-3863bb44ef7c,1 Ave & E 68 St,True,0.0,71,NYC District,63
+6839.04,numeric_decimal,E 58 St & Madison Ave,1,0,2,short_name_unique,66dea6e1-0aca-11e7-82f6-3863bb44ef7c,E 58 St & Madison Ave,True,0.0,71,NYC District,66
+6884.03,numeric_decimal,W 56 St & 8 Ave,1,0,1,short_name_unique,c042a307-2d7d-4ee9-95b7-a7505a3428c2,W 56 St & 8 Ave,True,0.0,71,NYC District,50
+6884.06,numeric_decimal,8 Ave & W 55 St,1,0,2,short_name_unique,2208187693892730258,8 Ave & W 55 St,True,0.0,71,NYC District,71
+6889.12,numeric_decimal,E 72 St & York Ave,1,0,9,short_name_unique,66dd491c-0aca-11e7-82f6-3863bb44ef7c,E 72 St & York Ave,True,0.0,71,NYC District,29
+6920.05,numeric_decimal,W 54 St & 9 Ave,1,0,1,short_name_unique,1888015107269225164,W 54 St & 9 Ave,True,0.0,71,NYC District,44
+6948.10,numeric_decimal,Broadway & W 58 St,1,0,2,short_name_unique,66dc2238-0aca-11e7-82f6-3863bb44ef7c,Broadway & W 58 St,True,0.0,71,NYC District,79
+6991.12,numeric_decimal,E 75 St & 3 Ave,1,0,1,short_name_unique,66dd3fc3-0aca-11e7-82f6-3863bb44ef7c,E 75 St & 3 Ave,True,0.0,71,NYC District,41
+7023.04,numeric_decimal,W 59 St & 10 Ave,1,0,1,short_name_unique,66dc0dab-0aca-11e7-82f6-3863bb44ef7c,W 59 St & 10 Ave,True,0.0,71,NYC District,117
+7116.04,numeric_decimal,W 67 St & Broadway,1,0,2,short_name_unique,66dd4a52-0aca-11e7-82f6-3863bb44ef7c,W 67 St & Broadway,True,0.0,71,NYC District,31
+7149.05,numeric_decimal,Amsterdam Ave & W 66 St,1,0,1,short_name_unique,66de1a8a-0aca-11e7-82f6-3863bb44ef7c,Amsterdam Ave & W 66 St,True,0.0,71,NYC District,28
+7243.04,numeric_decimal,E 84 St & Park Ave,1,0,1,short_name_unique,66dd448f-0aca-11e7-82f6-3863bb44ef7c,E 84 St & Park Ave,True,0.0,71,NYC District,45
+7524.16,numeric_decimal,Riverside Dr & W 91 St,1,0,1,short_name_unique,66de871c-0aca-11e7-82f6-3863bb44ef7c,Riverside Dr & W 91 St,True,0.0,71,NYC District,59
+7627.10,numeric_decimal,Lenox Ave & W 115 St,1,0,1,short_name_unique,897e8739-ee1d-4b2e-b151-ad7e64e87697,Lenox Ave & W 115 St,True,0.0,71,NYC District,31
+7682.01,numeric_decimal,Park Ave & E 124 St,1,0,1,short_name_unique,66880044-5411-4143-af39-eaa0a0fd0528,Park Ave & E 124 St,True,0.0,71,NYC District,36
+HB101,HB,Hoboken Terminal - Hudson St & Hudson Pl,1,1694,1693,short_name_unique,cbc48689-7805-49dd-9669-5471f4b7b6fb,Hoboken Terminal - Hudson St & Hudson Pl,True,0.0,311,Hoboken District,24
+HB103,HB,South Waterfront Walkway - Sinatra Dr & 1 St,1,1613,1531,short_name_unique,0bb12c94-efdb-40ac-98fe-9521ba373b57,South Waterfront Walkway - Sinatra Dr & 1 St,True,0.0,311,Hoboken District,30
+HB105,HB,City Hall - Washington St & 1 St,1,1676,1686,short_name_unique,537a2f47-26a3-4776-ba9d-e2acd2ffbee1,City Hall - Washington St & 1 St,True,0.0,311,Hoboken District,8
+HB107,HB,Hudson Pl & Hoboken Terminal,1,3623,3468,short_name_unique,2245653996122222312,Hudson Pl & Hoboken Terminal,True,0.0,311,Hoboken District,42
+HB201,HB,12 St & Sinatra Dr N,1,2010,1994,short_name_unique,bd6f422b-d7ae-4d7e-9261-653fdd8e6888,12 St & Sinatra Dr N,True,0.0,311,Hoboken District,28
+HB202,HB,14 St Ferry - 14 St & Shipyard Ln,1,2218,2177,short_name_unique,4a48175b-c239-4d5e-b1b8-03eda4239678,14 St Ferry - 14 St & Shipyard Ln,True,0.0,311,Hoboken District,32
+HB203,HB,Bloomfield St & 15 St,1,1394,1404,short_name_unique,d09709d2-e119-48c4-aa22-29432a13a35a,Bloomfield St & 15 St,True,0.0,311,Hoboken District,14
+HB301,HB,4 St & Grand St,1,1266,1253,short_name_unique,3d1db3fa-1df5-46c8-baf3-619b729f5bda,4 St & Grand St,True,0.0,311,Hoboken District,18
+HB302,HB,6 St & Grand St,1,790,778,short_name_unique,9d344652-976b-4c2d-bede-2ef19b0fbf13,6 St & Grand St,True,0.0,311,Hoboken District,18
+HB303,HB,Clinton St & 7 St,1,1597,1589,short_name_unique,21c4a77d-b1ae-4262-b143-087fd14a07b8,Clinton St & 7 St,True,0.0,311,Hoboken District,18
+HB304,HB,7 St & Monroe St,1,1187,1172,short_name_unique,7478be11-37d8-49b1-a253-f0810045f6ff,7 St & Monroe St,True,0.0,311,Hoboken District,22
+HB305,HB,9 St HBLR - Jackson St & 8 St,1,1535,1571,short_name_unique,681a8bdb-65ff-4078-a5de-74927502da4e,9 St HBLR - Jackson St & 8 St,True,0.0,311,Hoboken District,18
+HB401,HB,Southwest Park - Jackson St & Observer Hwy,1,1427,1426,short_name_unique,5f798c51-5d8b-4add-9f81-341f54a82ffa,Southwest Park - Jackson St & Observer Hwy,True,0.0,311,Hoboken District,20
+HB402,HB,Madison St & 1 St,1,1478,1455,short_name_unique,c32d6965-4fae-4f1f-a5f2-7f2ef5f439fc,Madison St & 1 St,True,0.0,311,Hoboken District,21
+HB404,HB,Mama Johnson Field - 4 St & Jackson St,1,767,757,short_name_unique,ded4386f-9f69-43c6-a566-4511920c3e39,Mama Johnson Field - 4 St & Jackson St,True,0.0,311,Hoboken District,16
+HB407,HB,Adams St & 2 St,1,1102,1092,short_name_unique,3371df76-39db-43ab-b3d6-fac0be55311f,Adams St & 2 St,True,0.0,311,Hoboken District,15
+HB408,HB,Marshall St & 2 St,1,1295,1307,short_name_unique,46813ecf-8df4-4c8f-9579-0179e0b36ba6,Marshall St & 2 St,True,0.0,311,Hoboken District,18
+HB409,HB,Clinton St & Newark St,1,1194,1193,short_name_unique,8ae0bf30-9979-461e-a947-2dd89f293b40,Clinton St & Newark St,True,0.0,311,Hoboken District,14
+HB501,HB,Columbus Park - Clinton St & 9 St,1,1972,1956,short_name_unique,fadf00cf-d84a-49e8-9607-c67154915412,Columbus Park - Clinton St & 9 St,True,0.0,311,Hoboken District,26
+HB502,HB,11 St & Washington St,1,2098,2091,short_name_unique,f417d8da-0f15-49b0-9e3c-3c3e55c2691d,11 St & Washington St,True,0.0,311,Hoboken District,24
+HB503,HB,Madison St & 10 St,1,1057,1064,short_name_unique,e385c162-6a1a-4e7a-90c1-45d5b6fa1195,Madison St & 10 St,True,0.0,311,Hoboken District,21
+HB505,HB,Willow Ave & 12 St,1,1101,1117,short_name_unique,655b0878-c22b-4f8c-8675-21bf30d1eebf,Willow Ave & 12 St,True,0.0,311,Hoboken District,15
+HB506,HB,Grand St & 14 St,1,1120,1147,short_name_unique,823c0615-2832-4e76-85f0-7cf527151aba,Grand St & 14 St,True,0.0,311,Hoboken District,19
+HB601,HB,Church Sq Park - 5 St & Park Ave,1,1487,1478,short_name_unique,43318169-d1ae-4a1a-9578-23cfa3fdbac9,Church Sq Park - 5 St & Park Ave,True,0.0,311,Hoboken District,21
+HB602,HB,Stevens - River Ter & 6 St,1,1391,1374,short_name_unique,4aecd6f2-8a84-4bed-a528-dc6870877292,Stevens - River Ter & 6 St,True,0.0,311,Hoboken District,18
+HB603,HB,8 St & Washington St,1,1852,1850,short_name_unique,519824e4-69ba-4270-a395-17c204f328f8,8 St & Washington St,True,0.0,311,Hoboken District,21
+HB608,HB,2 St & Park Ave,1,1130,1126,short_name_unique,b6a13f2b-deb4-4f4d-9d67-7d23bee27c88,2 St & Park Ave,True,0.0,311,Hoboken District,15
+HB609,HB,River St & 1 St,1,3394,3710,short_name_unique,1844599666569400604,River St & 1 St,True,0.0,,,24
+HB610,HB,Adams St & 12 St,1,735,732,short_name_unique,1849747691035224144,Adams St & 12 St,True,0.0,,,15
+HB611,HB,4 St & River St,1,1664,1645,short_name_unique,1839334257267825432,4 St & River St,True,0.0,,,14
+HB612,HB,Newark St & Washington St,1,1998,2007,short_name_unique,2058728861810389252,Newark St & Washington St,True,0.0,311,Hoboken District,26
+JC002,JC,Paulus Hook,1,691,648,short_name_unique,66dd58f2-0aca-11e7-82f6-3863bb44ef7c,Paulus Hook,True,0.0,70,JC District,14
+JC003,JC,City Hall,1,1549,1529,short_name_unique,66dd5960-0aca-11e7-82f6-3863bb44ef7c,City Hall,True,0.0,70,JC District,22
+JC006,JC,Warren St,1,1332,1341,short_name_unique,66dd5a42-0aca-11e7-82f6-3863bb44ef7c,Warren St,True,0.0,70,JC District,22
+JC008,JC,Newport Pkwy,1,1621,1610,short_name_unique,66dd6441-0aca-11e7-82f6-3863bb44ef7c,Newport Pkwy,True,0.0,70,JC District,14
+JC009,JC,Hamilton Park,1,2024,1993,short_name_unique,66dd7b37-0aca-11e7-82f6-3863bb44ef7c,Hamilton Park,True,0.0,70,JC District,26
+JC013,JC,Marin Light Rail,1,1723,1723,short_name_unique,66dddc98-0aca-11e7-82f6-3863bb44ef7c,Marin Light Rail,True,0.0,70,JC District,26
+JC014,JC,Columbus Drive,1,1295,1269,short_name_unique,66dddc08-0aca-11e7-82f6-3863bb44ef7c,Columbus Drive,True,0.0,70,JC District,14
+JC018,JC,5 Corners Library,1,420,409,short_name_unique,66dd8b48-0aca-11e7-82f6-3863bb44ef7c,5 Corners Library,True,0.0,70,JC District,18
+JC019,JC,Hilltop,1,854,693,short_name_unique,66dd7cab-0aca-11e7-82f6-3863bb44ef7c,Hilltop,True,0.0,70,JC District,26
+JC020,JC,Baldwin at Montgomery,1,865,836,short_name_unique,66dd9183-0aca-11e7-82f6-3863bb44ef7c,Baldwin at Montgomery,True,0.0,70,JC District,14
+JC022,JC,Oakland Ave,1,776,560,short_name_unique,66dd7f10-0aca-11e7-82f6-3863bb44ef7c,Oakland Ave,True,0.0,70,JC District,26
+JC023,JC,Brunswick St,1,1155,1149,short_name_unique,66dd7fe2-0aca-11e7-82f6-3863bb44ef7c,Brunswick St,True,0.0,70,JC District,22
+JC024,JC,Pershing Field,1,670,641,short_name_unique,66dd8043-0aca-11e7-82f6-3863bb44ef7c,Pershing Field,True,0.0,70,JC District,17
+JC027,JC,Jersey & 6th St,1,884,873,short_name_unique,66ddd93e-0aca-11e7-82f6-3863bb44ef7c,Jersey & 6th St,True,0.0,70,JC District,14
+JC032,JC,Newark Ave,1,1349,1356,short_name_unique,66dd80ac-0aca-11e7-82f6-3863bb44ef7c,Newark Ave,True,0.0,70,JC District,22
+JC034,JC,Christ Hospital,1,566,539,short_name_unique,66dd836d-0aca-11e7-82f6-3863bb44ef7c,Christ Hospital,True,0.0,70,JC District,22
+JC035,JC,Van Vorst Park,1,1039,1037,short_name_unique,66dd83fc-0aca-11e7-82f6-3863bb44ef7c,Van Vorst Park,True,0.0,70,JC District,22
+JC038,JC,Essex Light Rail,1,582,604,short_name_unique,66dd8479-0aca-11e7-82f6-3863bb44ef7c,Essex Light Rail,True,0.0,70,JC District,22
+JC051,JC,Union St,1,190,196,short_name_unique,66dd5e69-0aca-11e7-82f6-3863bb44ef7c,Union St,True,0.0,70,JC District,18
+JC052,JC,Liberty Light Rail,1,1294,1332,short_name_unique,66dd5f24-0aca-11e7-82f6-3863bb44ef7c,Liberty Light Rail,True,0.0,70,JC District,22
+JC053,JC,Lincoln Park,1,551,537,short_name_unique,66dd5f99-0aca-11e7-82f6-3863bb44ef7c,Lincoln Park,True,0.0,70,JC District,18
+JC055,JC,McGinley Square,1,1093,1012,short_name_unique,66dd6000-0aca-11e7-82f6-3863bb44ef7c,McGinley Square,True,0.0,70,JC District,21
+JC057,JC,Riverview Park,1,817,797,short_name_unique,66dd630c-0aca-11e7-82f6-3863bb44ef7c,Riverview Park,True,0.0,70,JC District,18
+JC059,JC,Heights Elevator,1,458,445,short_name_unique,66dd63de-0aca-11e7-82f6-3863bb44ef7c,Heights Elevator,True,0.0,70,JC District,18
+JC063,JC,Jackson Square,1,144,140,short_name_unique,1ec24ce3-2b69-4f3a-a153-c73e583d11f3,Jackson Square,True,0.0,70,JC District,18
+JC065,JC,Dey St,1,403,402,short_name_unique,66dd650d-0aca-11e7-82f6-3863bb44ef7c,Dey St,True,0.0,70,JC District,18
+JC066,JC,Newport PATH,1,1923,1911,short_name_unique,66dd6721-0aca-11e7-82f6-3863bb44ef7c,Newport PATH,True,0.0,70,JC District,18
+JC072,JC,Morris Canal,1,900,878,short_name_unique,66ddd78e-0aca-11e7-82f6-3863bb44ef7c,Morris Canal,True,0.0,70,JC District,14
+JC074,JC,Jersey & 3rd,1,868,866,short_name_unique,66ddda59-0aca-11e7-82f6-3863bb44ef7c,Jersey & 3rd,True,0.0,70,JC District,14
+JC075,JC,Monmouth & 6th,1,758,759,short_name_unique,66ddddb4-0aca-11e7-82f6-3863bb44ef7c,Monmouth & 6th,True,0.0,70,JC District,14
+JC076,JC,Dixon Mills,1,674,682,short_name_unique,66ddde40-0aca-11e7-82f6-3863bb44ef7c,Dixon Mills,True,0.0,70,JC District,18
+JC077,JC,Astor Place,1,319,313,short_name_unique,66ddded0-0aca-11e7-82f6-3863bb44ef7c,Astor Place,True,0.0,70,JC District,14
+JC078,JC,Lafayette Park,1,562,575,short_name_unique,66ddd81a-0aca-11e7-82f6-3863bb44ef7c,Lafayette Park,True,0.0,70,JC District,14
+JC080,JC,Leonard Gordon Park,1,344,318,short_name_unique,66dddf5f-0aca-11e7-82f6-3863bb44ef7c,Leonard Gordon Park,True,0.0,70,JC District,14
+JC081,JC,Brunswick & 6th,1,923,932,short_name_unique,66ddd8a8-0aca-11e7-82f6-3863bb44ef7c,Brunswick & 6th,True,0.0,70,JC District,10
+JC082,JC,Manila & 1st,1,1428,1431,short_name_unique,66dddae7-0aca-11e7-82f6-3863bb44ef7c,Manila & 1st,True,0.0,70,JC District,18
+JC084,JC,Communipaw & Berry Lane,1,474,486,short_name_unique,66dddd28-0aca-11e7-82f6-3863bb44ef7c,Communipaw & Berry Lane,True,0.0,70,JC District,14
+JC093,JC,Fairmount Ave,1,585,484,short_name_unique,5aa81a37-ea1d-4bf6-ab40-4751c6b4fb08,Fairmount Ave,True,0.0,70,JC District,18
+JC094,JC,Glenwood Ave,1,415,416,short_name_unique,915057d4-edbc-4c73-8d81-dda33d600d58,Glenwood Ave,True,0.0,70,JC District,18
+JC095,JC,Bergen Ave,1,497,485,short_name_unique,e2c00264-9eea-446d-a1b7-27cef3aed403,Bergen Ave,True,0.0,70,JC District,14
+JC097,JC,York St & Marin Blvd,1,595,617,short_name_unique,22cd02a2-228f-4eeb-b249-cbea51a0e219,York St & Marin Blvd,True,0.0,70,JC District,18
+JC098,JC,Washington St,1,1372,1355,short_name_unique,f841ae52-0bbb-49db-b6eb-f898fbce6108,Washington St,True,0.0,70,JC District,18
+JC099,JC,Montgomery St,1,704,700,short_name_unique,6107e75a-2493-4e3d-a3e0-d4886d3416e5,Montgomery St,True,0.0,70,JC District,14
+JC102,JC,Grand St,1,1172,1192,short_name_unique,a59f4f11-5d52-43a2-8a32-ae71137a6af8,Grand St,True,0.0,70,JC District,18
+JC103,JC,Journal Square,1,898,901,short_name_unique,dd8b2f53-8b94-4082-9576-994a4962f9d5,Journal Square,True,0.0,70,JC District,18
+JC105,JC,Hoboken Ave at Monmouth St,1,1763,1833,short_name_unique,5faf99b8-9046-450f-9d2a-d13279b3d016,Hoboken Ave at Monmouth St,True,0.0,70,JC District,32
+JC107,JC,Grant Ave & MLK Dr,1,25,29,short_name_unique,ccfa1f8f-f930-45f2-9cda-375c01596ca2,Grant Ave & MLK Dr,True,0.0,70,JC District,18
+JC108,JC,Bergen Ave & Stegman St,1,79,81,short_name_unique,33a797e8-6be2-4868-b9f6-1be157eaa0a5,Bergen Ave & Stegman St,True,0.0,70,JC District,19
+JC109,JC,Bergen Ave & Sip Ave,1,2562,2544,short_name_unique,581211b2-4e42-48f2-8a8f-5f968cb1c5df,Bergen Ave & Sip Ave,True,0.0,70,JC District,33
+JC110,JC,JC Medical Center,1,1154,1174,short_name_unique,e163ce54-4c39-43c5-9831-e10a2603527d,JC Medical Center,True,0.0,70,JC District,21
+JC115,JC,Grove St PATH,1,4810,4935,short_name_unique,2290031f-e7d8-40a3-9ad6-566df493bbbc,Grove St PATH,True,0.0,70,JC District,42
+JC116,JC,Exchange Pl,1,2121,2072,short_name_unique,3742e2ab-6cd0-40cf-846a-72cbe637afe1,Exchange Pl,True,0.0,70,JC District,30
+JC117,JC,Dr. Lena Edwards Park,1,633,631,short_name_unique,2108372029596633484,Dr. Lena Edwards Park,True,0.0,70,JC District,12
+JC118,JC,Pacific Ave & Communipaw Ave,1,957,954,short_name_unique,2108372139456801688,Pacific Ave & Communipaw Ave,True,0.0,70,JC District,18
+JC119,JC,Garfield Light Rail,1,179,213,short_name_unique,2108372356498784942,Garfield Light Rail,True,0.0,70,JC District,16
+JC120,JC,Arlington Ave & Bramhall Ave,1,124,123,short_name_unique,2108372562172578194,Arlington Ave & Bramhall Ave,True,0.0,70,JC District,18
+JC121,JC,MLK Dr & Bramhall Ave,1,188,179,short_name_unique,2108372790290481846,MLK Dr & Bramhall Ave,True,0.0,70,JC District,14
+JC122,JC,Union St & Bergen Ave,1,172,165,short_name_unique,2108372903577159978,Union St & Bergen Ave,True,0.0,70,JC District,15
+JC123,JC,Carteret Ave & Arlington Ave,1,160,149,short_name_unique,2108373096850688302,Carteret Ave & Arlington Ave,True,0.0,70,JC District,14
+JC124,JC,West Side Ave Light Rail,1,220,234,short_name_unique,2108373197827738014,West Side Ave Light Rail,True,0.0,70,JC District,21
+JC127,JC,Arlington Ave & Wilkinson Ave,1,106,109,short_name_unique,2108373961268485100,Arlington Ave & Wilkinson Ave,True,0.0,70,JC District,34
+JC130,JC,Woodlawn Ave & Sterling Ave,1,16,20,short_name_unique,2116635185595800086,Woodlawn Ave & Sterling Ave,True,0.0,70,JC District,15
+JC131,JC,West Side Ave & Stegman Pkwy,1,108,113,short_name_unique,2116634708854430228,West Side Ave & Stegman Pkwy,True,0.0,70,JC District,18
+JC132,JC,Van Nostrand Ave & Ocean Ave,1,79,70,short_name_unique,2116635417524034072,Van Nostrand Ave & Ocean Ave,True,0.0,70,JC District,15
+JC133,JC,Richard St Light Rail,1,76,74,short_name_unique,2116635307734817684,Richard St Light Rail,True,0.0,70,JC District,16
+JC134,JC,Wade St & MLK Dr,1,75,72,short_name_unique,2116635527663355916,Wade St & MLK Dr,True,0.0,70,JC District,16
+JC135,JC,Danforth Ave & Sullivan Dr,1,116,133,short_name_unique,2116635868495600156,Danforth Ave & Sullivan Dr,True,0.0,70,JC District,16
+JC137,JC,Ferris Triangle Park,1,32,24,short_name_unique,2116635993049651742,Ferris Triangle Park,True,0.0,70,JC District,12
+JC138,JC,Ocean Ave & New St,1,44,48,short_name_unique,2116636101124803154,Ocean Ave & New St,True,0.0,70,JC District,14
+JC139,JC,Danforth Light Rail,1,118,116,short_name_unique,2116636221383887448,Danforth Light Rail,True,0.0,70,JC District,18
+JC140,JC,Caven Point Recreation Fields,1,131,142,short_name_unique,2116885281736356212,Caven Point Recreation Fields,True,0.0,70,JC District,14
+JC142,JC,Culver Ave & JFK Blvd,1,86,71,short_name_unique,2157736614125310040,Culver Ave & JFK Blvd,True,0.0,70,JC District,16
+JC143,JC,MLK Dr & Bayview Ave,1,40,36,short_name_unique,2157737368545384190,MLK Dr & Bayview Ave,True,0.0,70,JC District,16
+JC144,JC,Danforth Ave & JFK Blvd,1,42,45,short_name_unique,2165507807810224012,Danforth Ave & JFK Blvd,True,0.0,70,JC District,16
+JC145,JC,Mallory Ave & Roosevelt Ave,1,235,243,short_name_unique,2158919319277979600,Mallory Ave & Roosevelt Ave,True,0.0,70,JC District,14
+JC147,JC,Stegman St & Ocean Ave,1,89,86,short_name_unique,2195267602732060282,Stegman St & Ocean Ave,True,0.0,70,JC District,16
+JC149,JC,Washington St & Morgan St,1,1467,1488,short_name_unique,2218569564729174336,Washington St & Morgan St,True,0.0,70,JC District,30

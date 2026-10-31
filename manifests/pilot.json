@@ -1,0 +1,602 @@
+{
+  "run_id": "20261031T105540Z_source_pilot",
+  "started_at_utc": "2026-10-31T10:55:47.069655Z",
+  "config_sha256": "4a502ab483749f98146728a3b4abe584f9bd45f4d6edc4e077a89bed25cbb0ad",
+  "python": "3.12.16",
+  "label": "SOURCE_PILOT (bounded; not a processed dataset)",
+  "archive_manifest": {
+    "listed_at_utc": "2026-10-31T10:55:48.268260Z",
+    "listing_prefixes": [
+      "JC-2025",
+      "JC-2026"
+    ],
+    "cutoff_month_inclusive": "2026-09",
+    "auto_expand_months": false,
+    "n_expected": 21,
+    "n_found": 21,
+    "missing_months": [],
+    "listed_not_selected": [],
+    "total_zip_bytes": 61547207
+  },
+  "finished_at_utc": "2026-10-31T11:00:02.624068Z",
+  "gbfs": {
+    "discovery_url": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json",
+    "version": "2.3",
+    "resolved_feeds": {
+      "station_information": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json",
+      "station_status": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+      "system_regions": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_regions.json"
+    },
+    "region": {
+      "name": "JC District",
+      "region_id": "70",
+      "hint_matches": true,
+      "all_regions": {
+        "70": "JC District",
+        "71": "NYC District",
+        "158": "8D",
+        "185": "Bronx",
+        "189": "IC HQ",
+        "190": "testzone",
+        "311": "Hoboken District"
+      }
+    },
+    "station_information": {
+      "n_total": 2518,
+      "n_in_scope": 78,
+      "n_no_region": 12,
+      "n_other_region": 2428
+    },
+    "no_region_short_names": [
+      "4125.13",
+      "5513.11",
+      "5829.12",
+      "5861.04",
+      "5872.08",
+      "6072.16",
+      "6280.13",
+      "6505.01",
+      "6551.16",
+      "HB609",
+      "HB610",
+      "HB611"
+    ],
+    "station_information_fields_jc": [
+      "capacity",
+      "is_charging",
+      "lat",
+      "lon",
+      "name",
+      "region_id",
+      "rental_uris",
+      "short_name",
+      "station_id"
+    ],
+    "station_status_fields_jc": [
+      "is_installed",
+      "is_renting",
+      "is_returning",
+      "last_reported",
+      "num_bikes_available",
+      "num_bikes_disabled",
+      "num_docks_available",
+      "num_docks_disabled",
+      "num_ebikes_available",
+      "num_scooters_available",
+      "num_scooters_unavailable",
+      "station_id",
+      "vehicle_types_available"
+    ],
+    "polls": [
+      {
+        "feed": "station_status",
+        "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+        "path": "data/pilot/raw/gbfs/station_status_20261031T105557.870249Z.json.gz",
+        "raw_bytes": 1078527,
+        "gzip_bytes": 69594,
+        "sha256": "a1b291aa51ba867fc716ba71bbf8f87c418fe0b6572ad9c73adf047b1579a7ab",
+        "fetched_at_utc": "2026-10-31T10:55:57.870249Z",
+        "last_updated": 1793444140,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1,
+        "poll_index": 0,
+        "n_status_total": 2518,
+        "n_jc_matched": 78,
+        "n_status_out_of_scope": 2440,
+        "jc_metadata_without_status": 0,
+        "jc_is_installed_true": 77,
+        "jc_is_renting_true": 77,
+        "jc_bikes_available_sum": 610,
+        "jc_ebikes_field_present": 78,
+        "jc_vehicle_types_field_present": 78,
+        "jc_last_reported_age_s_p50": 79.9,
+        "jc_last_reported_age_s_max": 1793357757.9,
+        "jc_scoped_payload_bytes_est": 33365
+      },
+      {
+        "feed": "station_status",
+        "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+        "path": "data/pilot/raw/gbfs/station_status_20261031T105658.945010Z.json.gz",
+        "raw_bytes": 1078521,
+        "gzip_bytes": 69659,
+        "sha256": "c81754151b417e8f17485f41cb1d30c0dbd296d090f4a762844ee2a9ad06f082",
+        "fetched_at_utc": "2026-10-31T10:56:58.945010Z",
+        "last_updated": 1793444200,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1,
+        "poll_index": 1,
+        "n_status_total": 2518,
+        "n_jc_matched": 78,
+        "n_status_out_of_scope": 2440,
+        "jc_metadata_without_status": 0,
+        "jc_is_installed_true": 77,
+        "jc_is_renting_true": 77,
+        "jc_bikes_available_sum": 608,
+        "jc_ebikes_field_present": 78,
+        "jc_vehicle_types_field_present": 78,
+        "jc_last_reported_age_s_p50": 73.0,
+        "jc_last_reported_age_s_max": 1793357819.0,
+        "jc_scoped_payload_bytes_est": 33364
+      },
+      {
+        "feed": "station_status",
+        "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+        "path": "data/pilot/raw/gbfs/station_status_20261031T105800.235220Z.json.gz",
+        "raw_bytes": 1078520,
+        "gzip_bytes": 69675,
+        "sha256": "e26a4e18447c89d46e685d9f4419d38d8c5951ae6c8fac3a18a9fce74653fa50",
+        "fetched_at_utc": "2026-10-31T10:58:00.235220Z",
+        "last_updated": 1793444260,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1,
+        "poll_index": 2,
+        "n_status_total": 2518,
+        "n_jc_matched": 78,
+        "n_status_out_of_scope": 2440,
+        "jc_metadata_without_status": 0,
+        "jc_is_installed_true": 77,
+        "jc_is_renting_true": 77,
+        "jc_bikes_available_sum": 608,
+        "jc_ebikes_field_present": 78,
+        "jc_vehicle_types_field_present": 78,
+        "jc_last_reported_age_s_p50": 80.3,
+        "jc_last_reported_age_s_max": 1793357880.3,
+        "jc_scoped_payload_bytes_est": 33364
+      },
+      {
+        "feed": "station_status",
+        "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+        "path": "data/pilot/raw/gbfs/station_status_20261031T105901.334286Z.json.gz",
+        "raw_bytes": 1078522,
+        "gzip_bytes": 69687,
+        "sha256": "1cc51ca15f35067d6eb53add23edbb081b198b793e411ad706e2bb3498a1afb1",
+        "fetched_at_utc": "2026-10-31T10:59:01.334286Z",
+        "last_updated": 1793444319,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1,
+        "poll_index": 3,
+        "n_status_total": 2518,
+        "n_jc_matched": 78,
+        "n_status_out_of_scope": 2440,
+        "jc_metadata_without_status": 0,
+        "jc_is_installed_true": 77,
+        "jc_is_renting_true": 77,
+        "jc_bikes_available_sum": 610,
+        "jc_ebikes_field_present": 78,
+        "jc_vehicle_types_field_present": 78,
+        "jc_last_reported_age_s_p50": 80.4,
+        "jc_last_reported_age_s_max": 1793357941.4,
+        "jc_scoped_payload_bytes_est": 33365
+      },
+      {
+        "feed": "station_status",
+        "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+        "path": "data/pilot/raw/gbfs/station_status_20261031T110002.575091Z.json.gz",
+        "raw_bytes": 1078462,
+        "gzip_bytes": 69599,
+        "sha256": "49e651b2e7c887f635520fa8d7fb4525f06c14637772d9906b1249fa2a6795f8",
+        "fetched_at_utc": "2026-10-31T11:00:02.575091Z",
+        "last_updated": 1793444379,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1,
+        "poll_index": 4,
+        "n_status_total": 2518,
+        "n_jc_matched": 78,
+        "n_status_out_of_scope": 2440,
+        "jc_metadata_without_status": 0,
+        "jc_is_installed_true": 77,
+        "jc_is_renting_true": 77,
+        "jc_bikes_available_sum": 610,
+        "jc_ebikes_field_present": 78,
+        "jc_vehicle_types_field_present": 78,
+        "jc_last_reported_age_s_p50": 77.6,
+        "jc_last_reported_age_s_max": 1793358002.6,
+        "jc_scoped_payload_bytes_est": 33365
+      }
+    ],
+    "station_status_raw_bytes_mean": 1078510,
+    "station_status_gzip_bytes_mean": 69643,
+    "capacity_estimate_per_day_at_60s": {
+      "polls": 1440,
+      "raw_feed_bytes": 1553054400,
+      "raw_feed_gzip_bytes": 100285920,
+      "jc_events": 112320,
+      "note": "ESTIMATE from pilot polls, not collected volume"
+    },
+    "raw_archive": [
+      {
+        "feed": "gbfs",
+        "url": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json",
+        "path": "data/pilot/raw/gbfs/gbfs_20261031T105549.009835Z.json.gz",
+        "raw_bytes": 3589,
+        "gzip_bytes": 421,
+        "sha256": "f0d33e334036faac3dd7732875cf8e21faf565f6299151a8413db33a0ca20262",
+        "fetched_at_utc": "2026-10-31T10:55:49.009835Z",
+        "last_updated": 1793444137,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1
+      },
+      {
+        "feed": "system_regions",
+        "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_regions.json",
+        "path": "data/pilot/raw/gbfs/system_regions_20261031T105549.787970Z.json.gz",
+        "raw_bytes": 375,
+        "gzip_bytes": 233,
+        "sha256": "c1d6b8962adcc0c31064666292a2d910489654a62c6c510e0637df228faa549a",
+        "fetched_at_utc": "2026-10-31T10:55:49.787970Z",
+        "last_updated": 1793444137,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1
+      },
+      {
+        "feed": "station_information",
+        "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json",
+        "path": "data/pilot/raw/gbfs/station_information_20261031T105551.210070Z.json.gz",
+        "raw_bytes": 801062,
+        "gzip_bytes": 115145,
+        "sha256": "4f4f1bcfad025f542fa85ba7fa564823279e425e8cd93646861e2ea72b6f1c2a",
+        "fetched_at_utc": "2026-10-31T10:55:51.210070Z",
+        "last_updated": 1793444138,
+        "ttl": 60,
+        "version": "2.3",
+        "http_status": 200,
+        "attempts": 1
+      }
+    ]
+  },
+  "trips": {
+    "2025-01": {
+      "archive": {
+        "key": "JC-202501-citibike-tripdata.csv.zip",
+        "last_modified": "2025-02-05T15:58:17.000Z",
+        "etag": "c41d27cc15e7991259b7f8d738f85306",
+        "size_bytes": 1742971,
+        "month": "2025-01",
+        "url": "https://s3.amazonaws.com/tripdata/JC-202501-citibike-tripdata.csv.zip"
+      },
+      "download": {
+        "status": "DOWNLOADED",
+        "path": "/opt/project/data/pilot/raw/trips/JC-202501-citibike-tripdata.csv.zip",
+        "bytes": 1742971,
+        "sha256": "85c2011b564d7b76653f464380ac1d61a93cd6e2abe1a46d103b58c447bb0ed4",
+        "md5": "c41d27cc15e7991259b7f8d738f85306",
+        "etag_check": "md5_match",
+        "attempts": 1,
+        "elapsed_s": 1.72,
+        "fetched_at_utc": "2026-10-31T10:55:52.981548Z"
+      },
+      "zip": {
+        "n_members": 2,
+        "n_data_members": 1,
+        "members": [
+          {
+            "name": "JC-202501-citibike-tripdata.csv",
+            "file_size": 11081709,
+            "compress_size": 1742123,
+            "crc32": "499517ac",
+            "is_data_member": true,
+            "header": [
+              "ride_id",
+              "rideable_type",
+              "started_at",
+              "ended_at",
+              "start_station_name",
+              "start_station_id",
+              "end_station_name",
+              "end_station_id",
+              "start_lat",
+              "start_lng",
+              "end_lat",
+              "end_lng",
+              "member_casual"
+            ],
+            "n_columns": 13,
+            "data_rows": 50611
+          },
+          {
+            "name": "__MACOSX/._JC-202501-citibike-tripdata.csv",
+            "file_size": 618,
+            "compress_size": 368,
+            "crc32": "8b471dcb",
+            "is_data_member": false
+          }
+        ],
+        "uncompressed_data_bytes": 11081709,
+        "data_rows_total": 50611,
+        "headers_identical": true
+      },
+      "profiles": [
+        {
+          "member": "JC-202501-citibike-tripdata.csv",
+          "data_rows": 50611,
+          "header": [
+            "ride_id",
+            "rideable_type",
+            "started_at",
+            "ended_at",
+            "start_station_name",
+            "start_station_id",
+            "end_station_name",
+            "end_station_id",
+            "start_lat",
+            "start_lng",
+            "end_lat",
+            "end_lng",
+            "member_casual"
+          ],
+          "null_or_empty_counts": {
+            "end_station_id": 132,
+            "end_station_name": 107,
+            "end_lat": 19,
+            "end_lng": 19
+          },
+          "distinct_ride_id": 50611,
+          "duplicate_ride_id_rows": 0,
+          "timestamp_formats": {
+            "started_at:%Y-%m-%d %H:%M:%S.%f": 50611,
+            "ended_at:%Y-%m-%d %H:%M:%S.%f": 50611
+          },
+          "timestamp_parse_failures": {},
+          "started_at_min": "2024-12-31 23:46:42.360000",
+          "started_at_max": "2025-01-31 23:53:42.476000",
+          "duration_seconds_quantiles": {
+            "p00": 60.376,
+            "p01": 82.986,
+            "p50": 311.036,
+            "p99": 2041.539,
+            "p100": 89996.88
+          },
+          "nonpositive_duration_rows": 0,
+          "endpoint_coordinate_unparseable": 0,
+          "rideable_type_counts": {
+            "electric_bike": 33983,
+            "classic_bike": 16628
+          },
+          "member_casual_counts": {
+            "member": 43880,
+            "casual": 6731
+          },
+          "start_id_class_counts": {
+            "JC": 26436,
+            "HB": 24175
+          },
+          "end_id_class_counts": {
+            "JC": 26140,
+            "HB": 24197,
+            "numeric_decimal": 142,
+            "empty": 132
+          },
+          "distinct_station_ids": 138,
+          "distinct_station_id_classes": {
+            "HB": 31,
+            "numeric_decimal": 54,
+            "JC": 53
+          }
+        }
+      ]
+    },
+    "2026-09": {
+      "archive": {
+        "key": "JC-202609-citibike-tripdata.csv.zip",
+        "last_modified": "2026-10-05T19:46:22.000Z",
+        "etag": "742bcd8d239247fdaab1b8a8235291b8",
+        "size_bytes": 3713499,
+        "month": "2026-09",
+        "url": "https://s3.amazonaws.com/tripdata/JC-202609-citibike-tripdata.csv.zip"
+      },
+      "download": {
+        "status": "DOWNLOADED",
+        "path": "/opt/project/data/pilot/raw/trips/JC-202609-citibike-tripdata.csv.zip",
+        "bytes": 3713499,
+        "sha256": "d04ae5e667fba05b1a9bd7dafd95d85afab21a8069bed9b35ac5867469fc9414",
+        "md5": "742bcd8d239247fdaab1b8a8235291b8",
+        "etag_check": "md5_match",
+        "attempts": 1,
+        "elapsed_s": 1.99,
+        "fetched_at_utc": "2026-10-31T10:55:55.585839Z"
+      },
+      "zip": {
+        "n_members": 2,
+        "n_data_members": 1,
+        "members": [
+          {
+            "name": "JC-202609-citibike-tripdata.csv",
+            "file_size": 23190106,
+            "compress_size": 3712666,
+            "crc32": "38862f26",
+            "is_data_member": true,
+            "header": [
+              "ride_id",
+              "rideable_type",
+              "started_at",
+              "ended_at",
+              "start_station_name",
+              "start_station_id",
+              "end_station_name",
+              "end_station_id",
+              "start_lat",
+              "start_lng",
+              "end_lat",
+              "end_lng",
+              "member_casual"
+            ],
+            "n_columns": 13,
+            "data_rows": 106628
+          },
+          {
+            "name": "__MACOSX/._JC-202609-citibike-tripdata.csv",
+            "file_size": 598,
+            "compress_size": 369,
+            "crc32": "f7ba52e9",
+            "is_data_member": false
+          }
+        ],
+        "uncompressed_data_bytes": 23190106,
+        "data_rows_total": 106628,
+        "headers_identical": true
+      },
+      "profiles": [
+        {
+          "member": "JC-202609-citibike-tripdata.csv",
+          "data_rows": 106628,
+          "header": [
+            "ride_id",
+            "rideable_type",
+            "started_at",
+            "ended_at",
+            "start_station_name",
+            "start_station_id",
+            "end_station_name",
+            "end_station_id",
+            "start_lat",
+            "start_lng",
+            "end_lat",
+            "end_lng",
+            "member_casual"
+          ],
+          "null_or_empty_counts": {
+            "end_station_id": 333,
+            "end_lat": 333,
+            "end_lng": 333,
+            "end_station_name": 284
+          },
+          "distinct_ride_id": 106628,
+          "duplicate_ride_id_rows": 0,
+          "timestamp_formats": {
+            "started_at:%Y-%m-%d %H:%M:%S.%f": 106628,
+            "ended_at:%Y-%m-%d %H:%M:%S.%f": 106628
+          },
+          "timestamp_parse_failures": {},
+          "started_at_min": "2026-08-31 16:11:47.145000",
+          "started_at_max": "2026-09-30 23:55:36.842000",
+          "duration_seconds_quantiles": {
+            "p00": 60.222,
+            "p01": 84.441,
+            "p50": 384.197,
+            "p99": 3548.161,
+            "p100": 89997.331
+          },
+          "nonpositive_duration_rows": 0,
+          "endpoint_coordinate_unparseable": 0,
+          "rideable_type_counts": {
+            "electric_bike": 63610,
+            "classic_bike": 43018
+          },
+          "member_casual_counts": {
+            "member": 78792,
+            "casual": 27836
+          },
+          "start_id_class_counts": {
+            "JC": 57763,
+            "HB": 48865
+          },
+          "end_id_class_counts": {
+            "numeric_decimal": 274,
+            "JC": 57178,
+            "HB": 48843,
+            "empty": 333
+          },
+          "distinct_station_ids": 222,
+          "distinct_station_id_classes": {
+            "JC": 77,
+            "numeric_decimal": 114,
+            "HB": 31
+          }
+        }
+      ]
+    }
+  },
+  "crosswalk_candidates": {
+    "2025-01": {
+      "distinct_historical_ids": 138,
+      "match_counts": {
+        "short_name_unique": 132,
+        "unmatched": 6
+      },
+      "id_class_counts": {
+        "numeric_decimal": 54,
+        "HB": 31,
+        "JC": 53
+      },
+      "matched_by_current_region": {
+        "NYC District": 51,
+        "Hoboken District": 26,
+        "NO_REGION": 3,
+        "JC District": 52
+      },
+      "id_class_x_region": {
+        "numeric_decimal|NYC District": 51,
+        "HB|Hoboken District": 26,
+        "HB|NO_REGION": 3,
+        "JC|JC District": 52
+      },
+      "matched_name_equal": 131,
+      "matched_distance_gt_150m": 0,
+      "distance_m_max": 0.0,
+      "csv": "evidence/runs/20261031T105540Z_source_pilot/crosswalk_candidates_2025-01.csv",
+      "interpretation": "CANDIDATE ONLY: current GBFS metadata/region is evidence of present location, not historical validity. Final crosswalk is built and reviewed in Phase 5."
+    },
+    "2026-09": {
+      "distinct_historical_ids": 222,
+      "match_counts": {
+        "short_name_unique": 222
+      },
+      "id_class_counts": {
+        "numeric_decimal": 114,
+        "HB": 31,
+        "JC": 77
+      },
+      "matched_by_current_region": {
+        "NYC District": 114,
+        "Hoboken District": 28,
+        "NO_REGION": 3,
+        "JC District": 77
+      },
+      "id_class_x_region": {
+        "numeric_decimal|NYC District": 114,
+        "HB|Hoboken District": 28,
+        "HB|NO_REGION": 3,
+        "JC|JC District": 77
+      },
+      "matched_name_equal": 222,
+      "matched_distance_gt_150m": 0,
+      "distance_m_max": 0.0,
+      "csv": "evidence/runs/20261031T105540Z_source_pilot/crosswalk_candidates_2026-09.csv",
+      "interpretation": "CANDIDATE ONLY: current GBFS metadata/region is evidence of present location, not historical validity. Final crosswalk is built and reviewed in Phase 5."
+    }
+  }
+}

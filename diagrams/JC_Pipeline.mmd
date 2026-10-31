@@ -1,0 +1,18 @@
+flowchart TD
+  A["JC ZIP 2025–Sep2026"] --> B["Python ingest / HDFS Bronze"]
+  B --> C["Spark: clean, JC scope, crosswalk"]
+  C --> D["HDFS Parquet: station-hour / OD-hour"]
+  D --> E["NMF + baseline + MLlib RF/GBT"]
+  E --> F["Frozen test / versioned forecasts"]
+  G["GBFS shared discovery"] --> H["Regions + metadata: JC allowlist"]
+  G --> I["station_status: real polling"]
+  H --> J["Python: join, scope, event ID"]
+  I --> J
+  J --> K["Kafka: JC station events"]
+  K --> L["Spark Streaming: latest + windows"]
+  L --> M["HDFS snapshots / checkpoints"]
+  L --> N["PostgreSQL serving"]
+  F --> N
+  D --> N
+  N --> O["Streamlit: JC map, top OD, model, live"]
+  O --> P["E2E evidence / recovery / blockers"]

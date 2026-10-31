@@ -1,0 +1,4 @@
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic citibike.jersey_city_only.jc_smoke.station_status.v1.
+Topic: citibike.jersey_city_only.jc_smoke.station_status.v1	TopicId: GUuZpGLdTmWcHxMghWK6zg	PartitionCount: 1	ReplicationFactor: 1	Configs: min.insync.replicas=1,retention.ms=259200000
+	Topic: citibike.jersey_city_only.jc_smoke.station_status.v1	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 

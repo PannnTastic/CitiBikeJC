@@ -1,0 +1,5 @@
+ Container citibike-infra-spark-client-run-9496d02315df Creating 
+ Container citibike-infra-spark-client-run-9496d02315df Created 
+2026-10-31T11:10:25.967+0000 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-31T11:10:29.755+0000 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+{"raw_rows": 50611, "retained_rows": 50590, "excluded_by_primary_reason": {"extreme_duration": 21}, "reconciliation_ok": true, "silver_matches_retained": true, "silver_fingerprint_sum_xxhash64": "-534592092518498702622", "timing_s": {"profiled": 13.3, "written": 15.35}}

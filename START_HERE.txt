@@ -1,0 +1,35 @@
+# MULAI IMPLEMENTASI CITI BIKE — JERSEY CITY PIPELINE PILOT v1.1
+
+Anda adalah agent yang bertanggung jawab mengimplementasikan proyek ini sampai dapat
+direplikasi dan memenuhi ketentuan proyek akhir. Gunakan workspace tempat paket ini diekstrak.
+
+Baca CLAUDE.md/AGENTS.md, SCOPE_JERSEY_CITY.txt, configs/jc_pilot.json, ULTRA_PLAN.txt,
+panduan dan proposal dalam references/, serta diagrams/JC_Pipeline.mmd. Scope aktif adalah
+Jersey City only; revisi ini menggantikan NYC/tanggal split proposal awal untuk uji pipeline. Jika repo sudah memiliki aturan/progress, baca dan pertahankan.
+
+Kerjakan berdasarkan urutan fase dan acceptance gates dalam ULTRA_PLAN.txt. Mulai dari
+inspeksi lingkungan, requirement ledger, resource budget, dan pilot data nyata. Lalu
+implementasikan jc_smoke (Jan2025) sampai seluruh komponen nyata berjalan, lalu jc_full
+(Jan2025–Sep2026) dalam resource budget. Jangan berhenti hanya membuat rencana atau folder.
+Unduh hanya arsip JC- yang terdaftar; filter endpoint Jersey City dan catat boundary trips.
+Feed GBFS dipakai bersama: resolve JC District dari system_regions, join metadata/status.
+Gunakan acceptance J01–J12 dan laporkan bukti/masalah per langkah. Pisahkan metrics smoke/full.
+Target saat ini JC_FULL_E2E_VERIFIED setelah smoke; public URL/video/submission dicatat pending
+bila belum tersedia, tidak menjadi alasan menghentikan uji web lokal yang sudah diizinkan.
+
+Pertahankan HDFS + Parquet, Kafka, Spark batch/Structured Streaming/MLlib, NMF scikit-learn,
+PostgreSQL serving, dan Streamlit + Plotly. Model dilatih dari trip history; GBFS untuk
+kondisi terkini. Jangan mengganti stack, target, dataset atau split tanpa melaporkan dampak.
+
+Setiap langkah penting harus memiliki input, proses, output, command, hasil pemeriksaan,
+status dan evidence. Catat setiap kendala di BLOCKERS.md, telusuri penyebabnya, usulkan
+opsi, jalankan solusi yang aman dan masih dalam scope, lalu buktikan apakah masalah selesai.
+Jika keputusan/akses pengguna benar-benar dibutuhkan, ajukan pertanyaan spesifik sambil
+melanjutkan pekerjaan independen. Jangan meminta izin berulang untuk pekerjaan reversibel.
+
+Update PROGRESS.md, TODO.md, DECISIONS.md dan project_state.json agar pekerjaan dapat
+berlanjut lintas sesi/agent. Jangan mengarang data, metrics, keberhasilan tests, URL publik,
+atau bukti kontribusi manusia. Hormati izin runtime dan lingkungan bersama.
+
+Mulai sekarang dengan Phase 0 dan Phase 1. Laporkan hasil inspeksi yang benar-benar ditemukan,
+kemudian lanjutkan fase berikutnya yang dependensinya tersedia.

@@ -1,0 +1,858 @@
+{
+  "allowlist_version": "jc-r70-1793445098-b9675670e2",
+  "observed_at_utc": "2026-10-31T11:12:26.915709Z",
+  "mode": "jc_smoke",
+  "scope_id": "jersey_city_only",
+  "region": {
+    "name": "JC District",
+    "region_id": "70",
+    "matches_config_hint": true
+  },
+  "all_regions": {
+    "70": "JC District",
+    "71": "NYC District",
+    "158": "8D",
+    "185": "Bronx",
+    "189": "IC HQ",
+    "190": "testzone",
+    "311": "Hoboken District"
+  },
+  "counts": {
+    "station_information_total": 2518,
+    "jc_metadata": 78,
+    "no_region": 12,
+    "other_region": 2428,
+    "station_status_total": 2518,
+    "jc_with_status": 78,
+    "jc_metadata_without_status": 0
+  },
+  "no_region_stations": [
+    {
+      "station_id": "2206773064227030872",
+      "short_name": "5861.04",
+      "name": "64 Ave & 108 St",
+      "lat": 40.73305,
+      "lon": -73.84942
+    },
+    {
+      "station_id": "1880643497376459348",
+      "short_name": "4125.13",
+      "name": "Park Pl & Carlton Ave",
+      "lat": 40.677358,
+      "lon": -73.97211
+    },
+    {
+      "station_id": "1827839088308194240",
+      "short_name": "6072.16",
+      "name": "Gansevoort St & Hudson St",
+      "lat": 40.73937600789778,
+      "lon": -74.00520807425661
+    },
+    {
+      "station_id": "1903998756008763590",
+      "short_name": "6551.16",
+      "name": "E 46 St & Madison Ave",
+      "lat": 40.755393,
+      "lon": -73.977601
+    },
+    {
+      "station_id": "29b63342-02ab-4a62-be64-d3e59c0e1988",
+      "short_name": "6280.13",
+      "name": "E 33 St & Park Ave",
+      "lat": 40.74652543,
+      "lon": -73.98214281
+    },
+    {
+      "station_id": "3bfc859b-5c5f-43bc-b2e7-b64ed8ea9ede",
+      "short_name": "6505.01",
+      "name": "24 St & 41 Ave",
+      "lat": 40.7527085,
+      "lon": -73.9397405
+    },
+    {
+      "station_id": "2206780035495797216",
+      "short_name": "5513.11",
+      "name": "Queens Blvd S & 71 Ave",
+      "lat": 40.72146,
+      "lon": -73.84431
+    },
+    {
+      "station_id": "66db5f40-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "5872.08",
+      "name": "E 10 St & 5 Ave",
+      "lat": 40.73331967,
+      "lon": -73.99510132
+    },
+    {
+      "station_id": "66dbc860-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "5829.12",
+      "name": "E 11 St & Broadway",
+      "lat": 40.73261787,
+      "lon": -73.99158043
+    },
+    {
+      "station_id": "1839334257267825432",
+      "short_name": "HB611",
+      "name": "4 St & River St",
+      "lat": 40.7408139,
+      "lon": -74.0274062
+    },
+    {
+      "station_id": "1849747691035224144",
+      "short_name": "HB610",
+      "name": "Adams St & 12 St",
+      "lat": 40.751889392240685,
+      "lon": -74.03329162748534
+    },
+    {
+      "station_id": "1844599666569400604",
+      "short_name": "HB609",
+      "name": "River St & 1 St",
+      "lat": 40.73721535335381,
+      "lon": -74.02886540972803
+    }
+  ],
+  "files": {
+    "gbfs": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=gbfs/date=2026-10-31/gbfs_20261031T111224.785113Z.json",
+      "bytes": 3589,
+      "sha256": "5b1472c7dae10f9a2c825be47f8209d277cdf0e7222990d5fb7766cd9c773d3c",
+      "fetched_at_utc": "2026-10-31T11:12:24.785113Z",
+      "last_updated": 1793445097,
+      "ttl": 60,
+      "url": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json"
+    },
+    "system_regions": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=system_regions/date=2026-10-31/system_regions_20261031T111225.501736Z.json",
+      "bytes": 375,
+      "sha256": "eb12a4e7e4aa3e36945ff310284ab76c17489a61a74ba291f67de52ee20db6a0",
+      "fetched_at_utc": "2026-10-31T11:12:25.501736Z",
+      "last_updated": 1793445097,
+      "ttl": 60,
+      "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_regions.json"
+    },
+    "station_information": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=station_information/date=2026-10-31/station_information_20261031T111226.489665Z.json",
+      "bytes": 801062,
+      "sha256": "4d4dff0f43fca21fffa3bab2cdcf8196042a6f613b7eb21f0c7ac10bcf7398b4",
+      "fetched_at_utc": "2026-10-31T11:12:26.489665Z",
+      "last_updated": 1793445098,
+      "ttl": 60,
+      "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json"
+    },
+    "station_status": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=station_status/date=2026-10-31/station_status_20261031T111226.894608Z.json",
+      "bytes": 1078470,
+      "sha256": "d9210f596368be675b1afc7afc24a6f0c16d5e1fb5eca5db10ba66a9ffc753ff",
+      "fetched_at_utc": "2026-10-31T11:12:26.894608Z",
+      "last_updated": 1793445100,
+      "ttl": 60,
+      "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json"
+    }
+  },
+  "allowlist": [
+    {
+      "station_id": "66dd58f2-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC002",
+      "name": "Paulus Hook",
+      "lat": 40.7141454,
+      "lon": -74.0335519,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd5960-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC003",
+      "name": "City Hall",
+      "lat": 40.7177325,
+      "lon": -74.043845,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd5a42-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC006",
+      "name": "Warren St",
+      "lat": 40.7211236,
+      "lon": -74.03805095,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd6441-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC008",
+      "name": "Newport Pkwy",
+      "lat": 40.7287448,
+      "lon": -74.0321082,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd7b37-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC009",
+      "name": "Hamilton Park",
+      "lat": 40.727595966,
+      "lon": -74.044247311,
+      "capacity": 26,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dddc98-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC013",
+      "name": "Marin Light Rail",
+      "lat": 40.71458403535893,
+      "lon": -74.04281705617905,
+      "capacity": 26,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dddc08-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC014",
+      "name": "Columbus Drive",
+      "lat": 40.71835519823214,
+      "lon": -74.03891444206238,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd8b48-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC018",
+      "name": "5 Corners Library",
+      "lat": 40.734961020009514,
+      "lon": -74.0595030784607,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd7cab-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC019",
+      "name": "Hilltop",
+      "lat": 40.7311689,
+      "lon": -74.0575736,
+      "capacity": 26,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd9183-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC020",
+      "name": "Baldwin at Montgomery",
+      "lat": 40.7236589,
+      "lon": -74.0641943,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd7f10-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC022",
+      "name": "Oakland Ave",
+      "lat": 40.7376037,
+      "lon": -74.0524783,
+      "capacity": 26,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd7fe2-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC023",
+      "name": "Brunswick St",
+      "lat": 40.7241765,
+      "lon": -74.0506564,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd8043-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC024",
+      "name": "Pershing Field",
+      "lat": 40.742677141,
+      "lon": -74.051788633,
+      "capacity": 17,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddd93e-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC027",
+      "name": "Jersey & 6th St",
+      "lat": 40.72528910781132,
+      "lon": -74.04557168483734,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd80ac-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC032",
+      "name": "Newark Ave",
+      "lat": 40.72152515,
+      "lon": -74.046304543,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd836d-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC034",
+      "name": "Christ Hospital",
+      "lat": 40.734785818,
+      "lon": -74.050443636,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd83fc-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC035",
+      "name": "Van Vorst Park",
+      "lat": 40.71848892,
+      "lon": -74.047726625,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd8479-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC038",
+      "name": "Essex Light Rail",
+      "lat": 40.7127742,
+      "lon": -74.0364857,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd5e69-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC051",
+      "name": "Union St",
+      "lat": 40.7182113,
+      "lon": -74.0836394,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd5f24-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC052",
+      "name": "Liberty Light Rail",
+      "lat": 40.7112423,
+      "lon": -74.0557013,
+      "capacity": 22,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd5f99-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC053",
+      "name": "Lincoln Park",
+      "lat": 40.7246050998869,
+      "lon": -74.07840594649315,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd6000-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC055",
+      "name": "McGinley Square",
+      "lat": 40.7253399253558,
+      "lon": -74.06762212514877,
+      "capacity": 21,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd630c-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC057",
+      "name": "Riverview Park",
+      "lat": 40.7443187,
+      "lon": -74.0439909,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd63de-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC059",
+      "name": "Heights Elevator",
+      "lat": 40.748715945380226,
+      "lon": -74.04044330120087,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "1ec24ce3-2b69-4f3a-a153-c73e583d11f3",
+      "short_name": "JC063",
+      "name": "Jackson Square",
+      "lat": 40.71113,
+      "lon": -74.0789,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd650d-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC065",
+      "name": "Dey St",
+      "lat": 40.737711,
+      "lon": -74.066921,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dd6721-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC066",
+      "name": "Newport PATH",
+      "lat": 40.7272235,
+      "lon": -74.0337589,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddd78e-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC072",
+      "name": "Morris Canal",
+      "lat": 40.7124188237569,
+      "lon": -74.03852552175522,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddda59-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC074",
+      "name": "Jersey & 3rd",
+      "lat": 40.72333158646436,
+      "lon": -74.04595255851744,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddddb4-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC075",
+      "name": "Monmouth & 6th",
+      "lat": 40.72568548362901,
+      "lon": -74.04879033565521,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddde40-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC076",
+      "name": "Dixon Mills",
+      "lat": 40.721630142638354,
+      "lon": -74.04996782541275,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddded0-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC077",
+      "name": "Astor Place",
+      "lat": 40.71928220070702,
+      "lon": -74.07126188278198,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddd81a-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC078",
+      "name": "Lafayette Park",
+      "lat": 40.71346382669195,
+      "lon": -74.06285852193832,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dddf5f-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC080",
+      "name": "Leonard Gordon Park",
+      "lat": 40.74590996631558,
+      "lon": -74.0572714805603,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66ddd8a8-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC081",
+      "name": "Brunswick & 6th",
+      "lat": 40.72601172964625,
+      "lon": -74.05038893222809,
+      "capacity": 10,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dddae7-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC082",
+      "name": "Manila & 1st",
+      "lat": 40.721650724879986,
+      "lon": -74.04288411140442,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "66dddd28-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "JC084",
+      "name": "Communipaw & Berry Lane",
+      "lat": 40.71435836870427,
+      "lon": -74.06661093235016,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "5aa81a37-ea1d-4bf6-ab40-4751c6b4fb08",
+      "short_name": "JC093",
+      "name": "Fairmount Ave",
+      "lat": 40.72572613742557,
+      "lon": -74.07195925712585,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "915057d4-edbc-4c73-8d81-dda33d600d58",
+      "short_name": "JC094",
+      "name": "Glenwood Ave",
+      "lat": 40.72755146730012,
+      "lon": -74.07106071710587,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "e2c00264-9eea-446d-a1b7-27cef3aed403",
+      "short_name": "JC095",
+      "name": "Bergen Ave",
+      "lat": 40.722103786686034,
+      "lon": -74.07145500183105,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "22cd02a2-228f-4eeb-b249-cbea51a0e219",
+      "short_name": "JC097",
+      "name": "York St & Marin Blvd",
+      "lat": 40.716615000830494,
+      "lon": -74.0424120426178,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "f841ae52-0bbb-49db-b6eb-f898fbce6108",
+      "short_name": "JC098",
+      "name": "Washington St",
+      "lat": 40.7242941,
+      "lon": -74.0354826,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "6107e75a-2493-4e3d-a3e0-d4886d3416e5",
+      "short_name": "JC099",
+      "name": "Montgomery St",
+      "lat": 40.71942,
+      "lon": -74.05099,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "a59f4f11-5d52-43a2-8a32-ae71137a6af8",
+      "short_name": "JC102",
+      "name": "Grand St",
+      "lat": 40.71517767732029,
+      "lon": -74.03768330812454,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "dd8b2f53-8b94-4082-9576-994a4962f9d5",
+      "short_name": "JC103",
+      "name": "Journal Square",
+      "lat": 40.73367,
+      "lon": -74.0625,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "5faf99b8-9046-450f-9d2a-d13279b3d016",
+      "short_name": "JC105",
+      "name": "Hoboken Ave at Monmouth St",
+      "lat": 40.73520838045357,
+      "lon": -74.04696375131607,
+      "capacity": 32,
+      "region_id": "70"
+    },
+    {
+      "station_id": "ccfa1f8f-f930-45f2-9cda-375c01596ca2",
+      "short_name": "JC107",
+      "name": "Grant Ave & MLK Dr",
+      "lat": 40.70919832245443,
+      "lon": -74.08084273338318,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "33a797e8-6be2-4868-b9f6-1be157eaa0a5",
+      "short_name": "JC108",
+      "name": "Bergen Ave & Stegman St",
+      "lat": 40.70657545063453,
+      "lon": -74.0867006778717,
+      "capacity": 19,
+      "region_id": "70"
+    },
+    {
+      "station_id": "581211b2-4e42-48f2-8a8f-5f968cb1c5df",
+      "short_name": "JC109",
+      "name": "Bergen Ave & Sip Ave",
+      "lat": 40.73100888698729,
+      "lon": -74.06443700194359,
+      "capacity": 33,
+      "region_id": "70"
+    },
+    {
+      "station_id": "e163ce54-4c39-43c5-9831-e10a2603527d",
+      "short_name": "JC110",
+      "name": "JC Medical Center",
+      "lat": 40.71539114317,
+      "lon": -74.04969155788422,
+      "capacity": 21,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2290031f-e7d8-40a3-9ad6-566df493bbbc",
+      "short_name": "JC115",
+      "name": "Grove St PATH",
+      "lat": 40.71941,
+      "lon": -74.04309,
+      "capacity": 42,
+      "region_id": "70"
+    },
+    {
+      "station_id": "3742e2ab-6cd0-40cf-846a-72cbe637afe1",
+      "short_name": "JC116",
+      "name": "Exchange Pl",
+      "lat": 40.71636596185077,
+      "lon": -74.034343957901,
+      "capacity": 30,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108372029596633484",
+      "short_name": "JC117",
+      "name": "Dr. Lena Edwards Park",
+      "lat": 40.713203,
+      "lon": -74.058261,
+      "capacity": 12,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108372139456801688",
+      "short_name": "JC118",
+      "name": "Pacific Ave & Communipaw Ave",
+      "lat": 40.711354,
+      "lon": -74.062446,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108372356498784942",
+      "short_name": "JC119",
+      "name": "Garfield Light Rail",
+      "lat": 40.710526,
+      "lon": -74.070112,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108372562172578194",
+      "short_name": "JC120",
+      "name": "Arlington Ave & Bramhall Ave",
+      "lat": 40.713225,
+      "lon": -74.070645,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108372790290481846",
+      "short_name": "JC121",
+      "name": "MLK Dr & Bramhall Ave",
+      "lat": 40.71647,
+      "lon": -74.07413,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108372903577159978",
+      "short_name": "JC122",
+      "name": "Union St & Bergen Ave",
+      "lat": 40.71575,
+      "lon": -74.07887,
+      "capacity": 15,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108373096850688302",
+      "short_name": "JC123",
+      "name": "Carteret Ave & Arlington Ave",
+      "lat": 40.709142,
+      "lon": -74.074553,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108373197827738014",
+      "short_name": "JC124",
+      "name": "West Side Ave Light Rail",
+      "lat": 40.714964,
+      "lon": -74.08829,
+      "capacity": 21,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2108373961268485100",
+      "short_name": "JC127",
+      "name": "Arlington Ave & Wilkinson Ave",
+      "lat": 40.704503,
+      "lon": -74.07721,
+      "capacity": 34,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116635185595800086",
+      "short_name": "JC130",
+      "name": "Woodlawn Ave & Sterling Ave",
+      "lat": 40.7073,
+      "lon": -74.09243,
+      "capacity": 15,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116634708854430228",
+      "short_name": "JC131",
+      "name": "West Side Ave & Stegman Pkwy",
+      "lat": 40.71087,
+      "lon": -74.09368,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116635417524034072",
+      "short_name": "JC132",
+      "name": "Van Nostrand Ave & Ocean Ave",
+      "lat": 40.69983,
+      "lon": -74.08416,
+      "capacity": 15,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116635307734817684",
+      "short_name": "JC133",
+      "name": "Richard St Light Rail",
+      "lat": 40.6990691577764,
+      "lon": -74.07915010654774,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116635527663355916",
+      "short_name": "JC134",
+      "name": "Wade St & MLK Dr",
+      "lat": 40.7017,
+      "lon": -74.08952,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116635868495600156",
+      "short_name": "JC135",
+      "name": "Danforth Ave & Sullivan Dr",
+      "lat": 40.70436,
+      "lon": -74.09811,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116635993049651742",
+      "short_name": "JC137",
+      "name": "Ferris Triangle Park",
+      "lat": 40.69877,
+      "lon": -74.09216,
+      "capacity": 12,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116636101124803154",
+      "short_name": "JC138",
+      "name": "Ocean Ave & New St",
+      "lat": 40.6968,
+      "lon": -74.08862,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116636221383887448",
+      "short_name": "JC139",
+      "name": "Danforth Light Rail",
+      "lat": 40.69277,
+      "lon": -74.0878,
+      "capacity": 18,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116885281736356212",
+      "short_name": "JC140",
+      "name": "Caven Point Recreation Fields",
+      "lat": 40.69222,
+      "lon": -74.08025,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2116885590974001526",
+      "short_name": "JC141",
+      "name": "Port Liberte Ferry Terminal",
+      "lat": 40.68878,
+      "lon": -74.07592,
+      "capacity": 0,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2157736614125310040",
+      "short_name": "JC142",
+      "name": "Culver Ave & JFK Blvd",
+      "lat": 40.71005,
+      "lon": -74.08576,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2157737368545384190",
+      "short_name": "JC143",
+      "name": "MLK Dr & Bayview Ave",
+      "lat": 40.7071,
+      "lon": -74.08335,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2165507807810224012",
+      "short_name": "JC144",
+      "name": "Danforth Ave & JFK Blvd",
+      "lat": 40.70056,
+      "lon": -74.09474,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2158919319277979600",
+      "short_name": "JC145",
+      "name": "Mallory Ave & Roosevelt Ave",
+      "lat": 40.72203,
+      "lon": -74.08596,
+      "capacity": 14,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2195267602732060282",
+      "short_name": "JC147",
+      "name": "Stegman St & Ocean Ave",
+      "lat": 40.7029,
+      "lon": -74.08138,
+      "capacity": 16,
+      "region_id": "70"
+    },
+    {
+      "station_id": "2218569564729174336",
+      "short_name": "JC149",
+      "name": "Washington St & Morgan St",
+      "lat": 40.719445793042716,
+      "lon": -74.03689158686865,
+      "capacity": 30,
+      "region_id": "70"
+    }
+  ],
+  "interpretation": "Current-region evidence only; not proof of historical opening/closing dates or capacity."
+}

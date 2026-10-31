@@ -1,0 +1,15 @@
+ Volume citibike-jc-smoke_collector-state Creating 
+ Container citibike-jc-smoke-streaming-1 Creating 
+ Volume citibike-jc-smoke_collector-state Creating 
+ Volume citibike-jc-smoke_collector-state Created 
+ Volume citibike-jc-smoke_collector-state Created 
+ Container citibike-jc-smoke-collector-1 Creating 
+ Container citibike-jc-smoke-collector-1 Created 
+ Container citibike-jc-smoke-streaming-1 Created 
+ Container citibike-jc-smoke-collector-1 Starting 
+ Container citibike-jc-smoke-streaming-1 Starting 
+ Container citibike-jc-smoke-collector-1 Started 
+ Container citibike-jc-smoke-streaming-1 Started 
+NAME                            IMAGE                      COMMAND                  SERVICE     CREATED                  STATUS                  PORTS
+citibike-jc-smoke-collector-1   citibike/app:py3.12        "python -m citibike.…"   collector   Less than a second ago   Up Less than a second   
+citibike-jc-smoke-streaming-1   citibike/spark:3.5.9-j17   "/opt/project/script…"   streaming   Less than a second ago   Up Less than a second   

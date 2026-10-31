@@ -1,0 +1,5 @@
+ Container citibike-infra-spark-client-run-150c97c60e7d Creating 
+ Container citibike-infra-spark-client-run-150c97c60e7d Created 
+2026-10-31T11:17:10.059+0000 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-31T11:17:16.737+0000 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+{"checks": {"splits_non_overlapping_and_ordered": true, "profiles_fit_on_reference_only": true, "nmf_input_reference_only_nonnegative": true, "nmf_k_within_dimensions": true, "feature_rows_equal_station_hour_rows": true, "no_null_baseline": true, "no_null_nmf_features": true, "test_rows_not_used_for_fit": true}, "split_counts": {"reference": 8904, "validation": 6360, "test": 6360, "train": 17808}, "nmf_shape": [168, 707], "edge_cov": 0.9, "k": [4], "nmf_rel_err": {"4": 0.8425751587057132}, "nmf_warnings": {"4": []}, "timing": {"profiles": 3.96, "nmf": 5.25, "features": 8.41}}

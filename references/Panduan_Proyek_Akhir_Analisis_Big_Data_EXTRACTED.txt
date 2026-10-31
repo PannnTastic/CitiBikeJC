@@ -1,0 +1,256 @@
+PAGE 1
+Panduan Proyek Akhir Analisis Big Data 
+Proyek akhir ini bertujuan mengintegrasikan seluruh materi praktikum ke dalam satu alur kerja 
+big data yang utuh: mulai dari mengambil data, menyimpan, memproses, menganalisis, 
+hingga memvisualisasikannya dan mengomunikasikan hasilnya. Fokus penilaian bukan pada 
+seberapa "besar" datanya, melainkan pada kelengkapan dan kerapian keseluruhan pipeline 
+serta kedalaman analisis. 
+A. Ketentuan Umum 
+1. Dikerjakan individu atau berkelompok maksimal 2 orang — bebas memilih. Apabila 
+dikerjakan berkelompok, setiap anggota harus memiliki kontribusi yang jelas dan dapat 
+menjelaskan bagian proyek yang dikerjakannya. 
+2. Topik bebas, namun harus merupakan kasus analisis data yang nyata dan relevan. 
+3. Proyek dikerjakan bertahap (progressing) melalui beberapa checkpoint (lihat bagian 
+G), bukan dikumpulkan sekaligus di akhir. 
+B. Ketentuan Dataset 
+1. Dataset bebas, tetapi terarah. Dataset yang digunakan harus relevan dengan 
+permasalahan yang diangkat dan memenuhi ketentuan minimal berdasarkan jenis 
+datanya. 
+• Dataset tabular, text, atau data terstruktur/semi -terstruktur lainnya : 
+memiliki volume minimal ≥ 500.000 baris atau ukuran file ≥50 MB. Format 
+yang dapat digunakan antara lain CSV , JSON, TSV , log, dan format lainnya 
+yang relevan. 
+• Dataset image: memiliki minimal ≥10.000 gambar atau ukuran total dataset 
+≥500 MB. 
+Catatan: Apabila dataset yang paling relevan dengan topik yang diangkat tidak 
+memenuhi ketentuan minimal di atas, mahasiswa diperbolehkan mendiskusikannya 
+dengan dosen pengampu. Toleransi volume dapat diberikan tergantung studi kasus yang 
+diangkat. 
+2. Dilarang menggunakan data dummy atau data yang dibuat/diacak sendiri. Data harus 
+berasal dari sumber nyata. 
+3. Wajib menyertakan sumber data  secara jelas: nama penyedia, tautan (link), dan 
+lisensi/ izin penggunaan bila ada. 
+ 
+
+PAGE 2
+4. Karakteristik dataset wajib dicantumkan dalam laporan, meliputi: 
+• Jumlah baris dan kolom untuk dataset tabular atau data terstruktur. 
+• Jumlah gambar, ukuran total dataset, format gambar, dan resolusi jika relevan 
+untuk dataset image. 
+• Ukuran file dan format data. 
+• Karakteristik lain yang relevan dengan jenis dataset yang digunakan. 
+5. Jika dataset diperoleh melalui API, mahasiswa wajib menyertakan dokumentasi atau 
+source code yang menunjukkan proses pengambilan data. 
+Contoh sumber data yang diperbolehkan: Kaggle, UCI Machine Learning Repository, 
+data.go.id, BPS, atau API publik. Data hasil scraping diperbolehkan selama sah dan sumbernya 
+dicantumkan. 
+C. Infrastruktur dan Tools 
+Gunakan tools yang telah dipelajari selama praktikum. Boleh menambah tools lain selama 
+dijelaskan di laporan. 
+Tahap Tools yang bisa digunakan 
+Lingkungan WSL + Hadoop, Google Colab 
+Penyimpanan 
+HDFS, atau penyimpanan cloud (Google Drive, S3, dsb.) bila skala 
+tidak memungkinkan HDFS lokal 
+Pemrosesan Apache Spark / PySpark, MapReduce 
+Query / warehouse Hive 
+Pemodelan 
+Spark MLlib, scikit-learn, TensorFlow/Keras, PyTorch — sesuaikan 
+dengan jenis data & masalah 
+Visualisasi Tableau (Public / Desktop) atau Power BI (Desktop/Service) 
+Tambahan (opsional) Kafka (streaming), Pandas (preprocessing ringan), dll 
+ 
+ 
+ 
+ 
+ 
+ 
+
+PAGE 3
+D. Alur Wajib (Pipeline) 
+Proyek harus menunjukkan alur end -to-end yang jelas. Di laporan, jelaskan bagaimana data 
+diambil, disimpan, lalu diproses. 
+1. Pengambilan data (ingest). Dari mana dan bagaimana data diperoleh (unduhan, API, 
+scraping). 
+2. Penyimpanan data. Pilih salah satu pendekatan dan jelaskan alasannya:  
+• Batch — data dikumpulkan lalu disimpan sekaligus ke HDFS (paling umum 
+untuk proyek ini). 
+• Stream — data mengalir secara real -time (misalnya via API/Kafka). Lebih 
+menantang; dapat menjadi nilai tambah. 
+3. Preprocessing. Dokumentasikan setiap langkah: pembersihan data, penanganan nilai 
+kosong (missing values), penghapusan duplikat, transformasi tipe/format, normalisasi, 
+dll. 
+4. Pemodelan, pemrosesan, & analisis.  Bangun model menggunakan Spark MLlib 
+dan/atau library lain yang relevan. Jelaskan: algoritma yang dipilih dan alasannya, 
+pembagian data latih/uji, proses training, serta metrik evaluasi yang digunakan (mis. 
+akurasi, precision/recall, RMSE, dsb. sesuai jenis masalah). 
+5. Visualisasi. Sajikan hasil dalam dashboard (lihat bagian E.4). 
+E. Deliverables (Luaran) 
+E.1 Source Code 
+1. Wajib lengkap dan transparan  — seluruh kode yang digunakan dalam pipeline 
+(ingest, preprocessing, pemodelan, hingga persiapan data untuk dashboard) harus 
+disertakan, tidak ada bagian proses yang disembunyikan atau hanya ditunjukkan 
+hasilnya saja. 
+2. Harus dapat direplikasi — orang lain bisa menjalankan ulang dan memperoleh hasil 
+serupa. 
+3. Wajib disertai dokumentasi README yang jelas , minimal berisi: deskripsi singkat 
+proyek, sumber data dan cara mendapatkannya, kebutuhan/dependensi, langkah 
+menjalankan (step by step), serta struktur folder. 
+4. Struktur repositori rapi — pisahkan kode, data/sample, model, dan dokumentasi ke 
+dalam folder masing-masing. 
+
+PAGE 4
+E.2 Laporan 
+Wajib memuat struktur berikut: 
+1. Latar Belakang — masalah/pertanyaan yang ingin dijawab, alasan memilih dataset, 
+dan output yang ditargetkan (jenis model/insight). 
+2. Arsitektur Sistem — diagram alur pipeline (ingest → simpan → preprocessing → 
+proses → visualisasi) beserta penjelasan tools di tiap tahap. 
+3. Implementasi / Metodologi — penjelasan konkret bagaimana data diambil, disimpan, 
+dan diproses; algoritma pemodelan yang dipilih beserta alasan dan parameter yang 
+digunakan; serta cara data disiapkan untuk dashboard. 
+4. Hasil Analisis & Evaluasi Model — metrik evaluasi model, interpretasi hasil, temuan 
+utama, serta kaitannya dengan pertanyaan di latar belakang. 
+5. Kesimpulan — ringkasan insight dan keterbatasan/saran pengembangan. 
+Catatan: Bagi yang menargetkan publikasi (jurnal/prosiding), disarankan sejak awal disusun 
+mengikuti struktur naskah ilmiah berikut. 
+1. Judul, nama penulis, afiliasi (program studi/departemen , institusi, kotak, negara), dan 
+alamat email tiap penulis dicantumkan di bagian atas naskah sebelum abstrak. 
+2. Abstrak (150-250 kata) yang merangkum masalah, metode, dan hasil utama, diikuti 
+kata kunci 3-5 istilah. 
+3. Pendahuluan, berisi berisi latar belakang penelitian, permasalahan, dan tujuan. 
+4. Tinjauan pustaka/related work, berisi studi atau paper sejenis yang relevan dengan topik 
+penelitian. 
+5. Metodologi, berisi tahapan, desain, instrumen, serta teknik pengumpulan dan analisis 
+data penelitian. 
+6. Hasil dan pembahasan, berisi penyajian data temuan objektif beserta interpretasi dan 
+perbandingannya dengan teori terdahulu. 
+7. Kesimpulan, berisi ringkasan jawaban atas rumusan masalah serta saran untuk 
+pengembangan penelitian selanjutnya. 
+8. Daftar pustaka, berisi daftar seluruh sumber literatur yang dirujuk di dalam naskah 
+dengan format penomoran kurung siku  (mis. [1], [2]) sesuai urutan kemunculan 
+pertama di teks (bukan alfabetis) , tiap entri memuat nama penulis, judul, nama 
+jurnal/prosiding, volume/halaman, dan tahun. 
+9. Tabel diberi judul di atas tabel, gambar diberi judul di bawah gambar, dan keduanya 
+dirujuk dalam teks sebelum kemunculannya. 
+10. Naskah di format dua kolom di kertas A4. 
+
+PAGE 5
+E.3 Video Presentasi 
+1. Durasi minimal 5 menit dan maksimal 10 menit. Apabila terdapat demo langsung (live 
+demo) yang membutuhkan waktu tambahan, terdapat toleransi hingga 15 menit dan 
+disampaikan secara singkat di awal video. 
+2. Isi wajib mencakup: 
+• latar belakang & tujuan, 
+• proses pengambilan data — sumber dan cara mendapatkannya, 
+• demonstrasi pipeline berjalan (penyimpanan & preprocessing), 
+• penjelasan proses pemodelan dan hasil evaluasinya, 
+• demo dashboard beserta insight yang dihasilkan. 
+3. Untuk kelompok, setiap anggota wajib tampil/berbicara  dan menjelaskan bagian 
+yang menjadi kontribusinya. 
+4. Diunggah ke YouTube (unlisted) atau Google Drive; kumpulkan tautannya. 
+E.4 Dashboard Visualisasi 
+1. Minimal 3 visualisasi yang relevan dan informatif dengan jenis yang berbeda (misal 
+bar chart, line chart, peta, scatter plot). 
+2. Dashboard wajib menampilkan insight atau hasil analisis utama  — termasuk 
+hasil/output dari model yang dibangun (misalnya prediksi vs aktual, confusion matrix, 
+hasil klasterisasi, dsb.) — bukan hanya kumpulan grafik dari data mentah. 
+3. Memperhatikan estetika dashboard: judul jelas, label lengkap, warna konsisten, tata 
+letak rapi, dan tidak membingungkan. 
+4. Setiap visualisasi harus menjawab sebuah pertanyaan analisis, bukan sekadar hiasan. 
+F. Penamaan File dan Pengumpulan 
+Gunakan format berikut (contoh, sesuaikan). Untuk kelompok, gabungkan kedua NIM. 
+Luaran Format nama Contoh 
+Folder/repo source code ProyekAkhir_NIM1_NIM2 ProyekAkhir_20230140228 
+Laporan (PDF) ProyekAkhir_NIM1_NIM2_ 
+Laporan.pdf 
+ProyekAkhir_20230140228_ 
+Laporan.pdf 
+Video (tautan) link YouTube/Drive 
+Dashboard (tautan) link Tableau Public 
+ 
+ 
+
+PAGE 6
+Ketentuan pengumpulan: 
+1. Dikumpulkan ke MyKlass berupa tautan (link). 
+2. Pastikan semua tautan diatur ke akses publik (Colab, Drive, Tableau, video). Tautan 
+yang tidak bisa diakses dianggap tidak mengumpulkan. 
+3. Source code dapat dikumpulkan sebagai tautan repositori (GitHub) atau folder Drive 
+publik. 
+G. Timeline Bertahap (Progressing) 
+Proyek dinilai secara bertahap agar mahasiswa tidak menumpuk pekerjaan di akhir. 
+Checkpoint Yang dikumpulkan Perkiraan waktu 
+Proposal Topik, dataset + sumber, rencana arsitektur Minggu ke-7 
+Progress 1 Data sudah tersimpan (HDFS) + preprocessing awal Minggu ke-9 
+Progress 2 
+Model awal terlatih (Spark MLlib/dll) + evaluasi 
+sementara + draf visualisasi 
+Minggu ke-11 
+Final Semua luaran (code, laporan, video, dashboard) Minggu ke-14 
+H. Rubrik Penilaian 
+Total 100%. Bobot dapat disesuaikan dosen. 
+Komponen Keterangan Bobot 
+Data & Pipeline 
+Kualitas dataset serta alur ambil → simpan → proses 
+berjalan sesuai rancangan 
+35% 
+Pemodelan & Visualisasi 
+Ketepatan model/analisis dan kejelasan visualisasi 
+hasil 
+40% 
+Dokumentasi & Kode 
+Laporan, presentasi, dan source code lengkap serta 
+dapat direplikasi 
+25% 
+Total  100% 
+ 
+Panduan tingkat penilaian per komponen (bantu menjaga konsistensi): 
+• Sangat baik (85 –100) — semua indikator terpenuhi, rapi, dan menunjukkan 
+pemahaman. 
+• Baik (70–84) — sebagian besar indikator terpenuhi, ada kekurangan kecil. 
+• Cukup (55–69) — indikator utama ada tetapi dangkal atau kurang terdokumentasi. 
+• Kurang (< 55) — indikator utama tidak terpenuhi atau tidak berjalan. 
+
+PAGE 7
+Nilai tambah (bonus, opsional): penggunaan pendekatan streaming, dataset yang jauh lebih 
+besar dari minimal, atau analisis/model yang melampaui materi praktikum. 
+Komponen Bonus Bobot Kriteria 
+Pendekatan 
+streaming — penuh 
++5% 
+Data benar -benar diambil & diproses secara real -
+time/near-real-time (mis. via API polling terjadwal atau 
+Kafka); dibuktikan dengan demo alur data yang berjalan 
+langsung saat presentasi (bukan simulasi statis); dijelaskan 
+cara data yang datang bertahap dita ngani 
+(windowing/pemrosesan inkremental). 
+Pendekatan 
+streaming — parsial 
++2% 
+Mekanisme streaming diimplementasikan di kode (mis. 
+konsumer Kafka/polling API terjadwal) namun tidak 
+didemokan berjalan langsung saat presentasi, atau hanya 
+disimulasikan dengan data statis. 
+Dataset jauh 
+melebihi volume 
+minimal 
++3% 
+V olume dataset ≥3x lipat dari ketentuan minimal pada 
+bagian B, dan tetap relevan/terkelola dengan baik (bukan 
+sekadar menumpuk data). 
+Perbandingan model 
+(model comparison) 
++3% 
+Membandingkan ≥2 algoritma/model berbeda untuk 
+masalah yang sama, disertai analisis kelebihan -
+kekurangan tiap algoritma. 
+Deployment model 
+sederhana 
++4% 
+Model di -deploy menjadi API atau aplikasi sederhana 
+yang benar-benar bisa diakses/diuji (bukan hanya berjalan 
+di notebook). 
+Pengurangan nilai: data dummy, sumber data tidak dicantumkan, tautan tidak dapat diakses, 
+source code tidak dapat dijalankan ulang, atau ada bagian proses yang disembunyikan/tidak 
+dijelaskan.

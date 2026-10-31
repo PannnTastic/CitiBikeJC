@@ -1,0 +1,160 @@
+{
+  "run_id": "20261031T111118Z_clean_jc_smoke",
+  "mode": "jc_smoke",
+  "scope_id": "jersey_city_only",
+  "step": "phase04_clean_trips",
+  "quality_rules_version": "q1",
+  "config_sha256": "4a502ab483749f98146728a3b4abe584f9bd45f4d6edc4e077a89bed25cbb0ad",
+  "input_paths": [
+    "/citibike/jersey_city_only/jc_smoke/bronze/trips_csv/year=2025/month=01"
+  ],
+  "columns_raw": [
+    "ride_id",
+    "rideable_type",
+    "started_at",
+    "ended_at",
+    "start_station_name",
+    "start_station_id",
+    "end_station_name",
+    "end_station_id",
+    "start_lat",
+    "start_lng",
+    "end_lat",
+    "end_lng",
+    "member_casual"
+  ],
+  "extra_columns_preserved": [],
+  "raw_rows": 50611,
+  "rows_after_flagging": 50611,
+  "retained_rows": 50590,
+  "excluded_rows_distinct": 21,
+  "excluded_by_primary_reason": {
+    "extreme_duration": 21
+  },
+  "reconciliation_ok": true,
+  "overlap_secondary_flags": {
+    "excluded_other_reason_but_also_nonpositive": 0,
+    "duplicate_and_extreme": 0
+  },
+  "silver_rows_read_back": 50590,
+  "silver_matches_retained": true,
+  "per_file": [
+    {
+      "source_year": 2025,
+      "source_month": 1,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_smoke/bronze/trips_csv/year=2025/month=01/JC-202501-citibike-tripdata.csv",
+      "raw_rows": 50611,
+      "retained_rows": 50590
+    }
+  ],
+  "null_or_empty_raw": {
+    "ride_id": 0,
+    "rideable_type": 0,
+    "started_at": 0,
+    "ended_at": 0,
+    "start_station_name": 0,
+    "start_station_id": 0,
+    "end_station_name": 107,
+    "end_station_id": 132,
+    "start_lat": 0,
+    "start_lng": 0,
+    "end_lat": 19,
+    "end_lng": 19,
+    "member_casual": 0
+  },
+  "null_or_empty_retained": {
+    "start_station_id": 0,
+    "end_station_id": 112,
+    "start_lat": 0,
+    "start_lng": 0,
+    "end_lat": 0,
+    "end_lng": 0
+  },
+  "retained_flag_counts": {
+    "missing_start_station_id": 0,
+    "missing_end_station_id": 112,
+    "start_coord_invalid": 0,
+    "end_coord_invalid": 0,
+    "dst_ambiguous": 0,
+    "distinct_ride_id": 50590
+  },
+  "timezone_status_counts": {
+    "ok|ok": 50611
+  },
+  "duplicate_conflict_groups": 0,
+  "reference_block_duration_quantiles_s": {
+    "p0": 60.56100010871887,
+    "p1": 84.17999982833862,
+    "p50": 317.03399991989136,
+    "p99": 2267.231999874115,
+    "p99.9": 5618.4400000572205,
+    "p100": 29683.445999860764
+  },
+  "retained_started_local_hour_profile": {
+    "0": 404,
+    "1": 309,
+    "2": 236,
+    "3": 147,
+    "4": 249,
+    "5": 566,
+    "6": 1628,
+    "7": 3449,
+    "8": 4381,
+    "9": 2458,
+    "10": 2023,
+    "11": 2304,
+    "12": 2533,
+    "13": 2521,
+    "14": 2759,
+    "15": 3135,
+    "16": 3643,
+    "17": 5023,
+    "18": 4696,
+    "19": 2949,
+    "20": 1957,
+    "21": 1464,
+    "22": 1022,
+    "23": 734
+  },
+  "retained_started_local_range": {
+    "min": "2024-12-31 23:46:42.360000",
+    "max": "2025-01-31 23:53:42.476000"
+  },
+  "silver_fingerprint_sum_xxhash64": "-534592092518498702622",
+  "outputs": {
+    "silver": {
+      "path": "/citibike/jersey_city_only/jc_smoke/silver/trips",
+      "exists": true,
+      "bytes": 8352889,
+      "files": 1,
+      "dirs": 3
+    },
+    "quarantine": {
+      "path": "/citibike/jersey_city_only/jc_smoke/quarantine/trips/20261031T111118Z_clean_jc_smoke",
+      "exists": true,
+      "bytes": 107494,
+      "files": 11,
+      "dirs": 1
+    },
+    "dup_conflicts": {
+      "path": "/citibike/jersey_city_only/jc_smoke/quarantine/trips_dup_conflicts/20261031T111118Z_clean_jc_smoke",
+      "exists": true,
+      "bytes": 3262,
+      "files": 2,
+      "dirs": 1
+    }
+  },
+  "timing_s": {
+    "profiled": 12.17,
+    "written": 14.51
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "spark://spark-master:7077",
+    "app_id": "app-20261031111119-0002",
+    "default_parallelism": 3,
+    "shuffle_partitions": "16",
+    "executor_memory": "2g",
+    "captured_at_utc": "2026-10-31T11:11:35.275443Z"
+  }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://namenode:8020</value></property>
+  <!-- Simple auth inside the private compose network; clients identify as HADOOP_USER_NAME. -->
+  <property><name>hadoop.http.staticuser.user</name><value>citibike</value></property>
+</configuration>

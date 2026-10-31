@@ -1,0 +1,79 @@
+# Runs on the runtime host (annarbor) from the project root. Tools are user-local (~/citibike/env.sh).
+SHELL := /bin/bash
+MODE ?= jc_smoke
+SCOPE ?= jersey_city_only
+ENVSH := source $$HOME/citibike/env.sh
+DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
+LOG := scripts/run_logged.sh
+
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs
+
+init-env:          ## create infra/.env with random passwords (never printed)
+	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
+	  umask 077; { echo "PROJECT_DIR=$$(pwd)"; \
+	  echo "PG_ADMIN_PASSWORD=$$(openssl rand -hex 24)"; \
+	  echo "PG_WEB_PASSWORD=$$(openssl rand -hex 24)"; } > infra/.env; echo "created infra/.env"; }
+
+doctor:            ## host + VM + docker checks (read-only)
+	@$(LOG) doctor bash scripts/doctor.sh
+
+build:             ## build pinned images
+	@$(LOG) build_images bash -c '$(DCI) --profile tools build'
+
+infra-up:          ## start shared infra (idempotent; never formats existing volumes)
+	@$(LOG) infra_up bash -c '$(DCI) up -d --wait namenode datanode kafka postgres spark-master spark-worker'
+
+infra-stop:        ## stop containers, KEEP volumes
+	@$(DCI) stop
+
+health:            ## real requests to every service
+	@$(LOG) health_$(MODE) bash scripts/health.sh $(MODE)
+
+hdfs-init:         ## create /citibike/<scope>/<mode> layout (idempotent)
+	@$(LOG) hdfs_init_$(MODE) bash scripts/hdfs_init.sh $(SCOPE) $(MODE)
+
+ps:
+	@$(DCI) ps
+
+PYIMG := python:3.12.16-slim-bookworm
+pilot:             ## Phase 2 bounded real-data source pilot (stdlib only, isolated python -I)
+	@$(LOG) source_pilot bash -c '$(ENVSH) && docker run --rm -v "$$(pwd)":/opt/project -w /opt/project -e CITIBIKE_RUN_ID --user "$$(id -u):$$(id -g)" $(PYIMG) python -I scripts/pilot/source_pilot.py'
+
+# Python step inside the spark image on the compose network (WebHDFS, Kafka, PG reachable).
+PYRUN := $(DCI) --profile tools run --rm -T --entrypoint python3 spark-client -m
+ingest:            ## Phase 3: immutable JC archives -> HDFS Bronze (MONTHS=2025-01 optional)
+	@$(LOG) ingest_$(MODE) bash -c '$(PYRUN) citibike.ingest.trips_ingest --mode $(MODE) $(if $(MONTHS),--months $(MONTHS),)'
+
+SPARK := $(DCI) --profile tools run --rm -T spark-client
+clean:             ## Phase 4: Bronze CSV -> Silver Parquet + quarantine + quality report
+	@$(LOG) clean_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/batch/clean_trips.py --mode $(MODE)'
+gbfs-snapshot:     ## versioned GBFS metadata snapshot -> HDFS Bronze + allowlist manifest
+	@$(LOG) gbfs_snapshot_$(MODE) bash -c '$(PYRUN) citibike.ingest.gbfs_snapshot --mode $(MODE)'
+gold:              ## Phase 5: crosswalk + JC scope + station_hour/od_hour/top_od
+	@$(LOG) gold_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/batch/build_gold.py --mode $(MODE)'
+features:          ## Phase 6+7: splits, frozen reference profiles/baseline, NMF, feature table
+	@$(LOG) features_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/features/build_features.py --mode $(MODE)'
+validate:          ## Phase 8: fit on train, score validation, freeze experiment manifest
+	@$(LOG) validate_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage validate'
+test-eval:         ## Phase 9: refit frozen configs, evaluate test ONCE, save models/predictions
+	@$(LOG) test_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage test'
+
+# ---- per-mode application stack (collector, streaming, web)
+WEB_PORT_jc_smoke := 18501
+WEB_PORT_jc_full := 18502
+TOPIC := citibike.$(SCOPE).$(MODE).station_status.v1
+DCA := $(ENVSH) && set -a && source infra/.env && set +a && CITIBIKE_MODE=$(MODE) WEB_PORT=$(WEB_PORT_$(MODE)) docker compose -p citibike-$(subst _,-,$(MODE)) -f infra/compose.apps.yaml --env-file infra/.env
+migrate:           ## PostgreSQL serving schema citibike_<mode> + read-only web role
+	@$(LOG) migrate_$(MODE) bash -c '$(PYRUN) citibike.serving.migrate --mode $(MODE)'
+kafka-topic:       ## create the mode topic (idempotent), retention 72 h
+	@$(LOG) kafka_topic_$(MODE) bash -c '$(DCI) exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic $(TOPIC) --partitions 1 --replication-factor 1 --config retention.ms=259200000 && $(DCI) exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic $(TOPIC)'
+build-app:
+	@$(LOG) build_app bash -c '$(DCA) build collector'
+apps-up:           ## start collector + streaming + web for MODE
+	@$(LOG) apps_up_$(MODE) bash -c '$(DCA) up -d $(or $(SERVICES),collector streaming web) && $(DCA) ps'
+apps-stop:         ## stop app services for MODE (keeps volumes/checkpoints)
+	@$(LOG) apps_stop_$(MODE) bash -c '$(DCA) stop $(SERVICES)'
+apps-ps:
+	@$(DCA) ps
+apps-logs:
+	@$(DCA) logs --tail $(or $(N),40) $(SERVICES)

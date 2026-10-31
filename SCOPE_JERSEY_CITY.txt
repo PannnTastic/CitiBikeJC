@@ -1,0 +1,148 @@
+CITI BIKE — JERSEY CITY PILOT SCOPE ADDENDUM
+Version 1.1 | 31 October 2026 | Active scope for the requested pipeline test
+
+1. TUJUAN DAN STATUS
+Uji pipeline penuh dengan data nyata yang lebih ringan: batch -> storage -> preprocessing ->
+model -> stream -> serving -> web -> restart/recovery. Ini revisi scope eksekusi yang diminta
+pengguna, bukan klaim bahwa proposal akademik telah disetujui ulang dosen.
+Nama proyek aktif: Citi Bike Jersey City — Trip Flow Forecasting and Real Time Station Monitoring.
+Seluruh implementasi belum dijalankan oleh paket plan ini. Pemeriksaan sumber dijelaskan
+terpisah dalam references/JC_SOURCE_CHECK.txt. Panduan mata kuliah tetap berlaku.
+
+2. DATA DAN BATAS WILAYAH
+Sumber: https://citibikenyc.com/system-data
+Listing: https://s3.amazonaws.com/tripdata?list-type=2&prefix=JC-2025
+         https://s3.amazonaws.com/tripdata?list-type=2&prefix=JC-2026
+Full manifest dibekukan: Jan–Des 2025 + Jan–Sep 2026, 21 arsip, jangan auto-include bulan baru.
+Ukuran unduhan saat pemeriksaan: 35.255.424 + 26.291.783 = 61.547.207 bytes (61,55 MB desimal).
+Ini ukuran ZIP seluruh arsip JC, bukan ukuran CSV/Parquet atau subset Jersey City setelah filter.
+Jangan hitung ZIP+CSV+Parquet sebagai volume data unik; jangan mengalikan data untuk lolos rubrik.
+Simpan hash/ukuran/members/row counts per file, bedakan raw, eligible, excluded dan unknown.
+Raw ZIP utuh di Bronze; staging CSV boleh dihapus hanya setelah checksum/row reconciliation
+dan Silver tervalidasi serta raw immutable tetap dapat dipulihkan.
+
+Scope utama jersey_city_only: departures asal JC; arrivals tujuan JC; OD kedua endpoint JC.
+Trips dengan tepat satu endpoint JC masuk boundary report dan target arah yang eligible.
+Trips tanpa endpoint JC tetap tercatat dalam audit raw, tetapi tidak masuk model utama.
+Arsip JC bukan jaminan semua endpoint berada di Jersey City: audit September 2026 menemukan
+ID JC, HB dan ID numerik lain. Jangan hanya mengganti prefix downloader lalu menganggap filter selesai.
+Jika nanti pengguna menginginkan JC+Hoboken, buat scope_id baru, ulang cohort/metrics dan ganti label;
+jangan mencampurkan diam-diam. Forecast arrivals/departures hanya mencerminkan trips yang tercatat
+pada arsip yang dipilih; jangan mengklaim seluruh arus lintas sistem tanpa audit kelengkapan.
+
+3. REAL-TIME YANG BENAR
+Discovery: https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json
+Resolve URL feed dari discovery setiap startup/refresh yang sesuai. Tidak perlu mengarang URL
+feed khusus Jersey City. Endpoint saat audit diarahkan ke gbfs.lyft.com /gbfs/2.3/bkn/en/.
+- system_regions: temukan nama JC District; simpan mapping ID/nama dan versinya.
+- station_information: filter region JC; ambil station_id, short_name, nama, koordinat, kapasitas.
+- station_status: join station_id dengan metadata terfilter; ambil bikes, docks, e-bikes,
+  disabled counts, flags, last_reported. NULL optional tidak otomatis nol.
+Audit sekali menemukan 78 metadata JC dan 78 status yang cocok. Angka berubah dari waktu ke
+waktu, termasuk stasiun nonaktif/kapasitas nol; bukan 78 stasiun aktif yang dijamin permanen.
+Contoh JC066 / Newport PATH menunjukkan historical ID dapat dicocokkan ke short_name,
+lalu memakai GBFS station_id untuk join status. Jangan join historical ID langsung ke UUID.
+
+Historical scope memakai bukti historical station ID/nama/koordinat dan reviewed station list;
+current region dipakai sebagai bukti lokasi saat ini, bukan tanggal buka historis. Prefix JC
+adalah kandidat yang harus divalidasi, HB bukan JC. Simpan ambiguous/retired/unmatched dengan
+alasan; jangan membuang stasiun historis hanya karena tidak ada dalam snapshot hari ini.
+Filter live berdasarkan region terverifikasi; jika region hilang, perlukan allowlist berversi
+berbasis bukti, bukan substring nama atau bounding box kasar. Metadata cache direfresh dan
+version dicantumkan pada event. Unknown-scope tidak boleh masuk dashboard/model utama.
+Raw feed bersama boleh diarsipkan sekali per poll untuk audit, tetapi ukur volume terpisah;
+Kafka analysis events, Silver, Gold dan serving memakai scope aktif yang sama.
+
+GBFS tidak memiliki asal–tujuan perjalanan pengguna. Top OD/NMF/label flow tetap dari CSV.
+Collector melakukan polling nyata; Kafka mengalirkan snapshot yang dikumpulkan, bukan push
+trip events dari penyedia. Source age dan observed_at ditampilkan terpisah. Data historis2025/2026
+bergabung dengan live melalui stasiun, bukan timestamp yang dipaksakan sama.
+
+4. DUA MODE EKSEKUSI
+A. jc_smoke — mulai dari satu arsip Januari 2025 lengkap.
+Tujuan: semua komponen menerima data nyata dan hasilnya muncul di web, termasuk model.
+Split lokal America/New_York (akhir eksklusif):
+reference [2025-01-01,2025-01-08), train [2025-01-08,2025-01-22),
+validation [2025-01-22,2025-01-27), test [2025-01-27,2025-02-01).
+Refit supervised [2025-01-08,2025-01-27), reference tetap dibekukan.
+Baseline + RF base/+NMF + GBT base/+NMF untuk departures dan arrivals.
+Satu konfigurasi kecil per kandidat, satu seed; K=4 jika dimensi memadai. Batas biaya dicek
+sebelum run. Smoke mengecek plumbing/semantik; akurasi smoke tidak menjadi hasil paper.
+Tujuh hari reference lemah untuk pola umum; model ini berlabel MODEL_DEMO_ONLY saat live.
+
+B. jc_full — setelah smoke berhasil, seluruh 21 arsip dalam manifest.
+reference [2025-01-01,2025-04-01), train [2025-04-01,2026-01-01),
+validation [2026-01-01,2026-04-01), test [2026-04-01,2026-10-01).
+Refit supervised [2025-04-01,2026-04-01); NMF/profil reference tetap Jan–Mar2025.
+Tuning pada validation saja. Semua feature transform, threshold dan cohort selection harus
+memiliki fitting interval; tidak boleh memakai test atau metadata live masa depan untuk fit.
+Test April–September mengukur generalisasi maju, bukan performa semua musim 2026.
+Setelah test dibekukan, refit deployment terpisah dapat memakai [2025-04-01,2026-10-01)
+dengan hyperparameter dan basis reference beku. Tampilkan cutoff/model version. Hasil test
+model sebelumnya tidak boleh dilabel sebagai evaluasi independen untuk deployment refit.
+
+Smoke dan full menggunakan services yang sama secara bertahap untuk hemat resource, tetapi
+root data, checkpoint, topic, schema serving dan registry model harus berbeda. Jangan hapus
+checkpoint smoke untuk menyulapnya menjadi checkpoint full. Web memilih mode secara eksplisit.
+Jangan ulangi semua smoke checks jika code/config terkait belum berubah dan evidence tetap sah;
+full tetap memerlukan data reconciliation, evaluasi model dan satu uji integrasi scope penuh.
+
+5. INPUT -> PROCESS -> OUTPUT DAN STACK
+Tahap | Input | Proses | Output / Bukti | Stack
+Ingest batch | manifest JC ZIP | download validasi hash/members | raw immutable + manifest | Python, HDFS
+Clean | CSV raw | typed parse, dedup, DST, scope eligibility | Silver Parquet + quarantine | PySpark
+Aggregate | clean endpoints, exposure | station-hour, OD-hour, crosswalk | Gold + count audit | Spark, HDFS
+Model | Gold reference/train/val | NMF lookup + baseline/RF/GBT | fitted artifacts, predictions, MAE/RMSE | sklearn NMF, MLlib
+Live ingest | shared GBFS + regions | poll, metadata scope join, durable event ID | JC Kafka events + raw provenance | Python, Kafka
+Stream | JC events | validate, dedup, latest, 15min/5min windows | snapshots/windows/latest + offsets | Structured Streaming, HDFS, PostgreSQL
+Serving | Gold, model, latest | next-hour inference + keyed upserts | top OD, forecast, metrics, station_latest | Spark scheduled job, PostgreSQL
+Web | bounded serving queries | filters, freshness, map/bar/line/heatmap | usable Streamlit dashboard | Streamlit, Plotly
+Operations | running stack | restart/retry/outage checks | recovery report + runbook | Docker Compose, scripts/logs
+
+6. ACCEPTANCE CHECKLIST — BUKTI PIPELINE PENUH
+J01. Preflight: versi/runtime/architecture/port/resource diketahui; health request nyata semua service.
+J02. Batch: arsip JC terverifikasi masuk HDFS; rerun tanpa duplikasi; raw/member/count manifest ada.
+J03. Scope: JC-only dan boundary cohort terpisah; data HB/NYC tidak bocor ke internal-JC OD.
+J04. Gold: total departures/arrivals direkonsiliasi ke eligibility; keys unik; zero exposure sah.
+J05. Models: baseline, RF dan GBT berjalan, fitur NMF teruji, dua target, train/test terpisah;
+     artefak tersimpan/reload berhasil, actual-vs-predicted historis tampil di web.
+J06. Live: poll asli -> JC events -> Kafka offsets -> Spark -> HDFS/PG -> web dapat ditelusuri
+     menggunakan poll/event ID, source timestamps dan waktu proses. Identical stock tetap valid.
+J07. Windows: ada minimal satu window final dengan observations aktual; cek n_observations,
+     dedup retry dan completeness. Jalankan kira-kira 45–60 menit atau sampai watermark benar-
+     benar melewati window_end; durasi saja bukan bukti PASS. Tetap patuhi TTL/rate limit.
+J08. Inference: model terpilih membuat forecast next full hour dengan generated_at < target_start;
+     web menampilkan target/cutoff/version/mode. Live actual trip flow tidak direkayasa dari GBFS.
+J09. Web: peta JC, top OD internal-JC, heatmap, historical test line, live availability dan freshness;
+     no data, unknown station, stale feed dan DB outage mempunyai pesan yang benar.
+J10. Recovery: ulang sink/restart consumer tidak menggandakan records/merusak latest state;
+     stop collector terkontrol membuat UI stale berdasar wall clock; resume menghasilkan event baru.
+J11. Lineage: SQL samples cocok dengan Gold, forecast keys dan scope; cache tidak mencampur mode;
+     data mentah dan checkpoint bertahan restart tanpa down -v/format ulang.
+J12. Report: report run berisi input-process-output, commands, exit codes, checks, metrics,
+     resource/latency jika terukur, blockers/solusi/remaining gaps dan langkah berikut.
+Gunakan templates/JC_E2E_ACCEPTANCE.tsv; status NOT_STARTED/PASS/FAIL/BLOCKED dengan evidence.
+
+JC_SMOKE_E2E_VERIFIED hanya jika J01–J12 lolos untuk smoke; bukan SUBMISSION_READY.
+JC_FULL_E2E_VERIFIED jika seluruh scope penuh/evaluasi frozen dan integrasi nyata terbukti.
+Peningkatan akurasi atas baseline bukan syarat engineering PASS; hasil buruk tetap dilaporkan.
+Web lokal cukup untuk uji awal. Link publik, laporan akhir/video/kontribusi tetap kewajiban
+submission berikutnya; tandai pending, jangan klaim semua tugas akhir telah selesai.
+
+7. KENDALA YANG HARUS DIANTISIPASI
+- JC ZIP bercampur endpoint HB/NYC: endpoint scope dan boundary audit, jangan hard delete raw.
+- GBFS shared feed: resolve region, join station IDs, versi allowlist, quarantine unknown.
+- Stasiun historis tutup/ganti ID: historical-only tetap dianalisis; live mapping unavailable.
+- Sampel kecil/sparse: mean exposure benar, fallback cold start, baseline kuat; kurangi grid
+  dengan alasan, jangan mengubah nol sah menjadi missing agar metrics tampak bagus.
+- ARM64/JVM/Kafka connector/HDFS: dependency lock dan minimal real integration check.
+- ZIP kecil tetapi stack berat: memory caps, satu worker/broker/DataNode sesuai resource,
+  replication=1 jika satu DataNode, retention/compaction/checkpoint terukur. Ini bukan HA.
+- Feed berhenti: stale indicator dan backoff; replay hanya recovery test, bukan live evidence.
+- Tak ada izin publik: local E2E tetap bisa diverifikasi, public deployment ditandai pending.
+Semua kendala dicatat di BLOCKERS.md, bukan hanya error terakhir; solusi harus diuji ulang.
+
+8. EKSPANSI SETELAH PILOT
+Setelah pipeline JC stabil, ekspansi NYC hanya bila diminta lagi. Config prefix/scope/root
+harus dapat diganti tanpa rewrite algoritma; data/model/mapping/metrics baru tetap perlu
+divalidasi. Jangan menyatakan performance JC memprediksi biaya/akurasi NYC tanpa pengukuran.

@@ -1,0 +1,4 @@
+{
+  "_comment": "Reviewed manual scope overrides: {historical_id: {scope, evidence, reviewed_by, reviewed_at}}. Empty unless a human-reviewed case needs it. Never add entries without evidence.",
+  "overrides": {}
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "file": "AGENTS.md",
+    "bytes": 2637,
+    "sha256": "3738eec80f32634226cacc68110d7a22f419ed0a240e848cf3049ffe99e7c462"
+  },
+  {
+    "file": "BLOCKERS.md",
+    "bytes": 324,
+    "sha256": "af3995c1f2db1c141fee7d41c6e88b088df8d21201e7772393ff31dce09fc298"
+  },
+  {
+    "file": "CLAUDE.md",
+    "bytes": 2637,
+    "sha256": "3738eec80f32634226cacc68110d7a22f419ed0a240e848cf3049ffe99e7c462"
+  },
+  {
+    "file": "DECISIONS.md",
+    "bytes": 1137,
+    "sha256": "e14e6e154c0d7929f373643719b3098a003549e8a331fc5cce104ee7156fffb0"
+  },
+  {
+    "file": "PROGRESS.md",
+    "bytes": 529,
+    "sha256": "a4a0319b01af28539a37b150d4fa1b670f2dfdf6878ee6d6837153bcabd2ccee"
+  },
+  {
+    "file": "README_ULTRA_PLAN.txt",
+    "bytes": 3464,
+    "sha256": "3c1c9ff209a981b8e33781f3bf462850bac09415ce8f1ca0563295923f1f4f95"
+  },
+  {
+    "file": "SCOPE_JERSEY_CITY.txt",
+    "bytes": 11614,
+    "sha256": "492c3ac82cb699171216256dcefa754dc06313dc5baa7c7fd595ab22e5c346f3"
+  },
+  {
+    "file": "START_HERE.txt",
+    "bytes": 2549,
+    "sha256": "cea6e8cafa7b187e44a071302f4bf21d940b52ff0f6d34458de8794ffa0723e3"
+  },
+  {
+    "file": "TODO.md",
+    "bytes": 1088,
+    "sha256": "77be00637341b105148e937aa66d9d0f7096c9f62ecd039daa4137f7dbbb0fc1"
+  },
+  {
+    "file": "ULTRA_PLAN.txt",
+    "bytes": 68351,
+    "sha256": "71e549e211b9dc253bcb7ff066af1620dc57baef9c1884b9e7cdfc9271555dcc"
+  },
+  {
+    "file": "configs/jc_pilot.json",
+    "bytes": 3695,
+    "sha256": "4a502ab483749f98146728a3b4abe584f9bd45f4d6edc4e077a89bed25cbb0ad"
+  },
+  {
+    "file": "diagrams/JC_Pipeline.mmd",
+    "bytes": 711,
+    "sha256": "a3139477ab10b23f5ee707eed9504491164280ca91775a9536a154273067744d"
+  },
+  {
+    "file": "project_state.json",
+    "bytes": 5628,
+    "sha256": "1b03ff8aeb62c9e33f63d962f6d379015b5292fbcea600b2f3be53b1f0c776b8"
+  },
+  {
+    "file": "references/CitiBike_Pipeline.png",
+    "bytes": 601988,
+    "sha256": "80d4947743280c5a8b3b384b09deff998d182d629584d0cb95ed9cb0b1b97d14"
+  },
+  {
+    "file": "references/JC_SOURCE_AUDIT.json",
+    "bytes": 5765,
+    "sha256": "54c5732d60152e6ee5524eca3766e47a857f6526d0c3628c6a2f076d2ca01c5c"
+  },
+  {
+    "file": "references/JC_SOURCE_CHECK.txt",
+    "bytes": 1933,
+    "sha256": "15afc7b6208f7e12ed4046a1a6819cd0d18a44f8fd58aacf8560b652ea06dcaa"
+  },
+  {
+    "file": "references/Panduan_Proyek_Akhir_Analisis_Big_Data.pdf",
+    "bytes": 291585,
+    "sha256": "967ec8108d324b334f20a3418d9741ab43bbbe77ff45cf970dc24f7e1e6edb23"
+  },
+  {
+    "file": "references/Panduan_Proyek_Akhir_Analisis_Big_Data_EXTRACTED.txt",
+    "bytes": 12115,
+    "sha256": "b268446556b10810be26913c47ce5ff27db6c9c818f6143a5c106b85c6ad4182"
+  },
+  {
+    "file": "references/Proposal_CitiBike_BigData.pdf",
+    "bytes": 751792,
+    "sha256": "08f554e84d353906f740649279c5b7a1fed546caf46f88dab588a70eaaa16225"
+  },
+  {
+    "file": "references/Proposal_CitiBike_BigData_EXTRACTED.txt",
+    "bytes": 21951,
+    "sha256": "3f6a68e56603b511bf08b2748b5f6e81e5f78e8c34fce3ab3cdc15f132713ab7"
+  },
+  {
+    "file": "references/SOURCE_MANIFEST.json",
+    "bytes": 1226,
+    "sha256": "0aca987f986d97e935d183244c01b12b08d4df28ad26d4da7c283029e427a911"
+  },
+  {
+    "file": "templates/BLOCKER_TEMPLATE.md",
+    "bytes": 835,
+    "sha256": "e67871fe61e6ec9c34cbc090b8e3860b88c616813aa1f9b7bde223ddc2d1718a"
+  },
+  {
+    "file": "templates/DECISION_TEMPLATE.md",
+    "bytes": 419,
+    "sha256": "7058ee96d10f72526a6f69f7e811b4d38596cbd8fbeffc8304fc4ee2de9c7828"
+  },
+  {
+    "file": "templates/FINAL_AUDIT_TEMPLATE.md",
+    "bytes": 958,
+    "sha256": "8077ca547f61eb38507963da1216c68f1e6fe43035c416f9ce9854481f612131"
+  },
+  {
+    "file": "templates/JC_E2E_ACCEPTANCE.tsv",
+    "bytes": 849,
+    "sha256": "f9a6fbbcb671402bf9739aa86965978dcd12b5cff9b961147b9ef0a5d9e7a43d"
+  },
+  {
+    "file": "templates/PHASE_REPORT_TEMPLATE.md",
+    "bytes": 846,
+    "sha256": "7b50e73f43cc3bf29b5161bcd945d168390b3bab1bb14e1328498efe9d80aedd"
+  },
+  {
+    "file": "templates/REQUIREMENTS_TRACEABILITY_TEMPLATE.tsv",
+    "bytes": 2573,
+    "sha256": "2db189848660d46e5dadb3bff68b403c4a04c59fd1d523b38908de5bae6e25a1"
+  },
+  {
+    "file": "templates/RUN_MANIFEST_TEMPLATE.json",
+    "bytes": 881,
+    "sha256": "eab7b2bbfce6c49980734e418758070e5b5a166dce4d4775ef92772a68558ae7"
+  },
+  {
+    "file": "templates/SUBMISSION_LINKS_TEMPLATE.tsv",
+    "bytes": 304,
+    "sha256": "10cac43cb3ac761149ca00510b38c3742f13919b89614b20fcc07366a2d0bcf1"
+  },
+  {
+    "file": "templates/TEAM_CONTRIBUTIONS_TEMPLATE.tsv",
+    "bytes": 204,
+    "sha256": "bac80e38c666f693d039abea2a7243c1ca73e5c2c69cfa60d7a02c13800f25b8"
+  }
+]

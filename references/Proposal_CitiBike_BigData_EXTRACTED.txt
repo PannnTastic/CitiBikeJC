@@ -1,0 +1,382 @@
+PAGE 1
+Proposal Citi Bike  |  1
+Proposal Proyek Akhir Analisis Big Data
+Citi Bike Trip Flow Forecasting and Real Time Station Monitoring
+Rancangan penelitian dan sistem web  |  20 Oktober 2026
+Pengusul
+Ahmad Alfan Alfian Irfan  |  NIM 20230140021
+Nabil Nasruddin Al-Mutawakkil  |  NIM 20230140002
+Ringkasan usulan
+Proyek ini mengembangkan pipeline big data untuk memahami pola perjalanan Citi Bike di New York City, memprediksi 
+jumlah keberangkatan dan kedatangan per stasiun, serta menampilkan kondisi stasiun terkini melalui web Streamlit. 
+Arsip perjalanan bulanan digunakan untuk analisis dan pelatihan model. Feed GBFS digunakan untuk pemantauan 
+sepeda, dock, dan status operasional sekarang. HDFS menyimpan data utama, Spark mengolahnya, Kafka membawa 
+observasi real-time, dan PostgreSQL melayani query web.
+Latar belakang dan masalah
+Popularitas suatu pasangan stasiun tidak selalu menjelaskan kebutuhan stasiun pada jam tertentu. Stasiun yang ramai 
+pada pagi hari dapat mengalami tekanan yang berbeda pada sore hari. Analisis historis membantu memperkirakan arus, 
+sedangkan status terkini memberi konteks untuk menentukan stasiun yang perlu diperiksa. Menggabungkan keduanya 
+menghasilkan aplikasi yang mempunyai kegunaan operasional sekaligus memenuhi alur ingest, penyimpanan, 
+pemrosesan, pemodelan, dan visualisasi.
+Pertanyaan dan tujuan penelitian
+ Bagaimana pola pasangan asal–tujuan atau origin–destination (OD) berubah menurut jam dan hari? Hasilnya 
+berupa top OD dan representasi pola mobilitas dengan NMF.
+ Seberapa baik Random Forest dan Gradient Boosted Trees memprediksi departures dan arrivals per stasiun 
+dibandingkan baseline historis?
+ Apakah fitur pola NMF meningkatkan akurasi dibandingkan fitur kalender dan profil stasiun saja?
+ Bagaimana prediksi arus dan status GBFS dapat disajikan sebagai prioritas pemantauan yang dapat dijelaskan?
+Ruang lingkup dan kontribusi
+Unit prediksi adalah stasiun × jam. Target awal adalah arus pada satu jam berikutnya; perluasan ke 24 jam 
+menggunakan fitur kalender yang tersedia sebelumnya. Sistem tidak memprediksi stok sepeda secara langsung dari data 
+perjalanan. Kontribusi yang diuji adalah manfaat fitur pola OD pada prediksi arus, disertai integrasi batch dan streaming 
+yang dapat direproduksi. Potensi paper bergantung pada hasil eksperimen dan kajian penelitian terdahulu; kebaruan 
+belum diklaim.
+
+PAGE 2
+Proposal Citi Bike  |  2
+Dataset dan kelayakan integrasi
+Sumber utama adalah Citi Bike System Data dan GBFS resmi [1–3]. Target historis adalah seluruh arsip Januari–
+Desember 2025. Cakupan analisis dibatasi ke stasiun NYC; Jersey City, Hoboken, dan stasiun uji dikeluarkan melalui 
+pemeriksaan lokasi dan metadata.
+Dataset Kolom utama Peran dalam proyek
+Trip history CSV bulanan
+ride_id, started_at, ended_at, 
+start/end_station_id, start/end_lat/lng, 
+rideable_type, member_casual
+Label arus per jam, ranking OD, durasi, pola NMF, 
+training dan test.
+GBFS station_information 
+JSON station_id, short_name, name, lat, lon, capacity Metadata peta, kapasitas dan jembatan ID historis ke 
+ID GBFS.
+GBFS station_status JSON
+num_bikes_available, num_ebikes_available, 
+num_docks_available, disabled counts, flags, 
+last_reported
+Kondisi terkini, kualitas layanan, freshness, dan 
+prioritas monitoring.
+Pemeriksaan awal yang sudah dilakukan
+Audit terbatas terhadap 20.000 baris sampel dari arsip Januari 2025 menemukan 13 kolom, 2 ID asal kosong, dan 13 ID 
+tujuan kosong. Sampel ini tidak mewakili statistik seluruh tahun. Ukuran ZIP Januari yang tercatat adalah 414.213.312 
+byte, sehingga satu arsip saja telah melampaui ambang 50 MB pada panduan mata kuliah [9]. Jumlah baris lengkap, 
+ukuran terurai, dan distribusi seluruh tahun akan dilaporkan setelah ingest.
+Kunci penggabungan yang harus diperhatikan
+ID historis berbentuk string seperti 6182.02, sedangkan station_id GBFS menggunakan ID internal berbeda. Pada audit 
+awal, historical station ID dapat dicocokkan ke short_name di station_information. Dari 19.985 baris dengan dua 
+endpoint terisi, 18.687 baris atau 93,51% berhasil memetakan kedua endpoint ke feed saat audit. Persentase ini hanya 
+hasil sampel, bukan jaminan cakupan seluruh dataset.
+Buat station_crosswalk dengan historical_id, gbfs_id, canonical_station_id, valid_from, valid_to, dan match_method. 
+Simpan ID sebagai string. Validasi nama dan jarak koordinat; pasangan ambigu atau stasiun yang sudah tutup masuk 
+daftar audit. OD historis yang belum terpetakan tetap dapat dianalisis, tetapi tidak boleh dipaksakan ke status real-time.
+Batas data
+Trip history menyediakan titik asal dan tujuan, bukan jejak GPS jalan yang dilalui. GeoJSON untuk peta dapat dibentuk 
+dari koordinat stasiun tanpa dataset tambahan. GBFS tidak menyediakan transaksi perjalanan atau OD pengguna; 
+perubahan stok juga dapat dipengaruhi relokasi dan perbaikan. Forecast versus actual dinilai memakai arsip perjalanan, 
+bukan selisih snapshot GBFS.
+
+PAGE 3
+Proposal Citi Bike  |  3
+Diagram pipeline dan aliran data
+Dua jalur bertemu di lapisan serving. Jalur kiri menghasilkan pengetahuan dan prediksi; jalur kanan menambahkan 
+observasi kondisi sekarang. Nomor tahap merujuk ke penjelasan input, proses, dan output pada halaman berikutnya.
+Gambar 1  Arsitektur usulan dengan logo stack resmi. Seluruh arsip dan checkpoint berada di HDFS. PostgreSQL menyimpan hasil ringkas 
+untuk web.
+
+PAGE 4
+Proposal Citi Bike  |  4
+Input proses output jalur historis
+Pengolahan besar dilakukan dengan Spark DataFrame dan Spark SQL. Data mentah dipertahankan agar hasil cleaning 
+dan eksperimen dapat direproduksi. Setiap tahap mencatat versi input, jumlah baris masuk dan keluar, serta alasan 
+penolakan.
+Tahap dan input Proses dan stack Output dan lokasi
+1  Ingest bulanan
+ZIP CSV Januari–Desember 2025
+Python mengunduh, memeriksa manifest/checksum, 
+mendeteksi semua anggota CSV dan skema.
+CSV asli + manifest di HDFS Bronze, partisi 
+tahun/bulan.
+2  Validasi dan cleaning
+Bronze CSV
+PySpark memberi tipe data eksplisit; deduplikasi 
+ride_id; validasi durasi, waktu, koordinat dan ID. Baris 
+bermasalah diberi alasan.
+clean_trip Parquet di HDFS Silver + tabel 
+quarantine + laporan kualitas.
+3  Harmonisasi stasiun
+clean_trip + metadata GBFS
+PySpark join crosswalk, pemeriksaan koordinat/nama, 
+filter cakupan NYC, audit unmatched ID.
+Trip dengan canonical ID dan 
+station_crosswalk berversi di Silver.
+4  Agregasi
+Trip yang memenuhi aturan
+Distributed groupBy stasiun/jam dan OD/jam. 
+Pisahkan waktu keberangkatan dan kedatangan.
+station_hour dan od_hour Parquet di Gold; 
+top OD historis.
+5  Fitur dan training
+Gold + blok data referensi
+Spark membangun fitur dan train RF/GBT. scikit-learn 
+menjalankan NMF pada matriks ringkas yang muat di 
+memori.
+Model, encoder, basis NMF, feature schema 
+dan metrik di HDFS.
+6  Inference terjadwal
+Model + kalender target + profil 
+beku
+Job Spark per jam menghasilkan prediksi arus; hasil 
+nonnegatif, versi model dan target hour dicatat.
+forecast_station_hour dan top_od di 
+PostgreSQL; arsip hasil tetap di Gold.
+Aturan preprocessing penting
+ Waktu: gunakan America/New_York untuk kalender lokal dan simpan instant UTC. Tangani jam DST yang ambigu 
+atau hilang secara eksplisit; jangan menggabungkan dua jam lokal yang berbeda instant.
+ Label: departures dihitung dari started_at di stasiun asal, arrivals dari ended_at di stasiun tujuan. Agregasi adalah 
+jumlah perjalanan, bukan jumlah pengguna unik.
+ Kualitas: durasi tidak positif ditolak; perjalanan sangat panjang ditandai dengan batas yang ditetapkan pada data 
+referensi. Jangan menganggap semua outlier sebagai kesalahan.
+ Grid jam: isi nol hanya ketika observasi/cakupan stasiun memang tersedia. Jam sebelum stasiun dibuka atau saat 
+cakupannya tidak diketahui tidak otomatis dianggap nol.
+
+PAGE 5
+Proposal Citi Bike  |  5
+Metode pemodelan dan evaluasi penelitian
+NMF untuk pola mobilitas
+Non Negative Matrix Factorization atau NMF memecah matriks hitungan nonnegatif X menjadi W × H [6]. Dalam proyek 
+ini, X berukuran 168 slot jam dalam seminggu × E pasangan OD terpilih, menggunakan rata-rata hitungan pada periode 
+referensi. W menunjukkan kekuatan K pola menurut waktu; H menunjukkan pasangan OD yang membentuk tiap pola. 
+Pola dapat ditafsirkan sebagai pola perjalanan pagi, sore, atau akhir pekan setelah melihat hasil, tanpa memberi label 
+perilaku pengguna yang tidak tersedia dalam data.
+Spark menghitung matriks agregat terlebih dahulu. Hanya matriks ringkas itu yang dibawa ke scikit-learn; seluruh baris 
+perjalanan tidak dikumpulkan ke memori driver. E dibatasi berdasarkan cakupan volume pada blok referensi dan batas 
+memori. Kandidat K = 4, 8, dan 12 diuji. Fitur pola stasiun diperoleh dari bobot waktu W dan penjumlahan bobot H 
+untuk sisi asal/tujuan stasiun. Pada inference, fitur ini berupa lookup kalender dan stasiun.
+Target fitur dan model pembanding
+Komponen Rancangan eksperimen
+Target Dua regresi terpisah: jumlah departures dan jumlah arrivals untuk stasiun × jam target.
+Fitur yang tersedia saat prediksi Jam, hari dalam minggu, indikator akhir pekan, bulan, ID stasiun terenkode, profil historis beku, dan 
+fitur NMF opsional. Tidak memakai arus target atau lag perjalanan live.
+Baseline Rata-rata arus per stasiun dan slot jam mingguan dari blok referensi; fallback profil wilayah/global 
+untuk kombinasi tanpa riwayat.
+Model Random Forest Regressor dan GBT Regressor pada Spark MLlib [5]. Masing-masing diuji dengan dan 
+tanpa fitur NMF; hyperparameter dipilih melalui validation.
+Metrik MAE dan RMSE terpisah untuk departures/arrivals; laporkan per jam sibuk, akhir pekan, dan 
+kelompok volume stasiun. Jangan hanya melaporkan rata-rata global.
+Pemisahan waktu untuk mencegah kebocoran
+Januari–Maret 2025 menjadi blok referensi untuk crosswalk historis, pemilihan OD, profil beku, dan NMF. April–Agustus 
+menjadi training model arus; September–Oktober untuk validation dan pemilihan K/parameter; November–Desember 
+menjadi test final. Setelah parameter dipilih, model arus dilatih ulang pada April–Oktober dengan basis referensi tetap. 
+Semua pembanding memakai informasi historis yang sama. Stasiun baru dilaporkan terpisah dari stasiun yang memiliki 
+riwayat.
+Hipotesis utama: fitur NMF dapat menurunkan MAE dibandingkan model tanpa NMF. Gunakan selisih error 
+berpasangan dan bootstrap per hari agar ketidakpastian tidak menganggap semua stasiun/jam independen. Jika 
+peningkatan tidak konsisten, simpulkan sesuai data. Tidak ada nilai akurasi yang diklaim pada tahap proposal.
+
+PAGE 6
+Proposal Citi Bike  |  6
+Input proses output jalur real time
+GBFS merupakan snapshot yang diambil berulang melalui HTTP [2–3]. Python collector melakukan polling sekitar 60 
+detik dengan mengikuti TTL dan pembatasan sumber. Kafka menyampaikan event observasi ke Spark Structured 
+Streaming; skenario ini adalah near real time, bukan aliran transaksi perjalanan.
+Tahap dan input Proses dan stack Output dan lokasi
+1  API JSON
+station_information + 
+station_status
+Python merekam observed_at, source timestamp, TTL 
+dan payload asli. Metadata diperbarui sesuai 
+TTL/perubahan.
+Snapshot arsip + observasi JSON per stasiun.
+2  Event ingestion
+Observasi tiap polling
+Kafka topik citibike.station_status; key station_id; 
+event_id dari poll_id + station_id. Retry memakai 
+poll_id sama.
+Log event yang dapat diputar ulang, offset 
+dan buffer.
+3  Validasi stream
+Event Kafka
+Spark memeriksa skema, deduplikasi retry, join 
+metadata dan crosswalk, cek flags dan freshness.
+Snapshot valid serta karantina di HDFS; 
+latest status kandidat.
+4  Agregasi waktu
+Observasi valid bertimestamp
+Window 15 menit, slide 5 menit, watermark 10 menit; 
+hitung jumlah observasi dan proporsi kondisi 
+kosong/penuh.
+Agregat sampling per stasiun di HDFS Gold 
+dan serving. Bukan jumlah perjalanan.
+5  Latest state
+Status valid + timestamp
+foreachBatch melakukan upsert idempoten. Status 
+lama tidak boleh menimpa status sumber yang lebih 
+baru.
+station_latest di PostgreSQL + checkpoint 
+unik per query di HDFS.
+6  Penggabungan hasil
+Latest state + prediksi jam target
+Join canonical_station_id; quality gate, alasan prioritas 
+dan timestamp ditambahkan.
+monitoring_view untuk peta, tabel prioritas, 
+dan status freshness di web.
+Freshness dan makna indikator
+Data dianggap fresh bila usia last_reported berada di bawah ambang konfigurasi awal 5 menit serta flags operasional 
+valid. Nilai usang, kapasitas nol, dan timestamp tidak masuk akal ditandai. Collector yang masih berjalan tidak berarti 
+setiap stasiun mempunyai status baru. Metadata kapasitas juga tidak selalu sama dengan jumlah sepeda ditambah dock 
+yang dapat digunakan.
+Contoh prioritas transparan adalah arus keluar yang diprediksi tinggi ketika sepeda saat ini rendah, atau arus masuk 
+tinggi ketika dock saat ini rendah. Salah satu skor eksploratif adalah maksimum dari prediksi departures / max(sepeda, 
+1) dan prediksi arrivals / max(dock, 1), hanya untuk stasiun fresh dan aktif. Skor ini membantu memilih stasiun untuk 
+diperiksa; nilainya bukan probabilitas kehabisan sepeda atau prediksi stok.
+Arsip mentah tetap dipertahankan untuk audit. Event terlambat dapat dikecualikan dari agregasi window sesuai 
+watermark, tetapi tidak dibuang dari arsip. Demonstrasi recovery memakai checkpoint dan replay Kafka; konsistensi sink 
+dijaga dengan upsert idempoten, tanpa klaim exactly once menyeluruh.
+
+PAGE 7
+Proposal Citi Bike  |  7
+Metode big data stack dan deployment
+Mengapa ini termasuk proyek big data
+Volume ditangani dengan partisi dan Parquet; velocity dengan Kafka dan microbatch; variety dengan CSV dan JSON; 
+veracity dengan validasi dan audit. Spark menjalankan batch paralel dan streaming incremental dalam arsitektur dua 
+jalur yang menyerupai Lambda. Bukti teknis meliputi partisi, shuffle, laju event, latensi dan recovery. Penggunaan tool 
+saja belum membuktikan skalabilitas.
+Stack Tanggung jawab dan alasan
+Python Downloader, collector HTTP, manifest, konfigurasi dan penjadwalan.
+Hadoop HDFS + Parquet Penyimpanan utama Bronze/Silver/Gold; partisi tanggal/jam, kompresi dan column pruning. 
+Bronze menjaga format asli; Silver/Gold memakai Parquet.
+Apache Kafka Buffer stream, pemisahan collector dan consumer, offset serta replay. MVP satu broker KRaft 
+dengan beberapa partisi, tanpa klaim high availability.
+Apache Spark / PySpark DataFrame/SQL untuk ETL dan agregasi; Structured Streaming untuk window/event time; MLlib 
+untuk RF/GBT. Jalankan worker terpisah agar distribusi dapat didemonstrasikan.
+scikit-learn NMF pada matriks OD yang sudah diringkas Spark dan dibatasi memori.
+PostgreSQL Serving hasil ringkas dengan indeks dan upsert. Query dashboard tidak perlu memindai ulang file 
+perjalanan di HDFS.
+Streamlit + Plotly Web Python untuk peta, filter, grafik, hasil evaluasi dan monitoring. Satu dashboard untuk 
+seluruh use case.
+Docker Compose + Linux VM Pengemasan layanan; volume persisten; restart/health check; deployment prototipe melalui 
+HTTPS tunnel.
+Gambar 2  Deployment prototipe. Kafka, PostgreSQL, HDFS, dan antarmuka administrasi Spark tetap pada jaringan internal.
+Rilis: build image → isi data/model → jalankan layanan persisten → cek pipeline dan web → aktifkan HTTPS [7]. Secrets 
+dikelola melalui environment; web memakai akun PostgreSQL read only. Ukur RAM/disk pada satu bulan sebelum 
+setahun penuh. Deployment satu host merupakan prototipe, tanpa ketahanan cluster produksi.
+
+PAGE 8
+Proposal Citi Bike  |  8
+Rencana web dan use case akhir
+Gambar 3  Wireframe usulan. Kotak memperlihatkan komponen yang direncanakan, bukan hasil pengukuran atau dashboard yang sudah 
+berjalan.
+Pengguna dan use case Yang ditampilkan web Keputusan yang dibantu
+Analis mobilitas
+Menemukan top OD
+Ranking dan garis OD historis, filter jam/hari, volume 
+perjalanan dan cakupan data.
+Memilih hubungan stasiun yang perlu 
+ditelaah lebih lanjut.
+Tim operasional
+Memilih stasiun untuk diperiksa
+Peta status, sepeda/e-bike/dock, flags, freshness, 
+prediksi arus dan alasan prioritas.
+Menyusun shortlist pemeriksaan atau 
+perencanaan relokasi manual.
+Peneliti / dosen
+Menilai model dan NMF
+MAE/RMSE, prediksi vs aktual historis, hasil ablation, 
+heatmap pola dan OD dominan.
+Menilai manfaat fitur NMF dan 
+keterbatasan generalisasi.
+Pengelola sistem
+Memantau pipeline
+Waktu update sumber, ingest lag, cakupan crosswalk, 
+error API dan status consumer.
+Membedakan masalah pipeline dari 
+kondisi stasiun sebenarnya.
+Tampilan dan interaksi minimum
+Web mempunyai tiga halaman: Overview dan Monitoring; Historical Mobility; serta Model Evaluation. Visual minimum 
+mencakup peta, bar chart top OD, line chart prediksi versus aktual historis, serta heatmap pola waktu. Plotly 
+menyediakan filter dan tooltip. Seluruh grafik menampilkan periode, satuan dan asal datanya. Muat ulang bagian 
+monitoring secara periodik; cache query singkat tanpa menyamarkan umur sumber.
+Prediksi live tersedia untuk jam mendatang, sedangkan aktual arus live belum tersedia di GBFS. Perbandingan prediksi 
+dan aktual hanya muncul pada periode arsip yang telah lengkap. Hasil aplikasi bersifat dukungan keputusan; optimasi 
+rute truk relokasi dan rekomendasi jalan bersepeda berada di luar lingkup proyek ini.
+
+PAGE 9
+Proposal Citi Bike  |  9
+Rencana kerja keluaran dan risiko
+Checkpoint Pekerjaan dan bukti keluaran
+Minggu 7
+Proposal
+Tetapkan pertanyaan, cakupan NYC, sumber/lisensi, manifest sampel, diagram arsitektur dan skenario 
+evaluasi.
+Minggu 8–9
+Data dan penyimpanan
+Ingest arsip; HDFS Bronze/Silver/Gold; cleaning; crosswalk; laporan kualitas; station_hour dan od_hour; 
+collector dan Kafka awal.
+Minggu 10–11
+Model dan web awal
+Baseline, NMF, RF/GBT, validation dan ablation; streaming window; PostgreSQL; prototipe Streamlit 
+dengan hasil aktual eksperimen.
+Minggu 12–13
+Integrasi dan pengujian Test final tanpa tuning ulang, pemeriksaan data usang, replay/recovery, uji query web dan deployment.
+Minggu 14
+Pengumpulan akhir
+Web dapat diakses, repository dan README, konfigurasi deployment, laporan hasil, manifest data/model 
+dan video demonstrasi.
+Hambatan yang diantisipasi
+Risiko Penanganan dalam rancangan
+ID stasiun berubah dan stasiun tutup Crosswalk berversi, validasi koordinat, laporan unmatched; pisahkan evaluasi stasiun baru.
+API gagal atau sumber stale Timeout/backoff, raw payload, timestamp sumber dan observasi terpisah, indikator stale; jangan 
+tampilkan stok lama sebagai kondisi baru.
+RAM dan disk tidak cukup Ukur satu bulan lebih dulu; schema eksplisit, Parquet terpartisi, agregasi Spark; matriks NMF 
+dibatasi. Retensi snapshot dikonfigurasi.
+Arsip bulanan terlambat dan demand 
+berubah
+Evaluasi live menunggu arsip; laporkan per bulan dan stasiun; jadwal pelatihan ulang setelah data 
+baru lengkap.
+Scope terlalu luas Prioritaskan pipeline, baseline/RF/GBT, satu konfigurasi NMF, dan dashboard. Tambahkan tuning 
+luas atau horizon lebih panjang setelah MVP stabil.
+Kriteria keberhasilan dan potensi paper
+Keberhasilan proyek dinilai dari data nyata yang memenuhi ukuran minimum, pipeline dapat dijalankan ulang, kualitas 
+dan cakupan data tercatat, pemisahan waktu sah, model dibandingkan dengan baseline, serta web yang menyajikan 
+sedikitnya tiga jenis visual termasuk hasil model [9]. Ukuran performa tidak ditargetkan dengan angka yang belum diuji. 
+Hipotesis NMF yang tidak terbukti tetap dilaporkan secara ilmiah.
+Untuk pengembangan paper, fokuskan kontribusi pada pertanyaan “Does an interpretable OD pattern representation 
+improve station level bike flow forecasting?” Lakukan kajian literatur, ablation yang adil, analisis kesalahan dan 
+ketidakpastian, lalu pilih konferensi setelah hasil tersedia. Kafka dan dashboard mendukung reproduksibilitas sistem, 
+tetapi keberadaannya saja belum merupakan kebaruan penelitian.
+
+PAGE 10
+Proposal Citi Bike  |  10
+Referensi data dokumentasi dan logo
+Dokumentasi berikut menjadi dasar sumber data, makna feed, dan implementasi. Diakses untuk penyusunan rancangan 
+pada 20 Oktober 2026. Detail versi dependensi akan dibekukan dalam konfigurasi implementasi; tautan dokumentasi 
+tidak berarti seluruh layanan telah dipasang.
+[1] Citi Bike System Data dan arsip perjalanan
+https://citibikenyc.com/system-data
+[2] Citi Bike GBFS discovery versi 2.3
+https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json
+[3] MobilityData GBFS Specification versi 2.3
+https://github.com/MobilityData/gbfs/blob/v2.3/gbfs.md
+[4] Apache Spark Structured Streaming dan integrasi Kafka
+https://spark.apache.org/docs/3.5.7/structured-streaming-programming-guide.html
+https://spark.apache.org/docs/3.5.7/structured-streaming-kafka-integration.html
+[5] Apache Spark MLlib Random Forest dan Gradient Boosted Trees
+https://spark.apache.org/docs/3.5.7/ml-classification-regression.html
+[6] scikit learn NMF API
+https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.NMF.html
+[7] Streamlit Deploy menggunakan Docker
+https://docs.streamlit.io/deploy/tutorials/docker
+[8] Citi Bike Data Sharing Policy
+https://citibikenyc.com/data-sharing-policy
+[9] Panduan Proyek Akhir Analisis Big Data
+Dokumen panduan mata kuliah yang disertakan dalam perencanaan proyek.
+Penggunaan data dan kredit logo
+Penggunaan dan publikasi ulang data mengikuti kebijakan Citi Bike [8]; repository memuat kode pengambilan, manifest 
+dan tautan sumber. Catatan perjalanan bukan data pelacakan identitas pengguna. Audit awal merupakan pemeriksaan 
+sampel, bukan hasil penelitian final.
+Logo pada diagram adalah milik pemegang merek masing-masing dan hanya mengidentifikasi komponen teknis, tanpa 
+menyiratkan dukungan terhadap proyek. Sumber aset: Python community logos; Apache Spark website untuk logo 
+Spark dan Kafka; Apache Hadoop website untuk ikon Hadoop; PostgreSQL press kit; Streamlit brand assets. Sumber 
+rujukan merek:
+https://www.python.org/community/logos/
+https://spark.apache.org/  |  https://hadoop.apache.org/
+https://www.postgresql.org/about/press/presskit16/
+https://streamlit.io/brand

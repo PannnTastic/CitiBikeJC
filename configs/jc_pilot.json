@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.1",
+  "config_status": "SPECIFICATION_NOT_IMPLEMENTED",
+  "scope_id": "jersey_city_only",
+  "scope_label": "Jersey City only",
+  "timezone": "America/New_York",
+  "historical": {
+    "archive_prefix": "JC-",
+    "years": [
+      2025,
+      2026
+    ],
+    "cutoff_month_inclusive": "2026-09",
+    "auto_expand_months": false,
+    "raw_policy": "preserve complete archive; endpoint eligibility in Silver/Gold",
+    "primary_od": "both endpoints verified Jersey City",
+    "departures": "origin verified Jersey City",
+    "arrivals": "destination verified Jersey City"
+  },
+  "gbfs": {
+    "discovery_url": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json",
+    "required_feeds": [
+      "station_information",
+      "station_status",
+      "system_regions"
+    ],
+    "target_region_name": "JC District",
+    "observed_region_id_hint": "70",
+    "hardcode_region_id": false,
+    "poll_seconds_initial": 60,
+    "respect_ttl": true,
+    "watermark_minutes": 10,
+    "window_minutes": 15,
+    "slide_minutes": 5,
+    "freshness_seconds_initial": 300,
+    "scope_join_key": "station_id",
+    "historical_mapping_candidate": "historical station ID -> station_information.short_name"
+  },
+  "namespace": {
+    "hdfs": "/citibike/{scope_id}/{mode}",
+    "kafka_topic": "citibike.{scope_id}.{mode}.station_status.v1",
+    "postgres_schema": "citibike_{mode}",
+    "checkpoint": "/citibike/{scope_id}/{mode}/checkpoints/{query}/{version}"
+  },
+  "default_mode": "jc_smoke",
+  "modes": {
+    "jc_smoke": {
+      "months": [
+        "2025-01"
+      ],
+      "reference": [
+        "2025-01-01",
+        "2025-01-08"
+      ],
+      "train": [
+        "2025-01-08",
+        "2025-01-22"
+      ],
+      "validation": [
+        "2025-01-22",
+        "2025-01-27"
+      ],
+      "test": [
+        "2025-01-27",
+        "2025-02-01"
+      ],
+      "supervised_refit": [
+        "2025-01-08",
+        "2025-01-27"
+      ],
+      "metric_label": "SMOKE_ONLY",
+      "nmf_k_candidates": [
+        4
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    "jc_full": {
+      "months": [
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09"
+      ],
+      "reference": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "train": [
+        "2025-04-01",
+        "2026-01-01"
+      ],
+      "validation": [
+        "2026-01-01",
+        "2026-04-01"
+      ],
+      "test": [
+        "2026-04-01",
+        "2026-10-01"
+      ],
+      "supervised_refit": [
+        "2025-04-01",
+        "2026-04-01"
+      ],
+      "deployment_refit_after_frozen_evaluation": [
+        "2025-04-01",
+        "2026-10-01"
+      ],
+      "metric_label": "FROZEN_TEMPORAL_TEST",
+      "nmf_k_candidates": [
+        4,
+        8,
+        12
+      ],
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    }
+  },
+  "interval_semantics": "local calendar half-open [start,end); resolve UTC boundaries explicitly",
+  "resources": {
+    "actual_budget_required": true,
+    "kafka_brokers_initial": 1,
+    "spark_workers_initial": 1,
+    "hdfs_datanodes_initial": 1,
+    "hdfs_replication_initial": 1,
+    "training_parallel_jobs_initial": 1,
+    "ram_budget_bytes": null,
+    "disk_budget_bytes": null,
+    "nmf_matrix_budget_bytes": null
+  },
+  "completion_target": "JC_FULL_E2E_VERIFIED after JC_SMOKE_E2E_VERIFIED; course submission tracked separately"
+}

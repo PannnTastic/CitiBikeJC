@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.1",
+  "project": "ProyekAkhir_20230140021_20230140002",
+  "plan_date": "2026-10-31",
+  "execution_status": "NOT_STARTED",
+  "note": "Starter state only; no application implementation or runtime checks performed in this package.",
+  "current_phase": 0,
+  "last_updated_at": null,
+  "next_action": "Read active JC scope/config; inspect environment; implement jc_smoke end-to-end J01-J12, then jc_full within measured resource budget.",
+  "environment": {
+    "os": null,
+    "architecture": null,
+    "docker": null,
+    "resource_budget": null,
+    "dependencies_lock": null
+  },
+  "provenance": {
+    "git_commit": null,
+    "git_dirty": null,
+    "dataset_manifest": null,
+    "model_version": null,
+    "config_hash": null
+  },
+  "open_blockers": [],
+  "phases": [
+    {
+      "id": 0,
+      "name": "Grounding dan requirements",
+      "gate": "G0",
+      "depends_on": [],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 1,
+      "name": "Environment dan resource budget",
+      "gate": "G1",
+      "depends_on": [
+        0
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 2,
+      "name": "Source pilot",
+      "gate": "G2",
+      "depends_on": [
+        1
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 3,
+      "name": "Infrastructure dan ingest",
+      "gate": "G3",
+      "depends_on": [
+        2
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 4,
+      "name": "Cleaning dan quality",
+      "gate": "G4",
+      "depends_on": [
+        3
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 5,
+      "name": "Crosswalk dan Gold",
+      "gate": "G5",
+      "depends_on": [
+        4
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 6,
+      "name": "Splits dan features",
+      "gate": "G6",
+      "depends_on": [
+        5
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 7,
+      "name": "NMF",
+      "gate": "G7",
+      "depends_on": [
+        6
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 8,
+      "name": "Baseline RF GBT",
+      "gate": "G8",
+      "depends_on": [
+        7
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 9,
+      "name": "Final evaluation",
+      "gate": "G9",
+      "depends_on": [
+        8
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 10,
+      "name": "Streaming",
+      "gate": "G10",
+      "depends_on": [
+        3,
+        5
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 11,
+      "name": "Forecast serving",
+      "gate": "G11",
+      "depends_on": [
+        9,
+        10
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 12,
+      "name": "Dashboard",
+      "gate": "G12",
+      "depends_on": [
+        11
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 13,
+      "name": "Deployment dan recovery",
+      "gate": "G13",
+      "depends_on": [
+        12
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    },
+    {
+      "id": 14,
+      "name": "Final audit dan submission",
+      "gate": "G14",
+      "depends_on": [
+        13
+      ],
+      "status": "NOT_STARTED",
+      "started_at": null,
+      "finished_at": null,
+      "run_ids": [],
+      "evidence": [],
+      "blockers": [],
+      "gate_result": null
+    }
+  ],
+  "plan_version": "1.1-jc",
+  "scope_id": "jersey_city_only",
+  "active_mode": "jc_smoke",
+  "source_precheck": "references/JC_SOURCE_AUDIT.json; source-only, not a completed runtime phase",
+  "mode_results": {
+    "jc_smoke": "NOT_STARTED",
+    "jc_full": "NOT_STARTED"
+  },
+  "submission_status": "NOT_STARTED"
+}

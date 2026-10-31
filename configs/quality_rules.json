@@ -1,0 +1,27 @@
+{
+  "quality_rules_version": "q1",
+  "source_timezone": "America/New_York",
+  "source_timestamp_formats": ["yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd HH:mm:ss"],
+  "required_columns": ["ride_id", "rideable_type", "started_at", "ended_at", "start_station_name",
+                       "start_station_id", "end_station_name", "end_station_id", "start_lat", "start_lng",
+                       "end_lat", "end_lng", "member_casual"],
+  "row_exclusion_precedence": [
+    "timestamp_parse_failure",
+    "dst_nonexistent_local_time",
+    "duplicate_ride_id_identical",
+    "duplicate_ride_id_conflict_not_selected",
+    "nonpositive_duration",
+    "extreme_duration"
+  ],
+  "extreme_duration_seconds": 86400,
+  "extreme_duration_rule": "Domain rule fixed before fitting: a trip longer than 24 h is not a usable flow observation. The reference-block duration distribution is reported for transparency; the threshold is not tuned on train/validation/test.",
+  "duplicate_rule": "Group by ride_id. Rows with identical content: keep one (lowest sha256 of the full row), others -> duplicate_ride_id_identical. Conflicting content: keep earliest started_at, tie-break lowest row sha256; others -> duplicate_ride_id_conflict_not_selected; every conflicting group is written to quarantine evidence.",
+  "dst_rule": "Naive local timestamps that do not exist (spring-forward gap) are excluded. Naive local timestamps in the repeated fall-back hour are kept but flagged dst_ambiguous; station-hours whose UTC hour maps to that repeated local hour get coverage_status=dst_ambiguous and are excluded from model labels/evaluation.",
+  "endpoint_rules": {
+    "departure_requires": ["row retained", "start_station_id non-empty", "start station in scope"],
+    "arrival_requires": ["row retained", "end_station_id non-empty", "end station in scope"],
+    "od_requires": ["row retained", "both station ids non-empty", "both stations in scope"]
+  },
+  "coordinate_valid_bbox_note": "Coordinates are only flagged (coord_invalid) when null, 0, or outside a loose NY/NJ sanity box lat [40.4,41.0], lng [-74.3,-73.6]; they never define Jersey City scope.",
+  "coordinate_sanity_box": {"lat_min": 40.4, "lat_max": 41.0, "lng_min": -74.3, "lng_max": -73.6}
+}

@@ -1,0 +1,155 @@
+{
+  "allowlist_version": "jc-r70-1793445098-b9675670e2",
+  "observed_at_utc": "2026-10-31T11:12:26.915709Z",
+  "mode": "jc_smoke",
+  "scope_id": "jersey_city_only",
+  "region": {
+    "name": "JC District",
+    "region_id": "70",
+    "matches_config_hint": true
+  },
+  "all_regions": {
+    "70": "JC District",
+    "71": "NYC District",
+    "158": "8D",
+    "185": "Bronx",
+    "189": "IC HQ",
+    "190": "testzone",
+    "311": "Hoboken District"
+  },
+  "counts": {
+    "station_information_total": 2518,
+    "jc_metadata": 78,
+    "no_region": 12,
+    "other_region": 2428,
+    "station_status_total": 2518,
+    "jc_with_status": 78,
+    "jc_metadata_without_status": 0
+  },
+  "no_region_stations": [
+    {
+      "station_id": "2206773064227030872",
+      "short_name": "5861.04",
+      "name": "64 Ave & 108 St",
+      "lat": 40.73305,
+      "lon": -73.84942
+    },
+    {
+      "station_id": "1880643497376459348",
+      "short_name": "4125.13",
+      "name": "Park Pl & Carlton Ave",
+      "lat": 40.677358,
+      "lon": -73.97211
+    },
+    {
+      "station_id": "1827839088308194240",
+      "short_name": "6072.16",
+      "name": "Gansevoort St & Hudson St",
+      "lat": 40.73937600789778,
+      "lon": -74.00520807425661
+    },
+    {
+      "station_id": "1903998756008763590",
+      "short_name": "6551.16",
+      "name": "E 46 St & Madison Ave",
+      "lat": 40.755393,
+      "lon": -73.977601
+    },
+    {
+      "station_id": "29b63342-02ab-4a62-be64-d3e59c0e1988",
+      "short_name": "6280.13",
+      "name": "E 33 St & Park Ave",
+      "lat": 40.74652543,
+      "lon": -73.98214281
+    },
+    {
+      "station_id": "3bfc859b-5c5f-43bc-b2e7-b64ed8ea9ede",
+      "short_name": "6505.01",
+      "name": "24 St & 41 Ave",
+      "lat": 40.7527085,
+      "lon": -73.9397405
+    },
+    {
+      "station_id": "2206780035495797216",
+      "short_name": "5513.11",
+      "name": "Queens Blvd S & 71 Ave",
+      "lat": 40.72146,
+      "lon": -73.84431
+    },
+    {
+      "station_id": "66db5f40-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "5872.08",
+      "name": "E 10 St & 5 Ave",
+      "lat": 40.73331967,
+      "lon": -73.99510132
+    },
+    {
+      "station_id": "66dbc860-0aca-11e7-82f6-3863bb44ef7c",
+      "short_name": "5829.12",
+      "name": "E 11 St & Broadway",
+      "lat": 40.73261787,
+      "lon": -73.99158043
+    },
+    {
+      "station_id": "1839334257267825432",
+      "short_name": "HB611",
+      "name": "4 St & River St",
+      "lat": 40.7408139,
+      "lon": -74.0274062
+    },
+    {
+      "station_id": "1849747691035224144",
+      "short_name": "HB610",
+      "name": "Adams St & 12 St",
+      "lat": 40.751889392240685,
+      "lon": -74.03329162748534
+    },
+    {
+      "station_id": "1844599666569400604",
+      "short_name": "HB609",
+      "name": "River St & 1 St",
+      "lat": 40.73721535335381,
+      "lon": -74.02886540972803
+    }
+  ],
+  "files": {
+    "gbfs": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=gbfs/date=2026-10-31/gbfs_20261031T111224.785113Z.json",
+      "bytes": 3589,
+      "sha256": "5b1472c7dae10f9a2c825be47f8209d277cdf0e7222990d5fb7766cd9c773d3c",
+      "fetched_at_utc": "2026-10-31T11:12:24.785113Z",
+      "last_updated": 1793445097,
+      "ttl": 60,
+      "url": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json"
+    },
+    "system_regions": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=system_regions/date=2026-10-31/system_regions_20261031T111225.501736Z.json",
+      "bytes": 375,
+      "sha256": "eb12a4e7e4aa3e36945ff310284ab76c17489a61a74ba291f67de52ee20db6a0",
+      "fetched_at_utc": "2026-10-31T11:12:25.501736Z",
+      "last_updated": 1793445097,
+      "ttl": 60,
+      "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_regions.json"
+    },
+    "station_information": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=station_information/date=2026-10-31/station_information_20261031T111226.489665Z.json",
+      "bytes": 801062,
+      "sha256": "4d4dff0f43fca21fffa3bab2cdcf8196042a6f613b7eb21f0c7ac10bcf7398b4",
+      "fetched_at_utc": "2026-10-31T11:12:26.489665Z",
+      "last_updated": 1793445098,
+      "ttl": 60,
+      "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json"
+    },
+    "station_status": {
+      "hdfs_path": "/citibike/jersey_city_only/jc_smoke/bronze/gbfs/feed=station_status/date=2026-10-31/station_status_20261031T111226.894608Z.json",
+      "bytes": 1078470,
+      "sha256": "d9210f596368be675b1afc7afc24a6f0c16d5e1fb5eca5db10ba66a9ffc753ff",
+      "fetched_at_utc": "2026-10-31T11:12:26.894608Z",
+      "last_updated": 1793445100,
+      "ttl": 60,
+      "url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json"
+    }
+  },
+  "interpretation": "Current-region evidence only; not proof of historical opening/closing dates or capacity.",
+  "allowlist_size": 78
+}

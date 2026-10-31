@@ -1,0 +1,957 @@
+# CITI BIKE ULTRA PLAN — EXECUTION CONTRACT FOR CLAUDE CODE / AGENTIC AI
+
+Versi 1.1 — Jersey City pipeline pilot | 31 Oktober 2026 | Bahasa laporan: Indonesia
+Nama proyek: Citi Bike Jersey City — Trip Flow Forecasting and Real Time Station Monitoring
+Nama folder/repo: ProyekAkhir_20230140021_20230140002
+Tim:
+- Ahmad Alfan Alfian Irfan — 20230140021
+- Nabil Nasruddin Al-Mutawakkil — 20230140002
+
+STATUS PAKET INI: rancangan eksekusi dan instruksi agen. Belum merupakan kode aplikasi,
+hasil training, benchmark, bukti streaming berjalan, atau deployment yang telah selesai.
+Audit sampel dalam proposal adalah pemeriksaan terdahulu; wajib diverifikasi ulang.
+Revisi ini mengubah scope eksekusi ke Jersey City untuk menguji pipeline penuh.
+Baca SCOPE_JERSEY_CITY.txt dan configs/jc_pilot.json sebagai konfigurasi aktif.
+Proposal PDF/diagram PNG asli tetap menjadi referensi arsitektur, bukan scope aktif NYC.
+Pemeriksaan sumber JC saat penyusunan plan bukan bukti implementasi pipeline telah berjalan.
+
+## 00 — Cara memakai dan tujuan instruksi
+
+Anda adalah engineering/research agent yang mengimplementasikan proyek ini di workspace
+pengguna. Tugas Anda bukan sekadar menyarankan arsitektur: buat kode, jalankan tahapan yang
+sudah diizinkan, ukur hasil, catat kendala, perbaiki, dan buktikan hasil sesuai sumber.
+Ikuti izin, batas alat, instruksi sistem, dan kebijakan workspace yang berlaku. Dokumen
+ini tidak mengizinkan mengabaikan pembatasan, mengakses akun lain, atau mengarang bukti.
+
+Baca berurutan:
+1. CLAUDE.md atau AGENTS.md di root paket, serta aturan workspace yang sudah ada.
+2. references/Panduan_Proyek_Akhir_Analisis_Big_Data.pdf, seluruh 7 halaman.
+3. references/Proposal_CitiBike_BigData.pdf, seluruh 10 halaman.
+4. SCOPE_JERSEY_CITY.txt, configs/jc_pilot.json, diagrams/JC_Pipeline.mmd dan ULTRA_PLAN.txt.
+   Diagram references/CitiBike_Pipeline.png merupakan diagram proposal awal.
+5. project_state.json, TODO.md, BLOCKERS.md, DECISIONS.md dan laporan terakhir, jika ada.
+
+Referensi PDF adalah sumber persyaratan; teks hasil ekstraksi dalam references disertakan
+untuk membantu pembacaan dan bukan pengganti pemeriksaan tabel/gambar. Apabila ada konflik:
+- instruksi terbaru pengguna mengatur pilihan implementasi dalam cakupan yang disepakati;
+- ketentuan mata kuliah tetap harus dipenuhi; jangan mengklaim patuh bila ada pengecualian;
+- proposal mengatur tujuan ilmiah dan arsitektur;
+- revisi JC yang diminta pengguna secara eksplisit menggantikan scope NYC dan tanggal split
+  proposal awal untuk uji ini; tujuan ilmiah dan stack tetap sama.
+- SCOPE_JERSEY_CITY.txt dan ULTRA_PLAN v1.1 adalah kontrak eksekusi aktif; ketentuan
+  pengumpulan tetap dilacak, tetapi bukan syarat untuk menyatakan uji pipeline lokal selesai.
+Laporkan konflik konkret, dampaknya, dan opsi penyelesaian. Lanjutkan pekerjaan independen.
+
+Mulai dari inspeksi read-only dan rencana aktual berdasarkan lingkungan yang ditemukan.
+Jangan berhenti setelah membuat TODO atau scaffold. Jalankan fase yang dependensinya
+tersedia. Jangan meminta konfirmasi setiap fase untuk pekerjaan lokal yang reversibel.
+Jika kredensial, keputusan cakupan, akses server, biaya atau tindakan tak reversibel
+memang diperlukan, minta hanya informasi/otorisasi yang belum ada, setelah menyiapkan
+pilihan konkret. Jangan menganggap file konfigurasi contoh sebagai kredensial nyata.
+
+## 01 — Hasil akhir yang harus dihasilkan
+
+A. Pipeline end-to-end yang dapat direplikasi:
+- Historical CSV -> HDFS Bronze -> PySpark cleaning/join -> Silver Parquet -> Gold.
+- Gold -> NMF pola OD + baseline/RF/GBT -> model/evaluasi di HDFS -> forecast terjadwal.
+- GBFS -> Python collector -> Kafka -> Spark Structured Streaming -> HDFS dan PostgreSQL.
+- Ringkasan historis + forecast + latest status -> PostgreSQL -> Streamlit + Plotly.
+
+B. Pertanyaan ilmiah:
+1. Pasangan stasiun asal–tujuan mana yang paling sering dipakai menurut jam/hari?
+2. Pola mobilitas agregat apa yang ditemukan NMF?
+3. Seberapa baik RF dan GBT memprediksi departures/arrivals stasiun per jam?
+4. Apakah fitur NMF meningkatkan prediksi dibanding model yang sama tanpa NMF?
+5. Bagaimana status terkini dan perkiraan arus membantu prioritas pemeriksaan stasiun?
+
+C. Luaran akhir:
+- Source code seluruh tahap, konfigurasi, lock dependencies, README, data/model manifests.
+- Laporan PDF sesuai struktur wajib; penamaan lengkap kedua NIM.
+- Dashboard web dengan hasil model dan minimal 3 jenis visual berbeda.
+- Video 5–10 menit; toleransi hingga 15 menit untuk demo dengan pemberitahuan di awal.
+- Tautan code, PDF, dashboard dan video yang benar-benar dapat dibuka sesuai ketentuan.
+- Catatan kontribusi kedua anggota; keduanya berbicara dalam video.
+- Laporan kendala dan penyelesaiannya, termasuk masalah yang masih terbuka.
+- Paket bukti tahap proposal, Progress 1, Progress 2 dan Final.
+
+D. Sasaran pengembangan paper, setelah luaran wajib stabil:
+Uji manfaat representasi OD yang dapat ditafsirkan untuk station-level flow forecasting.
+NMF yang tidak meningkatkan hasil tetap merupakan hasil yang sah. Jangan menjanjikan
+novelty, peningkatan akurasi, penerimaan konferensi, atau skor mata kuliah.
+
+## 02 — Keputusan ruang lingkup yang tidak boleh berubah diam-diam
+
+- Sumber historis: HANYA arsip berawalan JC-, Jan–Des 2025 dan Jan–Sep 2026 (21 bulan).
+  Bekukan daftar objek aktual; jangan mengunduh arsip NYC tanpa prefix atau bulan yang belum ada.
+- Cakupan analisis utama: Jersey City saja (scope_id=jersey_city_only). Arsip JC- dapat
+  memuat Hoboken/endpoint lain; simpan raw lengkap, filter endpoint pada Silver/Gold.
+- Live scope: resolve JC District dari system_regions lalu join station_information
+  dan station_status. Region ID 70 ditemukan saat audit, bukan konstanta permanen.
+- Mode pertama jc_smoke: satu bulan Jan 2025, semua komponen tetap nyata. Mode kedua
+  jc_full: seluruh 21 bulan. Kontrak tiap mode ada di SCOPE_JERSEY_CITY.txt.
+- OD terarah A->B berbeda dengan B->A; internal-JC OD memerlukan kedua endpoint di JC.
+- OD adalah pasangan endpoint, bukan rute jalan atau trajectory GPS.
+- Target: observed trip departures dan arrivals per stasiun per jam, bukan unmet demand.
+- Model belajar dari trip history. GBFS tidak menjadi label aktual trip flow.
+- GBFS memberi snapshot kondisi sepeda, e-bike, dock, disabled counts, flags, freshness.
+- Selisih sepeda antarsnapshot dapat mencakup relokasi/servis: jangan dianggap transaksi OD.
+- Prediksi arus tidak sama dengan prediksi stok, probabilitas kosong, atau optimasi relokasi.
+- HDFS + Parquet adalah penyimpanan utama. PostgreSQL hanya menyajikan data ringkas untuk web.
+- Apache Spark menangani pengolahan utama; Kafka + Structured Streaming menangani stream.
+- NMF menggunakan scikit-learn pada matriks ringkas, bukan seluruh trip di Pandas.
+- RF dan GBT menggunakan Spark MLlib. Gunakan baseline yang dijelaskan pada proposal.
+- Streamlit + Plotly adalah satu-satunya dashboard utama. Jangan menambah Power BI/Tableau.
+- Infrastruktur awal: Linux container/VM, Docker Compose, prototipe satu host.
+- Tambahan Hive/Airflow/MLflow/Kubernetes bukan kebutuhan awal dan tidak boleh menggeser scope.
+- Snapshot dan status mentah lengkap, model dan checkpoint tidak dipindahkan seluruhnya ke PG.
+- Jangan mengganti stack utama dengan SQLite/Pandas/file lokal lalu menyebutnya selesai.
+- Alternatif sementara untuk diagnosis boleh, tetapi tandai DEV_ONLY, dampak dan pekerjaan tersisa.
+
+Stack pada tabel panduan adalah contoh tools yang dapat digunakan. Jelaskan alasan Streamlit
+dan pemenuhan visualisasi di laporan. Bila dosen menetapkan instruksi tambahan yang berbeda,
+catat sebagai requirement baru; jangan mengarang bahwa persetujuan dosen sudah diperoleh.
+
+## 02A — Prioritas uji pipeline Jersey City
+
+Baca SCOPE_JERSEY_CITY.txt sebelum fase implementasi. Jalankan dua mode yang terisolasi:
+jc_smoke untuk integrasi satu bulan, lalu jc_full untuk scope historis 21 bulan.
+Keduanya memakai stack yang sama; perbedaan hanya data, split, parameter/budget dan label hasil.
+Jangan memakai keberhasilan smoke untuk menandai G3/G9 full atau kepatuhan R02 otomatis PASS.
+Mode menjadi bagian nama HDFS root, checkpoint, Kafka topics, database schema, model/run ID,
+cache key dan semua evidence agar smoke tidak mencemari evaluasi full.
+
+Instruksi CLI adalah kontrak yang masih harus dibuat oleh coding agent. File JSON adalah
+spesifikasi konfigurasi awal, bukan bukti adanya parser/runner yang sudah dapat dijalankan.
+Prioritas saat ini: engineering end-to-end dan laporan kendala. Tidak perlu menunggu publikasi,
+video atau domain untuk menguji web lokal. Tandai kewajiban submission yang belum dikerjakan.
+
+## 03 — Matriks kepatuhan terhadap mata kuliah
+
+Salin matriks ini ke docs/requirements_traceability.tsv dan lengkapi bukti aktual.
+Status hanya: NOT_STARTED, IN_PROGRESS, BLOCKED, PASS, FAIL, DEFERRED_WITH_REASON.
+PASS harus memiliki artefak, command/check, tanggal dan batas interpretasi.
+
+ID | Sumber panduan | Persyaratan | Bukti minimal | Gate
+R01 | A, hlm 1 | Maksimal 2 anggota; kontribusi jelas | team_contributions.md | G0/G14
+R02 | B, hlm 1–2 | Data nyata >=500.000 baris ATAU >=50 MB | manifest, count, byte size | G3
+R03 | B, hlm 1–2 | Penyedia, URL, kebijakan penggunaan | data_card.md dan manifest | G2/G3
+R04 | B, hlm 2 | Baris, kolom, format, ukuran, karakteristik | profil sebelum/sesudah cleaning | G4
+R05 | B, hlm 2 | Kode/dokumentasi pengambilan API | collector + log fetch nyata | G2/G10
+R06 | D, hlm 3 | Ingest -> simpan -> preprocessing -> analisis -> dashboard | pipeline run + lineage | G12
+R07 | D, hlm 3 | Seluruh preprocessing dijelaskan | rules, reject reasons, count reconciliation | G4
+R08 | D, hlm 3 | Algoritma, alasan, split, parameter, metrik | experiment manifest + model card | G8/G9
+R09 | E.1, hlm 3 | Seluruh kode tersedia, tidak hanya hasil | repo + config + reproducibility run | G14
+R10 | E.1, hlm 3 | README berisi sumber, dependencies, run steps, struktur | clean-start reproduction | G14
+R11 | E.2, hlm 4 | Lima bagian laporan wajib | final report + evidence references | G14
+R12 | E.3, hlm 5 | Video 5–10 menit, konten lengkap | script, durasi, tautan teruji | G14
+R13 | E.3, hlm 5 | Kedua anggota tampil/berbicara | video dan kontribusi nyata | G14
+R14 | E.4, hlm 5 | >=3 jenis visual, termasuk hasil model | peta, bar, line, heatmap + demo | G12
+R15 | E.4, hlm 5 | Tiap visual menjawab pertanyaan dan memiliki label | chart-to-question mapping | G12
+R16 | F, hlm 5–6 | Nama file/repo memakai kedua NIM | audit penamaan | G14
+R17 | F, hlm 6 | Tautan pengumpulan publik dapat diakses | logged-out access check | G14
+R18 | G, hlm 6 | Checkpoint minggu 7/9/11/14 | empat laporan checkpoint | G0/G5/G9/G14
+R19 | H, hlm 6 | Data/pipeline 35%; model/viz 40%; docs/code 25% | audit rubrik tanpa nilai rekaan | G14
+B01 | H, hlm 7 | Streaming nyata + incremental/windowing, bonus penuh +5% | live demo + timestamps/windows | G10/G14
+B02 | H, hlm 7 | Streaming parsial +2% bila belum live demo | nyatakan bukti dan batas aktual | G14
+B03 | H, hlm 7 | Volume >=3x minimum, bonus +3% | ukuran >=150 MB ATAU >=1,5 juta baris | G3/G14
+B04 | H, hlm 7 | >=2 model berbeda + analisis, bonus +3% | RF vs GBT untuk target sama | G9
+B05 | H, hlm 7 | Model di aplikasi/API dapat diuji, bonus +4% | hasil prediksi model pada web publik | G13/G14
+
+Bonus bersifat opsional dan penilaian final ditentukan dosen; jangan menjumlahkannya sebagai
+nilai yang pasti diperoleh. Demonstrasi replay arsip tidak memenuhi bukti live GBFS.
+Tanggal kalender deadline belum diketahui: gunakan minggu relatif, jangan mengarang tanggal.
+
+## 04 — Protokol kerja, bukti dan pelaporan kendala
+
+Pada setiap fase lakukan:
+READ -> CHECK INPUT -> IMPLEMENT -> RUN -> VALIDATE -> RECORD -> UPDATE STATE -> CONTINUE.
+Gunakan perubahan kecil yang bisa ditinjau. Inspeksi repo/AGENTS.md/CLAUDE.md yang sudah ada;
+jangan menimpa pekerjaan pengguna. Tidak ada destructive cleanup, git reset --hard, format
+HDFS, penghapusan volume, atau perubahan konfigurasi global shared server tanpa otorisasi.
+Jangan berasumsi memiliki akses annarbor/gowa, Docker, cloud, atau izin membuka layanan publik.
+
+Empat macam laporan harus selalu tersedia:
+1. PROGRESS.md: ringkasan terkini untuk manusia, termasuk fase, bukti, blocker dan next step.
+2. evidence/runs/<run_id>/: command yang disanitasi, exit code, log, ukuran/count, waktu dan hash.
+3. BLOCKERS.md: setiap kendala bermakna; masalah teratasi tetap dipertahankan sebagai riwayat.
+4. DECISIONS.md: setiap keputusan teknis/ilmiah beserta alasan, alternatif dan dampak.
+
+Update ringkas di chat saat pindah fase dan setelah hasil/masalah penting; pada pekerjaan lama
+beri pembaruan berkala sesuai kemampuan agent. Jangan hanya menulis 'sedang diproses'.
+Gunakan format:
+- Fase/status dan tujuan.
+- Yang sudah benar-benar dijalankan.
+- Hasil ukur/bukti dan lokasi artefak.
+- Kendala + penyebab yang sudah diketahui; bedakan dugaan dari bukti.
+- Tindakan berikut dan keputusan pengguna bila memang diperlukan.
+
+Setiap BLOCKER wajib mencatat:
+ID, first_seen, phase, severity, status, gejala, command, sanitized error excerpt, dampak,
+reproduction, hipotesis, diagnosis, opsi A/B, rekomendasi, tindakan, hasil validasi,
+remaining risk, owner, next_action, resolved_at, dan tautan evidence.
+
+Severity:
+- P0: risiko kehilangan data/rahasia/aksi berbiaya tak diizinkan -> hentikan aksi terkait.
+- P1: hasil salah, leakage, data tidak tersedia, dependency kritis -> jangan lewati gate itu.
+- P2: fungsi parsial/latensi/quality issue -> tangani dan catat bagian lain yang tetap sah.
+- P3: tampilan/dokumentasi minor -> boleh lanjut sambil menyimpan TODO.
+
+Siklus perbaikan:
+1. Reproduksi minimal dan simpan error, jangan mengulang download/training besar tanpa diagnosis.
+2. Uji hipotesis spesifik dengan pemeriksaan termurah yang cukup.
+3. Terapkan perbaikan yang menjaga tujuan ilmiah dan stack; jalankan tes terkait.
+4. Setelah dua upaya berbeda gagal, laporkan opsi beserta tradeoff sebelum memakai fallback
+   yang mengubah arsitektur, dataset, target, split, biaya, atau klaim evaluasi.
+5. Dua upaya bukan batas debugging: lanjutkan jika ada bukti baru dan langkah aman yang jelas.
+6. Jika dependensi eksternal tetap memblokir, tandai fase BLOCKED; lanjutkan fase independen.
+
+Tidak boleh:
+- Menyembunyikan exception, mengisi metrik dengan angka contoh, atau menandai run sukses tanpa exit code.
+- Menggunakan dummy/random data sebagai dataset analisis, demo hasil, atau bukti skala.
+- Mengklaim tahap deployment selesai hanya karena Dockerfile atau perintah sudah ditulis.
+- Menyebut health service PASS tanpa request/connection nyata.
+- Mencatat API keys/password/token/full signed URL dalam log, commit, screenshot atau laporan.
+- Memasukkan raw data besar, model besar atau secrets ke git hanya untuk menunjukkan kelengkapan.
+
+Data fixtures kecil untuk unit test terisolasi diperbolehkan hanya untuk memeriksa fungsi
+(perhitungan, deduplikasi, timestamp). Labeli TEST_FIXTURE; tidak masuk metrik ilmiah,
+training, dashboard, ukuran dataset, demo live, atau laporan temuan.
+
+## 05 — Struktur repository dan status yang bertahan lintas sesi
+
+Implementasikan struktur berikut saat dibutuhkan, jangan mengisi folder dengan placeholder
+seolah-olah implementasi sudah selesai:
+
+ProyekAkhir_20230140021_20230140002/
+  CLAUDE.md, AGENTS.md, ULTRA_PLAN.txt, START_HERE.txt
+  README.md, TODO.md, PROGRESS.md, BLOCKERS.md, DECISIONS.md, project_state.json
+  references/                 proposal, panduan, diagram dan provenance
+  configs/                    project, schemas, quality, model, streaming, dependency lock
+  infra/                      Dockerfiles, compose, health checks, internal network
+  src/citibike/jersey_city_only/<mode>/
+    ingest/                   downloader, manifests, GBFS collector, durable outbox
+    batch/                    cleaning, crosswalk, station_hour, od_hour, profiles
+    features/                 feature builder, NMF export/lookup
+    models/                   baseline, RF/GBT train, evaluate, predict
+    streaming/                bronze archive, validation/latest, windows
+    serving/                  migrations, batch exports, idempotent upsert
+    web/                      Streamlit pages and query layer
+  scripts/                    doctor, run phase, smoke demo, package submission
+  tests/                      unit, data contracts, integration, recovery checks
+  data/sample/                small real sample with manifest; no fake observations
+  models/                     manifests/pointers; heavy artifacts stay in HDFS
+  docs/                       requirements, data card, architecture, operations, contribution
+  reports/                    phase reports, checkpoint reports, final report
+  evidence/runs/              logs, metrics, artifact hashes, screenshots authorized for demo
+  artifacts/                  reproducible exports for charts/report
+  templates/                  reporting templates from this package
+  .env.example, .gitignore, dependency lock files
+
+project_state.json is the authoritative execution ledger, not a substitute for evidence.
+Every phase has status, started/finished time, run_ids, gate results, blockers, next_action.
+Record current git commit/dirty state, configuration hash, model version, source manifest,
+HDFS paths and checkpoint paths without secrets. Initialize execution phases NOT_STARTED.
+
+On resume: read state + latest progress + blockers + decisions; inspect actual files/services;
+reconcile against evidence. Do not rerun completed downloads/training unless inputs changed,
+artifacts are missing, checks failed, or a rerun is explicitly requested. Do not infer success
+from an old TODO checkmark. Update state atomically after durable artifacts are written.
+
+## 06 — Data contracts and explicit semantic boundaries
+
+HISTORICAL INPUT
+Required columns (verify real archive schema): ride_id, rideable_type, started_at, ended_at,
+start_station_name, start_station_id, end_station_name, end_station_id,
+start_lat, start_lng, end_lat, end_lng, member_casual.
+Preserve extra columns and source schema version. Station IDs must remain strings.
+Schema differences produce a logged adapter decision, not a guessed rename.
+Source: https://citibikenyc.com/system-data ; archive links must be discovered/verified.
+
+GBFS INPUT
+Discovery: https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json
+Resolve station_information and station_status URLs from discovery; do not assume provider
+URLs stay unchanged. Preserve feed envelope, version, last_updated, ttl, raw bytes/hash.
+Metadata: station_id, short_name, name, lat, lon, capacity and available supporting fields.
+Status: station_id, num_bikes_available, num_docks_available, num_bikes_disabled,
+num_docks_disabled, num_ebikes_available if present, vehicle_types_available,
+is_installed, is_renting, is_returning, last_reported.
+Missing optional fields are NULL/unknown, not fabricated zero. E-bike counts may be a subset
+of available bikes; verify schema semantics before calculating shares or adding counts.
+
+CANONICAL TABLES
+- ingest_manifest: source URL, month/feed, fetched_at UTC, bytes, checksum, members/schema,
+  status, row count after parsing, run_id; distinguish compressed and decompressed size.
+- trip_clean: original ride_id and station IDs, canonical IDs if known, UTC/local times,
+  quality flags, source month/member, source row reference, version.
+- station_crosswalk: historical_id, gbfs_station_id, canonical_station_id, observed_at,
+  evidence_valid_from/to when known, match_method/confidence, metadata version.
+- station_hour: canonical_station_id, hour_start_utc, local date/hour, UTC offset/fold,
+  departures, arrivals, coverage_status, eligibility flags, dataset_version.
+- od_hour: origin_id, destination_id, departure_hour_utc, trip_count, scope/version.
+- gbfs_event: schema_version, poll_id, event_id, station_id, observed_at_utc,
+  source_last_updated_utc, source_last_reported_utc, collected payload, payload_hash.
+- station_snapshot: canonical ID where known, timestamps/counts/flags, quality_status.
+- station_window: ID, window_start/end UTC, n_observations, n_fresh_valid,
+  empty/full observation ratios, min/mean availability, completeness flag.
+- forecast_station_hour: station ID, target_start/end UTC, predicted_departures/arrivals,
+  generated_at UTC, model_version, feature_version, horizon and forecast validity.
+- model_metrics: run/model/dataset/split versions, target, slice, metric, n, value.
+- top_od: source period/filter grain, origin/destination, count, rank, dataset_version.
+
+HDFS LAYOUT (logical; actual root configurable)
+/citibike/jersey_city_only/<mode>/bronze/trips/year=YYYY/month=MM/       immutable source + manifest
+/citibike/jersey_city_only/<mode>/bronze/gbfs/feed=.../date=.../hour=.../ raw polls/events with provenance
+/citibike/jersey_city_only/<mode>/silver/trips/...                     Parquet typed/clean
+/citibike/jersey_city_only/<mode>/silver/stations/...                  crosswalk + metadata history
+/citibike/jersey_city_only/<mode>/silver/gbfs/...                      quality annotated snapshots
+/citibike/jersey_city_only/<mode>/gold/station_hour/... and od_hour/... analytical aggregates
+/citibike/jersey_city_only/<mode>/gold/windows/...                     finalized streaming aggregates
+/citibike/jersey_city_only/<mode>/models/<model_version>/             fitted models and manifests
+/citibike/jersey_city_only/<mode>/checkpoints/<query>/<version>/       independent persistent query state
+/citibike/jersey_city_only/<mode>/quarantine/<dataset>/<run_id>/       rejected/ambiguous records + reasons
+
+SERVING DATABASE
+Use migrations, explicit PKs, useful indexes and read-only web user.
+station_latest PK station_id (retain unmapped GBFS ID and nullable canonical mapping).
+forecast PK (model_version, canonical_station_id, target_start_utc); selected active version
+is explicit. Windows PK (station_id, window_start_utc, window_end_utc, aggregate_version).
+Model outputs are not rounded before error metrics. Clamp negative regressions only under
+a declared postprocessing rule applied consistently to validation/test/inference.
+
+DATA MEANING RULES
+- Current metadata is not proof of historical station capacity/opening times in 2025/2026. Do not backdate a
+  snapshot or invent valid_from. Use observed_at and unknown validity where necessary.
+- Historical IDs first match short_name; validate name/coordinates and one-to-one semantics.
+  Never silently join historical IDs to UUID station_id or use nearest point without review.
+- A trip missing the destination may still support a valid departure label, and vice versa.
+  Use separate eligibility flags for OD, departures and arrivals; report denominators.
+- Define Jersey City departure scope by origin, arrival scope by destination; internal-JC OD
+  requires both endpoints in scope. Boundary trips are reported separately. If choosing a
+  both-endpoints-only cohort instead, document its effect on forecast labels before training.
+- Use a documented geographic boundary/verified station list. A bounding box alone is not
+  sufficient to separate Jersey City from Hoboken/NYC. Prefix JC/HB is a candidate, not
+  the only evidence. Use region/name/coordinates and reviewed historical station scope;
+  current metadata cannot prove historic service dates. Optional polygon must be versioned.
+- Align timestamps carefully: local time America/New_York for patterns, UTC for joins/keys.
+  A repeated DST local hour has two UTC hours. Quarantine unresolvable naive-time ambiguity;
+  do not assume a unique instant if source data cannot establish it.
+- A zero observed trip count means zero recorded trips during covered exposure, not zero
+  latent demand. Unknown service coverage remains unknown. Do not exclude test hours merely
+  because their target count is zero; that would make evaluation artificially easier.
+- NMF, training features and historical evaluation must not backdate current live stock,
+  capacity or operation flags to any historical hour, including earlier hours in 2026.
+
+## 07 — Fase implementasi dan acceptance gates
+
+Setiap fase menghasilkan reports/phase_<NN>.md dengan INPUT -> PROCESS -> OUTPUT ->
+VALIDATION -> BLOCKERS -> NEXT ACTION. Gate tidak boleh PASS hanya berdasarkan code review.
+Perintah make di bawah adalah kontrak CLI yang harus diimplementasikan dan diuji oleh agen,
+bukan klaim bahwa command tersebut sudah tersedia dalam paket rencana ini.
+
+### PHASE 0 — Grounding, scope, requirement ledger
+Input: seluruh referensi, workspace/repo aktual, aturan agent dan identitas tim.
+Process:
+- Inspeksi folder, git status, instruksi lokal dan pekerjaan yang sudah ada tanpa menghapusnya.
+- Konfirmasi isi proposal, diagram, panduan dan data/model yang sudah pernah dihasilkan.
+- Buat requirement ledger, daftar deliverables, TODO berdependensi dan state awal.
+- Bedakan DONE_REUSED dengan NOT_STARTED; hasil reused memerlukan bukti dan provenance.
+- Buat usulan pembagian peran: Alfan ingest/HDFS/streaming; Nabil model/dashboard;
+  keduanya review metodologi/evaluasi. Ini usulan, bukan klaim kontribusi yang telah terjadi.
+Output: docs/scope.md, requirements_traceability.tsv, team_contributions.md, state dan backlog.
+Gate G0: seluruh persyaratan wajib dipetakan ke bukti dan fase; tidak ada pertanyaan kritis
+tersembunyi tentang target, stack, sumber, atau anggota; proposal asli tetap utuh.
+Blocker: referensi hilang -> laporkan dokumen spesifik, gunakan sumber yang tersedia untuk
+pekerjaan independen; jangan mengarang isi mata kuliah.
+Next: Phase 1; mulai hanya pekerjaan yang tidak tergantung informasi yang belum tersedia.
+
+### PHASE 1 — Environment preflight and resource budget
+Input: mesin yang benar-benar diberikan pengguna, runtime/izin, disk/RAM/CPU/network.
+Process:
+- Deteksi OS, architecture arm64/amd64, shell, Docker/Compose, Java, Python, ports dan disk.
+- Jika Windows gunakan WSL2/Linux container; jika Mac Apple Silicon verifikasi image arm64
+  dan dependency native. Jangan default semua service ke emulasi amd64 tanpa alasan ukur.
+- Jangan menyentuh kernel JupyterHub/shared venv atau service lab lain. Buat environment dan
+  volume proyek sendiri. Periksa konflik port sebelum menjalankan compose.
+- Verifikasi versi Spark, Java, Python, Hadoop, Kafka connector/Scala binary, Kafka broker,
+  PostgreSQL, scikit-learn, Streamlit dan Plotly terhadap dokumentasi resmi yang dipakai.
+- Pin versi/image digest yang teruji; jangan menggunakan latest sebagai lock reproducible.
+- Ukur anggaran RAM/CPU/disk. Dataset 21 bulan tidak diunduh sebelum estimasi pilot tersedia.
+  ZIP JC total sekitar 61,55 MB adalah ukuran sumber, bukan kebutuhan disk keseluruhan.
+  Container, JVM, Kafka logs, HDFS, shuffle, raw snapshots dan checkpoint tetap memerlukan budget.
+- Tentukan concurrency, memory driver/executor, max NMF matrix bytes, Kafka retention,
+  HDFS replication sesuai jumlah DataNode nyata, dan batas disk high-water mark.
+Output: docs/environment.md, configs/dependencies.lock, .env.example, make doctor.
+Gate G1: pemeriksaan environment memiliki hasil aktual; kebutuhan resource/port dapat
+terpenuhi; secrets tidak masuk repo; rencana runtime spesifik tanpa versi asal tebak.
+Blocker: Docker tidak tersedia/izin ditolak -> laporkan pilihan lingkungan yang feasible;
+lanjutkan schema/tests/docs. Jangan menampilkan arsitektur lokal alternatif sebagai full PASS.
+
+### PHASE 2 — Source verification and bounded real-data pilot
+Input: URL sumber, schema kandidat, budget Phase 1.
+Process:
+- Cek sumber arsip, kebijakan penggunaan, GBFS discovery dan kedua feed yang dibutuhkan.
+- Baca struktur ZIP aktual, anggota CSV dan header; hindari menebak satu CSV per ZIP.
+- Mulai JC-202501 yang ditemukan lewat listing, lalu schema-check JC-202609 bila perlu.
+  Ambil sampel nyata dengan asal tercatat; manifest harus merekam nama objek persis.
+- Resolve system_regions -> JC District -> station_information -> station_status.
+  Verifikasi short_name JCxxx terhadap historical station ID; laporkan unmatched dan
+  perbedaan scope Jersey City/Hoboken/NYC. Jangan filter station_status lewat nama yang tidak ada.
+- Ambil beberapa polling GBFS, record TTL dan timestamps. Implement timeout, backoff pada
+  429/5xx, Retry-After bila ada, dan batas retry. Jangan mem-poll lebih cepat dari kebijakan.
+- Profil ulang kolom, nilai kosong, duplicates, waktu, ID dan cakupan short_name mapping.
+- Uji spatial scope Jersey City dan contoh kecocokan/ketidakcocokan ID secara manual-terbatas.
+- Simpan raw pilot agar bukti dapat direproduksi; hitung bytes/snapshot dan rows/poll.
+Output: manifests/pilot.json, data/sample/real_sample.*, source_schema snapshots,
+reports/source_feasibility.md, initial crosswalk audit dan source timestamps.
+Gate G2: sample berasal dari sumber asli; semua asumsi schema diuji; GBFS snapshot bukan
+trip; ada estimasi biaya penyimpanan dan daftar gap sebelum menjalankan batch besar.
+Blocker: URL/schema berubah -> cari adapter/endpoint resmi, catat perubahan; sumber offline
+-> gunakan arsip nyata yang tersedia dengan label offline dan tunda gate live.
+
+### PHASE 3 — Infrastructure and immutable ingestion
+Input: budget, pinned versions, raw pilot, sources verified.
+Process:
+- Buat Compose dengan HDFS NameNode/DataNode, Spark master/worker, Kafka KRaft,
+  PostgreSQL, collector, processing job dan web service sesuai kebutuhan bertahap.
+- Inisialisasi HDFS hanya ketika benar-benar baru; jangan format volume existing.
+- Satu broker Kafka adalah MVP tanpa HA. Jumlah worker/partitions dipilih dari budget.
+- Implement resumable downloader: temporary file -> checksum/ZIP validation -> atomic
+  promote -> manifest; cek ZIP path traversal; enumerate semua data members yang relevan.
+- Ingest satu bulan lengkap, ukur; lanjut bulan lain dalam budget. Skip verified manifests
+  yang sama. Run partial tidak boleh diberi label full-year.
+- Simpan raw originals + manifest di Bronze. Catat jumlah bytes terkompresi/terurai dan
+  row count hasil parsing, bukan perkiraan ukuran dari jumlah baris.
+- Siapkan checkpoint volume persisten dan database migrations pertama.
+Output: infra/, scripts/bootstrap, HDFS Bronze sesuai mode, manifests, infra health report.
+Scope jc_full: Jan–Des 2025 + Jan–Sep 2026; jc_smoke: Jan 2025 saja.
+CLI yang harus diimplementasikan: make infra-up PROFILE=jc_smoke; make health;
+make ingest SCOPE=jersey_city_only MODE=jc_smoke YEAR=2025 MONTH=01; lalu rentang jc_full.
+Downloader wajib resolve prefix JC- dan bukan mengambil file NYC dengan bulan yang sama.
+Gate G3: manifest mode aktif tersimpan/terverifikasi; R02 diukur pada jc_full,
+sementara smoke boleh belum mencapai ambang dan diberi label engineering-only;
+restart service tidak menghapus data; manifest dan log menunjukkan file serta rows aktual.
+Blocker: disk hampir penuh -> hentikan download baru, perbaiki partisi/retensi/config;
+jangan menghapus Bronze atau checkpoint tanpa rencana yang disetujui.
+
+### PHASE 4 — Cleaning and data-quality reconciliation
+Input: raw CSV lengkap, schema, quality rules berversi.
+Process:
+- Gunakan explicit schema, station ID string, parse timestamp terkontrol dan source lineage.
+- Bedakan parse failure, record duplicate, missing endpoint, coordinate invalid, nonpositive
+  duration, impossible timestamp, extreme duration dan out-of-scope.
+- Deduplicate ride_id secara deterministik. Bila record dengan ID sama berkonflik, simpan
+  bukti konflik dan aturan pemilihan; jangan memilih baris acak dengan dropDuplicates saja.
+- Validasi departure dan arrival eligibility secara terpisah. OD memerlukan kedua endpoint.
+- Atur DST ambiguity dan unknown timezone; rekam alasan eksklusi. Jangan mengganti waktu
+  dengan UTC asal tanpa membuktikan makna timestamp sumber.
+- Threshold outlier/data-driven rules dipelajari dari blok referensi; jangan fit dari test.
+- Simpan Silver Parquet, quarantine dan profil sebelum/sesudah beserta distribution shifts.
+- Count reconciliation: raw records = mutually exclusive retained + excluded classes.
+  Jika flags saling tumpang tindih, laporkan distinct excluded dan overlap terpisah.
+Output: trip_clean, quarantine, quality_config, quality_report.json, preprocessing.md.
+Gate G4: tidak ada invalid record masuk label tanpa alasan; count dapat direkonsiliasi;
+rerun dengan input/config sama menghasilkan dataset deterministik dan audit yang sama.
+Blocker: timestamp atau field ambigu -> quarantine scope terdampak, laporkan proporsi dan
+implikasi bias; jangan membersihkan seluruh data secara agresif hanya agar pipeline lewat.
+
+### PHASE 5 — Station crosswalk, spatial scope and Gold aggregates
+Input: Silver trip, metadata snapshot, historical IDs/coordinates, coverage policy.
+Process:
+- Bangun canonical station history dari bukti historis, lalu crosswalk ke GBFS untuk serving.
+- Cocokkan short_name, validasi nama/koordinat, deteksi one-to-many dan pergantian lokasi.
+- Current metadata tidak boleh memberi validitas historis palsu. Mapping yang tidak pasti
+  tetap unmatched; historical-only station tetap boleh masuk analisis yang relevan.
+- Pisahkan departure cohort, arrival cohort, internal-JC OD dan boundary trips.
+- Tentukan eligible station-hour exposure tanpa menyaring berdasarkan target test.
+  Jika kalender operasi historis tidak tersedia, dokumentasikan asumsi observabilitas,
+  tampilkan unknown coverage, dan lakukan sensitivity check sebelum mengklaim zero fill sah.
+- Agregasi distributed Spark: station_hour berdasarkan started_at/ended_at masing-masing,
+  od_hour berdasarkan waktu departure, top OD per periode/jam, distribusi tipe sepeda.
+- Verifikasi total departures = jumlah eligible origin records pada jendela terkait;
+  arrivals = eligible destination records. Tidak wajib sama bila scope/batas waktu berbeda.
+- Rekam query plan/partitions/shuffle dan durasi untuk menunjukkan metode big data.
+Output: crosswalk, station_hour, od_hour, top_od, coverage report, lineage, Progress 1 report.
+Gate G5: tidak ada join multiplication; key unik; counts konsisten; scope jelas; syarat
+Progress 1 (HDFS + preprocessing) dibuktikan dengan artefak dan command nyata.
+Blocker: banyak unmatched -> tampilkan coverage terukur, cari bukti nama/lokasi dan perubahan
+ID; jangan membuang semua unmatched hanya untuk menaikkan persentase mapping.
+
+### PHASE 6 — Temporal splits and reproducible feature contracts
+Input: Gold dataset, reference/training/validation/test definitions.
+Process:
+- jc_full: reference Jan–Mar 2025; train Apr–Des 2025; validation Jan–Mar 2026;
+  test Apr–Sep 2026. Batas eksplisit half-open pada configs/jc_pilot.json.
+- jc_smoke: Jan 2025 reference 1–7; train 8–21; validation 22–26; test 27–31.
+  Hasil smoke hanya diagnosis engineering; jangan gunakan sebagai estimasi kualitas final.
+- Split berdasarkan target hour UTC yang sesuai batas tanggal lokal America/New_York; simpan batas UTC
+  aktual beserta timezone. Jangan random split untuk klaim generalisasi temporal.
+- Reference dipakai untuk pemilihan OD, profil beku dan fit NMF. Definisikan early/late
+  station cohorts serta fallback cold start tanpa memakai target test.
+- Fitur dasar: local hour, weekday, weekend, month, station encoding, frozen reference
+  profiles. Metadata historis hanya jika keberadaannya pada waktu relevan dapat dibuktikan.
+- Pisahkan transformer fit dari transform. Encoder/fallback harus memproses ID baru secara
+  konsisten; periksa high-cardinality station ID dan batas categorical maxBins Spark MLlib.
+- Tidak memakai live trip lags, target-hour counts, atau actual future OD activations.
+- Simpan feature_schema, availability contract, fitting interval, dataset fingerprints.
+- Uji bahwa fitur inference dapat dibangun tanpa membaca label setelah issue time.
+Output: split_manifest.json, feature_contract.json, base feature tables, leakage tests.
+Gate G6: tanggal tidak overlap; tak ada data test untuk fit/select; train/inference schema
+cocok; boundary/DST/cold-start behavior eksplisit dan dapat diuji.
+Blocker: fitur bergantung data yang belum tersedia pada inference -> hapus/perbaiki fitur
+sebelum training, catat ADR; jangan mensimulasikan ketersediaan yang tidak dimiliki sumber.
+
+### PHASE 7 — NMF representation and historical mobility analysis
+Input: reference-only OD, eligible exposure, memory budget.
+K awal smoke=4 jika dimensi mendukung; jc_full candidates 4/8/12 yang valid secara dimensi.
+Catat setiap pengecilan K yang perlu; jangan memaksakan K melebihi dimensi matriks.
+Process:
+- Bentuk X[t,e] >=0 dengan t=168 weekly hour slots, e=selected OD edges. Mean count memakai
+  denominator exposure yang jelas; bukan hanya rata-rata baris nonzero yang tersimpan.
+- Pilih E pada reference berdasarkan coverage dan budget; laporkan dropped-volume coverage.
+- Spark melakukan aggregation; export matriks ringkas/sparse yang diukur ukurannya.
+  Jangan .collect()/.toPandas() full trip. Estimasi juga memory W/H dan working copies.
+- Fit scikit-learn NMF: X approximately W H; catat init, solver, objective, max_iter,
+  random_state, tol, convergence warnings dan reconstruction error.
+- Bekukan W/H per konfigurasi. Atur skala komponen secara konsisten jika membandingkan
+  bobot: normalisasi H dan kompensasikan W agar produk tidak berubah.
+- Fitur contoh: z_out(s,t,k)=W[t,k]*sum H[k,(s,d)];
+  z_in(s,t,k)=W[t,k]*sum H[k,(o,s)]. Ini affinity pola OD berdasarkan slot departure,
+  bukan observasi actual arrival pada slot yang sama. Jelaskan keterbatasan interpretasinya.
+- Nama pola hanya berdasarkan edges/waktu yang dominan. Jangan menyebut komuter/wisatawan
+  sebagai identitas yang diketahui tanpa bukti. Tampilkan label netral dahulu.
+- Ukur interpretability, cakupan OD dan stabilitas seed sebagai analisis tambahan; pemilihan
+  K untuk forecasting berdasarkan validation, bukan reconstruction error test.
+Output: reference matrices, W/H + manifests, pattern tables, heatmaps, NMF feature lookup.
+Gate G7: semua input NMF reference-only/nonnegative; komponen dapat dipetakan ke OD;
+lookup station/time tidak membutuhkan actual future counts; warnings dilaporkan.
+Blocker: OOM atau nonconvergence -> kurangi E dengan coverage disclosure, sparse export,
+atau parameter solver yang dijustifikasi; jangan menghilangkan NMF tanpa mencatat deviasi.
+
+### PHASE 8 — Baseline and supervised RF/GBT experiments
+Input: base/NMF features, train/validation sets, two targets, model budget.
+Process:
+- Baseline: reference mean station x hour-of-week, fallback yang telah dibekukan.
+- Train RF dan GBT secara terpisah untuk departures dan arrivals.
+- Required ablation: RF base, RF+NMF, GBT base, GBT+NMF, plus baseline, pada cohort identik.
+- Jalankan smoke pada sampel real kecil untuk membuktikan pipeline, lalu train cohort final.
+  Jangan memasukkan smoke metrics sebagai hasil final.
+- Tuning kecil dan terencana: deklarasikan kandidat depth, trees/iterations, bins, seed,
+  featureSubset/stepSize yang relevan dan batas biaya sebelum mengevaluasi validation.
+- Kendalikan K dan model params berdasarkan validation. Catat training duration, peak memory
+  bila terukur, jumlah rows/stations, model size dan errors/warnings.
+- Pilih primary metric MAE per target sebelum test; RMSE sebagai pelengkap. Freeze candidates,
+  primary winner rule dan tie-break (mis. complexity/time) dalam experiment manifest.
+- Baseline reference adalah baseline proposal; bila menambahkan recent-training mean sebagai
+  pembanding yang lebih kuat, labeli additional baseline dan jangan menghapus baseline awal.
+Output: experiment_runs, fitted candidates, validation metrics, model cards, model manifests.
+Gate G8: dua algoritma berbeda dijalankan untuk problem sama; ablation fair; tidak ada test
+metric yang dipakai memilih pemenang; semua run dapat ditelusuri ke config dan input.
+Blocker: training terlalu berat -> kecilkan grid, encoding atau parallelism; catat apa yang
+belum dicoba. Tetap laporkan hasil RF dan GBT yang feasible, jangan menyebut run gagal sukses.
+
+### PHASE 9 — Frozen final evaluation and research interpretation
+Input: selected hyperparameters/K, frozen reference NMF/profiles, test set menurut mode.
+Process:
+- jc_full: refit supervised pada Apr 2025–Mar 2026; basis NMF/profiles tetap Jan–Mar 2025.
+  Evaluate frozen test Apr–Sep 2026. Hasil ini mengukur generalisasi maju pada periode tersebut.
+- jc_smoke: refit supervised pada 8–26 Jan 2025; test 27–31 Jan 2025, label SMOKE_ONLY.
+- Jangan mengubah parameter setelah melihat test; simpan hasil kedua mode terpisah.
+- Hitung MAE/RMSE per target, pooled dan macro per station, peak/offpeak, weekday/weekend,
+  bulan, volume cohort (dibentuk dari reference), known/new-station cohort dan coverage.
+- Gunakan row universe dan postprocessing yang sama pada perbandingan; simpan row-level
+  predictions dengan label/split/version untuk reproduksi grafik dan paired error.
+- Laporkan absolute improvement dan relative improvement hanya saat denominator valid.
+- Paired bootstrap per hari: resample hari yang sama untuk kedua model; jelaskan asumsi
+  ketergantungan antarsampel. Bila korelasi antarhari penting, gunakan sensitivity block bootstrap.
+- RF/GBT stochasticity: final seeds yang direncanakan minimal 3 bila budget memungkinkan;
+  jika hanya 1, nyatakan batasnya dan jangan mengklaim robust across seeds.
+- Jika perubahan metodologi diperlukan setelah test, log sebagai exploratory/new protocol;
+  hasil lama tetap tersedia dan gunakan holdout baru untuk klaim konfirmatori berikutnya.
+Output: final_metrics, predictions, ablation_summary, confidence intervals, error_analysis,
+reports/progress_2.md dan material untuk Model Evaluation dashboard.
+Gate G9: metrics berasal dari run nyata; data split/feature availability diaudit; NMF menang
+atau kalah dilaporkan; peta/bar/line draft memakai keluaran analisis asli.
+Blocker: hasil buruk -> diagnosis data/features/coverage pada train/validation; jangan tune
+berulang pada test atau menyembunyikan baseline yang lebih baik.
+
+### PHASE 10 — Live GBFS, Kafka and Structured Streaming
+Input: shared GBFS feed verified, current JC station allowlist/version, collector/outbox,
+Kafka, HDFS, PG schema, crosswalk. station_status tidak memiliki label kota; join metadata dahulu.
+Phase 10 dapat dikembangkan setelah G3 dan berjalan paralel secara logis dengan modeling;
+forecast join lengkap menunggu G9. Tidak perlu menunggu training untuk menangkap feed nyata.
+Process:
+- Poll HTTP dengan cadence awal 60 detik, disesuaikan TTL/kebijakan sumber dan backoff.
+- Archive raw poll bersama metadata provenance; publish JC station events setelah scope join.
+  Feed bersama dapat berisi NYC/Hoboken: jumlah seluruh feed bukan jumlah stasiun JC.
+  Record raw_total/scoped/unknown/rejected, allowlist version dan alasan filter.
+- Metadata tanpa region atau konflik jangan ditebak. Gunakan reviewed allowlist jika
+  bukti cukup; jika tidak, quarantine unknown-scope sambil melanjutkan stasiun JC sah.
+- Persist poll_id dan payload sebelum retry publish. event_id deterministik dari poll_id +
+  station_id; retry sama ID, polling baru ID baru walaupun stok tidak berubah.
+- Pilih stable Kafka key station_id. Transaction/idempotence producer saja tidak menjamin
+  seluruh HDFS+PG sink exactly once; dedup/upsert harus tetap diuji.
+- Jalankan query terpisah: raw archive, validated latest state, dan window aggregation.
+  Checkpoint masing-masing persisten dan unik. Hindari .start() lalu proses driver langsung exit.
+- Raw archive mencatat semua source observations termasuk late/invalid untuk audit, dengan
+  strategi compaction agar tidak membuat jutaan file kecil. Simpan payload atau referensinya.
+- Deduplikasi retry berdasarkan event_id. Poll berbeda dengan payload sama tetap observasi
+  berbeda; jangan dedup hanya berdasarkan source_last_reported atau station+counts.
+- Event time untuk snapshot window: observed_at_utc (waktu collector mengamati), bukan
+  last_reported yang mungkin tidak berubah. Source timestamps tetap untuk freshness.
+- Watermark awal 10 menit, window 15 menit dan slide 5 menit. Ukur distribusi delay; jangan
+  mengklaim watermark sebagai batas latensi UI. Windows append baru final setelah watermark.
+- Hitung n_observations/n_fresh_valid dan rasio empty/full dari observasi valid. Beri nama
+  'proporsi observasi', bukan menit kosong pasti jika sampling tidak beraturan/putus.
+- Latest-state path tidak menunggu window final. Upsert membandingkan source_last_reported
+  lalu observed_at sebagai tie-break; invalid timestamp dipisah agar tidak memblokir state sah.
+- Validasi source clock skew, flags, integer nonnegative, NULL fields dan source age.
+- Metadata refresh dapat memakai broadcast/versioned reload per microbatch; static join
+  yang dimuat sekali tidak otomatis mengikuti metadata baru. Pilihan harus didokumentasikan.
+Output: real collector, Kafka topics, three stream paths, snapshots/windows, latest table,
+latency/lag dashboard, logs dan replay/restart evidence.
+Gate G10: observasi baru terlihat dari API sampai web/PG; retry tidak menggandakan window;
+restart checkpoint sah tidak merusak latest state; raw late data tetap tersimpan;
+API outage/stale status menghasilkan indikator yang jujur. Demo live dibedakan dari replay.
+Blocker: 429/outage -> backoff dan stale signal; schema change -> raw preserved + adapter;
+PG failure -> microbatch retry dengan idempotency, bukan menelan exception; checkpoint
+incompatible -> migrasi checkpoint baru dengan replay boundaries, bukan hapus tanpa catatan.
+
+### PHASE 11 — Forecast serving and monitoring integration
+Input: selected fitted models, frozen feature artifacts, Gold results, fresh latest state.
+Process:
+- Jadwalkan inference per jam untuk jam penuh berikutnya. generated_at harus lebih awal
+  daripada target_start; timezone display tidak boleh mengubah key UTC. Hindari menyebut
+  prediksi satu jam penuh sebagai prediksi sisa menit pada jam yang sedang berlangsung.
+- Gunakan fitur yang sama persis dengan training. Jika ingin horizon 24 jam, perlakukan
+  sebagai perluasan teruji dan labeli target hour; jangan menambahkan fitur yang tak tersedia.
+- Publish batch prediksi secara atomik/transactional sehingga web tidak membaca setengah hasil.
+- Simpan model_version, fitting cutoff, generated_at, target interval, feature version.
+- Join canonical station ID. Unmatched/live-only station tetap ditampilkan dengan forecast
+  unavailable atau fallback berlabel; jangan mengisi prediksi kosong menjadi 0.
+- Prioritas hanya untuk fresh active stations dan forecast valid. Contoh skor eksploratif:
+  max(predicted_departures/max(bikes,1), predicted_arrivals/max(docks,1)).
+  Status renting/returning diperlakukan per arah; flags buruk perlu label operasional sendiri.
+- Tooltip menampilkan numerator, denominator, jam target dan alasan. Skor bukan probability
+  dan tidak punya satuan 'persen risiko'. Jangan menyebutnya prediksi exact stockout time.
+- Threshold freshness awal 5 menit configurable. Recompute berdasarkan wall clock saat query
+  agar web tetap menandai stale ketika collector berhenti dan tidak ada event baru.
+- Tampilkan mode, fitting cutoff dan umur model. Smoke Jan 2025 yang dipakai saat live
+  2026 adalah MODEL_DEMO_ONLY; jangan tafsirkan ranking sebagai saran operasional tervalidasi.
+- Setelah evaluasi jc_full dibekukan, deployment refit boleh memakai Apr 2025–Sep 2026
+  dengan basis reference tetap dan hyperparameter terpilih; version terpisah, bukan
+  evaluated_model yang lama. Jangan menulis ulang historical test metrics untuk refit ini.
+- Data bulanan terlambat: GBFS tidak memberi actual trip flow untuk validasi live langsung.
+Output: forecast scheduler, serving views, PG indexes, model registry pointers and audit.
+Gate G11: forecast dapat dihitung tanpa future labels; status/forecast timestamps jelas;
+missing/stale/unknown state tidak menjadi zero atau false certainty; rerun tidak duplikatif.
+Blocker: output model expired -> tampilkan expired dan jalankan inference terjadwal ulang;
+new station -> fallback label atau unavailable, bukan mengaku model mengenali stasiun tersebut.
+
+### PHASE 12 — Streamlit dashboard and usability verification
+Input: PG serving tables/views, historical test predictions, NMF aggregates and metrics.
+Process:
+- Bangun 3 halaman: Overview and Monitoring, Historical Mobility, Model Evaluation.
+- Banner wajib: Jersey City only; mode smoke/full; periode historis; model fitting cutoff;
+  status live/offline/stale. Peta utama hanya stasiun dalam scope; boundary trips panel terpisah.
+- Overview: peta stasiun, jumlah sepeda/e-bike/dock, flags, source age, last successful fetch,
+  prediksi target hour dan daftar prioritas dengan alasan yang dapat ditelusuri.
+- Historical: top OD bar chart dan garis endpoint pada peta, hourly/weekly heatmap,
+  volume filters dan metadata cakupan. Jangan label garis lurus sebagai jalan yang ditempuh.
+- Model Evaluation: actual vs predicted line chart pada test period, metrics per model/target,
+  ablation NMF, error slices dan interval uncertainty bila telah dihitung.
+- Tiap chart mempunyai judul, satuan, timezone/periode, source/version, filter semantics,
+  dan kalimat insight berbasis query aktual. Hindari insight statis yang bertentangan filter.
+- Minimal 3 jenis visual; target 4: map, bar, line, heatmap. Warna/legend konsisten.
+- Cache hanya dengan TTL yang sesuai; pisahkan umur cache dari umur sumber. Jika refresh
+  gagal, simpan informasi terakhir dengan stale/error state, bukan spinner selamanya.
+- Data besar diproses di Spark/Gold. Web memakai SQL terbatas/indexed/aggregated; jangan
+  melakukan full CSV scans atau menjalankan ulang training pada setiap klik.
+- Validate filter empty set, no forecast, stale feed, DB unavailable, duplicates, DST
+  display, unknown station, dan model version change dengan pesan yang mudah dipahami.
+Output: Streamlit app, query module, chart-question mapping, screenshots/demo evidence,
+manual usability notes and web integration checks.
+Gate G12: seluruh visual nyata dan relevan; output model tampil; no fake live actual trip
+counts; filter konsisten; web dapat digunakan untuk menjawab minimal 3 pertanyaan penelitian.
+Blocker: query lambat -> indeks/preaggregate/cache terukur, jangan menyembunyikan lag;
+map/token issue -> pakai layer/provider yang sah dan feasible, log batasnya.
+
+### PHASE 13 — Deployment, recovery and operational handoff
+Input: working pipeline, pinned images, model artifacts, target host and deployment authority.
+Process:
+- Gunakan host yang benar-benar diizinkan; periksa kapasitas dan service pengguna lain.
+- Buat Compose profiles/caps, persistent volumes, health checks, restart policy dan log rotation.
+- Hanya web boleh diekspos untuk kebutuhan demo publik; Kafka/PG/HDFS/Spark admin tetap internal.
+- Model artifacts dapat dimuat ulang dan volumes bertahan saat restart; tidak ada destructive
+  initialization setiap container start. Jangan docker compose down -v sebagai langkah biasa.
+- Pilih HTTPS tunnel/reverse proxy sesuai akses pengguna dan dokumentasi resmi; simpan
+  secrets di environment/secret store, tidak di git. Verifikasi TLS, URL dan public reachability.
+- Jika akses publik/biaya/domain belum jelas, siapkan runnable local deployment dan paket
+  konfigurasi, laporkan dependency spesifik, lalu minta keputusan yang diperlukan.
+- Uji app dari sesi logged-out/perangkat luar bila tersedia; jangan memakai keberhasilan
+  localhost sebagai bukti link publik. Jika alat tidak bisa menguji, tandai verification pending.
+- Recovery drill terkontrol: restart collector, consumer, PG; source outage; late events;
+  replay subset nyata; HDFS/PG reconciliation. Jangan mengganggu shared environment lain.
+- Ukur latency p50/p95, error rate, consumer lag, memory/disk and query time pada run nyata.
+  Ambang demo awal disetujui dari pilot dan dilabel target, bukan benchmark yang sudah tercapai.
+- Buat runbook start/stop/status, pause ingest, backlog drain, model switch/rollback,
+  safe backup, credential handling dan resumption dari checkpoint.
+Output: deployment config, tested URL if available, operations.md, recovery report,
+actual resource/latency measurements and unresolved operational limitations.
+Gate G13: web dan model dapat diuji pada lingkungan target; public availability terverifikasi
+bila diminta untuk submission; recovery aman; tidak ada secret atau admin service terbuka.
+Blocker: public URL gagal -> diagnosis DNS/tunnel/service satu per satu; jangan mark deployed
+berdasarkan tunnel process saja. Alternatif provider harus jelas biaya/izin dan cakupannya.
+
+### PHASE 14 — Final audit, report, video and submission package
+Input: evidence semua fase, requirement ledger, code, metrics, dashboard, public links.
+Process:
+- Audit R01–R19 dan bonus satu per satu dengan status/bukti; jangan tutup P0/P1 unresolved.
+- Jalankan clean-start reproduction dengan cached raw input terverifikasi dan env terkunci.
+  Nyatakan bagian nondeterministik (live feed, training seed, runtime) dan toleransinya.
+- Buat laporan dengan: Latar Belakang; Arsitektur Sistem; Implementasi/Metodologi;
+  Hasil Analisis dan Evaluasi Model; Kesimpulan. Sertakan constraints, failures, solusi,
+  unresolved issues, kualitas data, sumber dan limitasi inferensi.
+- Tampilkan raw/clean/excluded counts, missing IDs, crosswalk coverage, time scope, ukuran,
+  distribusi station-hour dan cohort. Semua angka diambil dari artefak, tidak diketik perkiraan.
+- Jelaskan batch parallel processing, Parquet partitioning/pruning, Kafka events/offsets,
+  microbatch window/watermark, checkpoint, serving separation dan perannya terhadap masalah.
+- Sertakan model params, feature availability, temporal split, baseline, ablation, metrics,
+  uncertainty dan hasil NMF yang tidak menguntungkan bila terjadi.
+- Siapkan video 5–10 menit: problem -> source ingest -> HDFS/cleaning -> model/evaluation ->
+  dashboard/insight -> live stream/limitations. Kedua anggota wajib menjelaskan kontribusinya.
+  Agent membuat script/demo checklist; tidak boleh mengklaim mahasiswa telah tampil jika belum.
+- Upload video ke tujuan yang diizinkan atau serahkan paket untuk upload pengguna. Jangan
+  mengunggah ke akun/menyetel publik/mengirim ke dosen tanpa instruksi yang sesuai.
+- Pengumpulan MyKlass berupa tautan sesuai panduan; jangan menganggap pembuatan paket berarti
+  sudah dikumpulkan. Isi submission_links.md dengan status akses tiap tautan.
+- Nama final repo/folder: ProyekAkhir_20230140021_20230140002.
+- Nama laporan: ProyekAkhir_20230140021_20230140002_Laporan.pdf.
+- Seluruh kode yang digunakan harus ada; data besar dapat berupa manifest dan downloader
+  teruji sesuai kebijakan penggunaan, bukan file yang hilang tanpa petunjuk.
+Output: code release/package, report PDF, README, video/script, dashboard link, submission
+checklist, contribution log, full blocker history and final handoff summary.
+Gate G14: semua persyaratan wajib punya bukti; laporan sesuai run; tautan dapat diakses;
+anggota dan video terverifikasi. Jika ada item manusia/akses yang belum selesai, nyatakan
+DELIVERY_PARTIAL dan daftar tepatnya, bukan PROJECT_COMPLETE.
+
+## 08 — Diagram dependensi dan critical path
+
+Topologi aktif JC v1.1 (diagram proposal asli dipertahankan sebagai referensi):
+
+```mermaid
+flowchart TD
+  A[Grounding dan preflight] --> B[Pilot sumber dan infrastruktur]
+  B --> C[Arsip JC di HDFS]
+  B --> D[GBFS JC melalui Kafka]
+  C --> E[Cleaning crosswalk dan Gold]
+  E --> F[NMF dan RF GBT]
+  F --> G[Evaluasi dan forecast]
+  D --> H[Spark streaming dan latest state]
+  E --> H
+  G --> I[PostgreSQL serving]
+  H --> I
+  I --> J[Streamlit dan deployment]
+  J --> K[Audit laporan video dan pengumpulan]
+```
+
+Urutan minimum: G0 -> G1 -> G2 -> G3 -> G4 -> G5 -> G6 -> G7 -> G8 -> G9;
+G10 dapat dikerjakan setelah G3 dengan metadata/crosswalk yang memadai. G11 memerlukan
+G9 dan G10. G12 dapat dikembangkan dengan real historical aggregates sebelum live lengkap,
+namun full integration gate menunggu G11. G13/G14 memerlukan integrasi yang terbukti.
+Pilot satu bulan memvalidasi engineering, bukan pengganti evaluasi jc_full 21 bulan.
+Untuk permintaan saat ini, target pertama JC_SMOKE_E2E_VERIFIED lalu JC_FULL_E2E_VERIFIED.
+Phase 14 menyimpan laporan uji dan backlog akademik; video/publikasi bukan syarat smoke lokal.
+
+Milestone mata kuliah:
+- Minggu 7: scope/requirements/arsitektur/sumber dan proposal.
+- Minggu 9: Progress 1, bukti ingest ke HDFS dan preprocessing/quality report.
+- Minggu 11: Progress 2, model awal terlatih, evaluasi sementara, dashboard draft nyata.
+- Minggu 14: seluruh luaran dan tautan final yang dapat diakses.
+Gunakan milestone relatif sampai pengguna memberikan deadline kalender. Jika saat mulai
+sudah melewati checkpoint tertentu, laporkan catch-up plan tanpa memalsukan tanggal historis.
+
+## 09 — Test strategy yang bermakna
+
+Prioritaskan uji kebenaran data, leakage, idempotency dan recovery; jangan menghabiskan waktu
+pada tes yang hanya mencerminkan implementasi atau kosmetik yang mudah diperiksa manual.
+
+UNIT / CONTRACT
+- Parse timestamp valid/invalid, local timezone dan fall-back/spring-forward DST.
+- Station ID string, optional field NULL, nonnegative integer counts, missing flags.
+- Crosswalk one-to-many ambiguity tidak menggandakan trip/forecast.
+- Departure/arrival labels memakai endpoint dan timestamp yang benar.
+- Duplicate conflicting ride IDs menghasilkan pilihan deterministik + audit.
+- Frozen feature construction tidak membaca future labels/live metadata historis palsu.
+- NMF shapes/nonnegative/scale compensation, component-to-OD correspondence.
+- Train/validation/test temporal boundaries dan feature train/inference parity.
+
+INTEGRATION / REAL SAMPLES
+- Raw source -> HDFS -> Silver -> Gold -> prediction -> PG -> Streamlit.
+- Event retry ID yang sama tidak menggandakan latest/windows; polling baru yang identik
+  tetap dihitung sebagai observasi baru pada waktunya sendiri.
+- Window late records, malformed timestamps dan pipeline restart.
+- Sink batch yang diulang tidak mengubah hasil final secara salah; PG transaction atomic.
+- Old event tidak mengganti state baru; latest table gagal tidak merusak archive.
+- Collector mati menyebabkan freshness UI menurun walau DB record tidak berubah.
+- Forecast target/full-hour semantics, missing forecast, model version switch.
+
+DATA RECONCILIATION
+- Row counts per month/member/source, pre/post cleaning, duplicate/conflict/reject counts.
+- Label totals sesuai eligibility; aggregate key unique; no many-to-many inflation.
+- Model evaluation menggunakan cohort dan denominators yang identik.
+- Query dashboard cocok dengan known aggregate dari evidence sample.
+
+PERFORMANCE / BIG DATA EVIDENCE
+- Ukur satu bulan sebelum 21 bulan: wall time, bytes, rows, partitions, memory, shuffle.
+- Rencana eksperimen satu vs beberapa Spark workers/partitions pada workload yang sama
+  boleh dilakukan bila sumber daya cukup; catat konfigurasi dan jangan klaim speedup tanpa ukur.
+- Satu mesin dengan banyak container menunjukkan distribusi proses, bukan ketahanan/skalabilitas
+  multi-host produksi. Jelaskan perbedaan ini dalam laporan.
+- Estimasi live rows/day = observed_station_count * polls_per_day; bytes/day diukur dari pilot.
+  Ini estimasi kapasitas, bukan actual data yang sudah terkumpul. Log actual volume terpisah.
+
+## 10 — Failure playbook yang harus dipakai
+
+F01 NETWORK / API 429/5xx
+Diagnosis: source reachable, status/Retry-After, timeout, DNS dan fetch history.
+Action: bounded exponential backoff + jitter, keep raw previous snapshot, mark stale.
+Validation: request pulih, timestamp source baru, tidak ada rapid retry loop.
+
+F02 ZIP / CSV CHANGES
+Diagnosis: checksum, archive member list, encoding/header, corrupt or truncated response.
+Action: resume/redownload bagian yang diperlukan, explicit schema adapter, reject log.
+Validation: seluruh anggota yang relevan terhitung; checksum dan count match manifest.
+
+F03 STATION IDs / GEO MAPPING
+Diagnosis: ID stored as float? join against wrong field? changed station name/location?
+Action: string preservation, short_name evidence, coordinate/name audit, unmatched queue.
+Validation: cardinality and coverage report; never force ambiguous matches.
+
+F04 OOM / STORAGE PRESSURE
+Diagnosis: driver collect, skew, oversized partitions, too many jobs, Kafka retention,
+small-file overhead, HDFS replication, duplicate raw downloads.
+Action: reduce concurrency/shuffle partition size, aggregate before NMF, compact files,
+adjust project-specific budgets. Do not change shared host settings or delete data silently.
+Validation: repeat smallest representative workload, compare counts and resource peaks.
+
+F05 DOCKER / JAVA / SCALA / ARM64
+Diagnosis: binary architecture, connector coordinate, runtime compatibility and image manifest.
+Action: verified versions, native image/build where possible; isolated reproducible environment.
+Validation: minimal Spark batch + Kafka read + HDFS write, not just importing PySpark.
+
+F06 STREAM DUPLICATES / LATE STATE
+Diagnosis: poll/event identity, replay offsets, query checkpoint, upsert key and ordering.
+Action: deterministic identity, checkpoint continuity, idempotent writes and source ordering.
+Validation: controlled replay/restart produces consistent latest state and window counts.
+
+F07 EMPTY OR MISLEADING MODEL RESULTS
+Diagnosis: target generation, coverage zero fill, leakage, feature availability, station encoding,
+seasonal shift, selected OD coverage and baseline strength.
+Action: diagnose on train/validation; retain negative results; freeze test protocol.
+Validation: same cohort/metric computation for all models; no hidden test tuning.
+
+F08 DASHBOARD NOT FRESH / SLOW
+Diagnosis: source age versus cache age versus Kafka backlog versus PG delay.
+Action: explicit timestamps, indexed bounded queries, preaggregates, short cache TTL.
+Validation: refresh observed after actual event; stale marker still works on pipeline outage.
+
+F09 DEPLOYMENT PUBLIC LINK FAILURE
+Diagnosis: application bind/interface, local health, reverse proxy/tunnel, TLS, firewall and DNS.
+Action: correct the evidenced layer; do not expose PG/Kafka admin ports as a workaround.
+Validation: logged-out external access; if unavailable, mark verification pending.
+
+F10 COURSE OR SCOPE CONFLICT
+Diagnosis: quote exact requirement/proposal item and compare actual implementation.
+Action: preserve required deliverable, offer smallest adaptation; ask only for decisions
+that truly alter accepted scope/requirements. Continue unaffected work.
+Validation: requirement ledger and decisions agree; no unapproved fallback marked PASS.
+
+## 11 — Reporting templates and phase handoff
+
+Use templates/PHASE_REPORT_TEMPLATE.md, BLOCKER_TEMPLATE.md, DECISION_TEMPLATE.md,
+FINAL_AUDIT_TEMPLATE.md and RUN_MANIFEST_TEMPLATE.json. Copy to actual report locations
+only when a stage/run exists; placeholders are not evidence.
+
+End of every substantial session:
+1. Update project_state.json atomically, TODO.md, PROGRESS.md, BLOCKERS.md, DECISIONS.md.
+2. Record reproducible commands, important log excerpts, artifact paths/hashes and run IDs.
+3. Separate IMPLEMENTED_NOT_RUN, VERIFIED and BLOCKED. 'Code written' is not 'test passed'.
+4. Summarize remaining risks, exact next command/task, and external dependency if any.
+5. State what changed in scientific interpretation, not just how many files were edited.
+
+If context compacts or agent changes, reload these files and continue the same task.
+Never start from scratch solely because the conversation is new. Respect user edits and
+existing repo state. Parallel work is optional only when supported/authorized by runtime;
+assign disjoint files and one integration owner if used. No agent may invent another's result.
+
+## 12 — Final report and paper readiness
+
+The final course report must distinguish:
+- Recorded historical facts and source metadata.
+- Engineering decisions and assumptions.
+- Executed experiments with artifacts.
+- Planned/unexecuted work.
+- Interpretations and limitations.
+
+Mandatory appendix: data dictionary, source/license links, versions/environment, quality
+rules and counts, split/model config, metric definitions, crosswalk coverage, streaming
+semantics, deployment/reproduction commands, blocker-resolution history and contributions.
+
+Paper extension only after baseline deliverables pass:
+- Search related work using primary papers; verify bibliographic details/DOI/code before cite.
+- Position the NMF ablation against existing flow forecasting approaches; do not call use of
+  NMF, Kafka or Spark novel solely because it was implemented here.
+- Strengthen sensitivity: reference period/OD coverage/K/seeds/season/new-station groups.
+- If preparing publication manuscript, follow guide: A4 two columns; authors/affiliations/
+  emails (ask for missing real values); abstract 150–250 words; 3–5 keywords; introduction,
+  related work, methodology, results/discussion, conclusion, numbered references in order.
+- Table captions above, figure captions below; cite them in text before appearance.
+- Do not generate a results abstract before metrics exist or invent affiliations/contact details.
+
+## 13 — Completion definitions and initial instruction
+
+PHASE_COMPLETE: artifacts exist, gate evidence verified, blocker impact assessed, state saved.
+JC_SMOKE_E2E_VERIFIED: every smoke end-to-end check in SCOPE_JERSEY_CITY.txt has evidence;
+metrics are explicitly SMOKE_ONLY; app accessible in the configured test environment.
+JC_FULL_E2E_VERIFIED: full declared JC period processed and model protocol evaluated,
+live/web/recovery checks pass; unresolved academic/public-access items listed separately.
+ENGINEERING_READY: batch+live+model+web+recovery work in configured environment with evidence.
+SUBMISSION_READY: course report/video/contributions/public links also meet every mandatory item.
+PROJECT_COMPLETE: only when all requested obligations are met; otherwise list exactly what remains.
+
+Now begin:
+1. Read the package sources and inspect the actual environment/repository.
+2. Produce a concise scope/requirements/environment summary and list genuine blockers.
+3. Initialize reporting/state files without overwriting existing progress.
+4. Implement Phase 0–1, then jc_smoke across all components. Record its end-to-end gate.
+   Continue jc_full within measured budget; do not expand back to NYC automatically.
+5. Report actual outputs, then continue phase by phase. Do not return only a plan and offer
+   to proceed later; implement within the existing authorization until blocked or complete.
+
+## 14 — Source register for this execution plan
+
+Primary project sources read in preparing this package:
+- references/Panduan_Proyek_Akhir_Analisis_Big_Data.pdf, 7 pages; user-supplied course guide.
+- references/Proposal_CitiBike_BigData.pdf, 10 pages; latest team-name revision read from
+  the existing proposal. Proposal content is dated 20 October 2026.
+- references/CitiBike_Pipeline.png, original proposal diagram; active scope superseded by JC v1.1.
+- SCOPE_JERSEY_CITY.txt and configs/jc_pilot.json: current execution addendum.
+- references/JC_SOURCE_AUDIT.json and JC_SOURCE_CHECK.txt: bounded source verification,
+  not proof that Spark/Kafka/HDFS/web or ML has run.
+- diagrams/JC_Pipeline.mmd: active pipeline diagram.
+
+Technical reference starting points (verify the exact installed version at Phase 1):
+- Citi Bike system data: https://citibikenyc.com/system-data
+- Citi Bike data policy: https://citibikenyc.com/data-sharing-policy
+- GBFS discovery: https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json
+- GBFS specification: https://github.com/MobilityData/gbfs/blob/v2.3/gbfs.md
+- Spark Structured Streaming guide: https://spark.apache.org/docs/3.5.7/structured-streaming-programming-guide.html
+- Spark Kafka integration: https://spark.apache.org/docs/3.5.7/structured-streaming-kafka-integration.html
+- Spark MLlib: https://spark.apache.org/docs/3.5.7/ml-classification-regression.html
+- NMF API: https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.NMF.html
+- Streamlit Docker deployment: https://docs.streamlit.io/deploy/tutorials/docker
+- Claude Code project instructions: https://code.claude.com/docs/en/memory
+
+The Claude Code memory page, Spark 3.5.7 streaming guide and scikit-learn NMF documentation
+were reachable during plan preparation. This is not a compatibility test of the intended
+application. No implementation package/version is considered validated merely from a URL.

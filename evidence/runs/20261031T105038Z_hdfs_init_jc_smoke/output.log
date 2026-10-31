@@ -1,0 +1,15 @@
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/bronze
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/bronze/gbfs
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/bronze/trips
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/checkpoints
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/gold
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/gold/od_hour
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/gold/station_hour
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/gold/windows
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/manifests
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/models
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/quarantine
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/silver
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/silver/gbfs
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/silver/stations
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_smoke/silver/trips

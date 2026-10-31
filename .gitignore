@@ -1,0 +1,22 @@
+# secrets
+.env
+infra/.env
+*.pem
+*.key
+
+# large / regenerable data (raw data lives in HDFS; repo keeps manifests + downloader)
+data/raw/
+data/staging/
+data/pilot/raw/
+*.zip
+*.parquet
+!data/sample/**
+
+# runtime
+__pycache__/
+*.pyc
+.pytest_cache/
+spark-warehouse/
+metastore_db/
+derby.log
+logs/

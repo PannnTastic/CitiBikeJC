@@ -1,0 +1,199 @@
+{
+  "discovery_url": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json",
+  "feeds": {
+    "gbfs": "https://gbfs.lyft.com/gbfs/2.3/bkn/gbfs.json",
+    "system_information": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_information.json",
+    "station_information": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json",
+    "station_status": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+    "free_bike_status": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/free_bike_status.json",
+    "system_hours": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_hours.json",
+    "system_calendar": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_calendar.json",
+    "system_regions": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_regions.json",
+    "system_pricing_plans": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_pricing_plans.json",
+    "system_alerts": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_alerts.json",
+    "gbfs_versions": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/gbfs_versions.json",
+    "vehicle_types": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/vehicle_types.json"
+  },
+  "observations": {
+    "station_information": {
+      "source_url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json",
+      "sha256": "565ee77bd1c308a645c470f97afb3d58e24226db5e568d29c2774f60414a0431",
+      "last_updated": 1793439758,
+      "ttl": 60,
+      "stations": 2518,
+      "prefix_JC_HB_count": 109,
+      "prefix_counts": {
+        "JC": 78,
+        "HB": 31
+      },
+      "examples": [
+        {
+          "station_id": "2116885590974001526",
+          "name": "Port Liberte Ferry Terminal",
+          "short_name": "JC141",
+          "lon": -74.07592,
+          "lat": 40.68878,
+          "region_id": "70",
+          "capacity": 0,
+          "rental_uris": {
+            "android": "https://bkn.lft.to/lastmile_qr_scan",
+            "ios": "https://bkn.lft.to/lastmile_qr_scan"
+          },
+          "is_charging": false
+        },
+        {
+          "station_id": "66dd6721-0aca-11e7-82f6-3863bb44ef7c",
+          "name": "Newport PATH",
+          "short_name": "JC066",
+          "lon": -74.0337589,
+          "lat": 40.7272235,
+          "region_id": "70",
+          "capacity": 18,
+          "rental_uris": {
+            "android": "https://bkn.lft.to/lastmile_qr_scan",
+            "ios": "https://bkn.lft.to/lastmile_qr_scan"
+          },
+          "is_charging": false
+        },
+        {
+          "station_id": "66dd8479-0aca-11e7-82f6-3863bb44ef7c",
+          "name": "Essex Light Rail",
+          "short_name": "JC038",
+          "lon": -74.0364857,
+          "lat": 40.7127742,
+          "region_id": "70",
+          "capacity": 22,
+          "rental_uris": {
+            "android": "https://bkn.lft.to/lastmile_qr_scan",
+            "ios": "https://bkn.lft.to/lastmile_qr_scan"
+          },
+          "is_charging": false
+        }
+      ],
+      "region_counts": {
+        "70": 78,
+        "311": 28,
+        "None": 3
+      }
+    },
+    "station_status": {
+      "source_url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json",
+      "sha256": "8a0af09ea0983b8df21c39f4496eb3f08aa406ea7a75aa8ff5d2fb2f974c4601",
+      "last_updated": 1793439699,
+      "ttl": 60,
+      "stations": 2518
+    },
+    "system_regions": {
+      "source_url": "https://gbfs.lyft.com/gbfs/2.3/bkn/en/system_regions.json",
+      "sha256": "d8141e2fe99f1cc0938a82453e212ea14b119069a06500c9609c311b4d478d58",
+      "last_updated": 1793439757,
+      "ttl": 60,
+      "regions": {
+        "regions": [
+          {
+            "region_id": "70",
+            "name": "JC District"
+          },
+          {
+            "region_id": "71",
+            "name": "NYC District"
+          },
+          {
+            "region_id": "158",
+            "name": "8D"
+          },
+          {
+            "region_id": "185",
+            "name": "Bronx"
+          },
+          {
+            "region_id": "189",
+            "name": "IC HQ"
+          },
+          {
+            "region_id": "190",
+            "name": "testzone"
+          },
+          {
+            "region_id": "311",
+            "name": "Hoboken District"
+          }
+        ]
+      }
+    }
+  },
+  "historical_sample": {
+    "url": "https://s3.amazonaws.com/tripdata/JC-202609-citibike-tripdata.csv.zip",
+    "zip_bytes": 3713499,
+    "sha256": "d04ae5e667fba05b1a9bd7dafd95d85afab21a8069bed9b35ac5867469fc9414",
+    "rows": 106628,
+    "columns": [
+      "ride_id",
+      "rideable_type",
+      "started_at",
+      "ended_at",
+      "start_station_name",
+      "start_station_id",
+      "end_station_name",
+      "end_station_id",
+      "start_lat",
+      "start_lng",
+      "end_lat",
+      "end_lng",
+      "member_casual"
+    ],
+    "station_id_prefix_counts": {
+      "": 1,
+      "JC": 77,
+      "65": 9,
+      "51": 8,
+      "60": 3,
+      "66": 10,
+      "53": 6,
+      "56": 3,
+      "52": 5,
+      "64": 8,
+      "HB": 31,
+      "62": 7,
+      "49": 4,
+      "54": 6,
+      "68": 6,
+      "76": 2,
+      "75": 1,
+      "71": 2,
+      "41": 1,
+      "48": 3,
+      "72": 1,
+      "61": 3,
+      "67": 7,
+      "46": 2,
+      "45": 1,
+      "55": 5,
+      "57": 3,
+      "69": 3,
+      "63": 1,
+      "70": 1,
+      "59": 2,
+      "58": 1
+    },
+    "example_station_ids": [
+      "",
+      "4157.10",
+      "4528.03",
+      "4614.04",
+      "4628.05",
+      "4821.03",
+      "4832.07",
+      "4895.03",
+      "4953.04",
+      "4993.02"
+    ],
+    "matched_short_name_ids": 222,
+    "nonempty_station_ids": 222
+  },
+  "checked_date": "2026-10-31",
+  "scope": "source_precheck_only",
+  "jc_region_metadata_count": 78,
+  "jc_region_status_join_count": 78,
+  "warning": "Snapshot counts are not a fixed active-station inventory. Historical sample is raw and not geographically cleaned."
+}

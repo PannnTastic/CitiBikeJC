@@ -1,0 +1,57 @@
+
+== host
+annarbor
+alfan
+Darwin 27.0.0 arm64
+2026-10-31T10:44:21Z
+ProductName:		macOS ProductVersion:		27.0.1 BuildVersion:		26A434 
+cpu=Apple M4 ncpu=10 mem_bytes=25769803776
+System-wide memory free percentage: 63%
+/dev/disk3s1   460Gi   187Gi   249Gi    43%    2.2M  2.6G    0%   /System/Volumes/Data
+logged_in_users: alfan mansurarief-ircsml 
+
+== user-local tools
+colima version v0.10.3
+limactl version 2.2.1
+Docker version 29.9.2, build a82e528
+Docker Compose version v5.6.1
+DOCKER_HOST=unix:///Users/alfan/.colima/citibike/docker.sock
+
+== VM (colima profile citibike)
+PROFILE     STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+citibike    Running    aarch64    4       10GiB     40GiB    docker     
+time="2026-10-31T13:44:21+03:00" level=info msg="colima [profile=citibike] is running using macOS Virtualization.Framework"
+time="2026-10-31T13:44:21+03:00" level=info msg="arch: aarch64"
+time="2026-10-31T13:44:21+03:00" level=info msg="runtime: docker"
+time="2026-10-31T13:44:21+03:00" level=info msg="mountType: virtiofs"
+time="2026-10-31T13:44:21+03:00" level=info msg="docker socket: unix:///Users/alfan/.colima/citibike/docker.sock"
+time="2026-10-31T13:44:21+03:00" level=info msg="containerd socket: unix:///Users/alfan/.colima/citibike/containerd.sock"
+1.1G	/Users/alfan/.colima
+
+== docker engine
+server=29.5.2 os=Ubuntu 24.04.4 LTS arch=aarch64 cpus=4 mem_bytes=10405429248 storage=overlayfs
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          1         0         13.67MB   13.66MB (99%)
+Containers      0         0         0B        0B
+Local Volumes   0         0         0B        0B
+Build Cache     0         0         0B        0B
+
+== VM disk
+/dev/vdb1        40G   14M   38G   1% /var/lib/docker
+
+== images (pinned digests)
+alpine:3.20 sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 13.7MB
+
+== containers
+
+== host listening ports of interest (127.0.0.1 forwards from VM)
+Python 127.0.0.1:60197
+codex 127.0.0.1:60278
+limactl *:53
+limactl 127.0.0.1:52501
+
+== egress to sources
+gbfs_discovery http=200 t=0.725649s
+s3_listing http=200 t=0.584868s
+
+doctor: done

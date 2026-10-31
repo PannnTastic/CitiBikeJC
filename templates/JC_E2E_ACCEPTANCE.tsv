@@ -1,0 +1,13 @@
+check_id	description	mode	status	evidence	blocker
+J01	Environment and actual health	jc_smoke or jc_full	NOT_STARTED		
+J02	Immutable JC batch and rerun	jc_smoke or jc_full	NOT_STARTED		
+J03	JC endpoint scope and boundaries	jc_smoke or jc_full	NOT_STARTED		
+J04	Gold reconciliation	jc_smoke or jc_full	NOT_STARTED		
+J05	Models features and reload	jc_smoke or jc_full	NOT_STARTED		
+J06	Live end-to-end event trace	jc_smoke or jc_full	NOT_STARTED		
+J07	Finalized windows and retry dedup	jc_smoke or jc_full	NOT_STARTED		
+J08	Next-hour inference and versions	jc_smoke or jc_full	NOT_STARTED		
+J09	Web views and failure states	jc_smoke or jc_full	NOT_STARTED		
+J10	Restart outage and recovery	jc_smoke or jc_full	NOT_STARTED		
+J11	Lineage and persistence	jc_smoke or jc_full	NOT_STARTED		
+J12	Report blockers and handoff	jc_smoke or jc_full	NOT_STARTED		

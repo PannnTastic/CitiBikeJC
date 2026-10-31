@@ -1,0 +1,25 @@
+id	source	requirement	expected_evidence	gate	phase	status	actual_evidence	notes
+R01	A, hlm 1	Maksimal 2 anggota; kontribusi jelas	docs/team_contributions.md	G0/G14	0,14	IN_PROGRESS	docs/team_contributions.md (planned roles only)	2 anggota terpenuhi; kontribusi aktual belum ada, tidak boleh dikarang
+R02	B, hlm 1–2	Data nyata >=500.000 baris ATAU >=50 MB	manifest, count, byte size	G3	3	NOT_STARTED		Diukur pada jc_full (raw rows + JC-scoped rows dilaporkan terpisah). ZIP total 61,55 MB menurut listing S3; belum diunduh
+R03	B, hlm 1–2	Penyedia, URL, kebijakan penggunaan	docs/data_card.md dan manifest	G2/G3	2	NOT_STARTED		citibikenyc.com/system-data; data-sharing-policy; GBFS discovery
+R04	B, hlm 2	Baris, kolom, format, ukuran, karakteristik	profil sebelum/sesudah cleaning	G4	4	NOT_STARTED
+R05	B, hlm 2	Kode/dokumentasi pengambilan API	collector + log fetch nyata	G2/G10	2,10	NOT_STARTED
+R06	D, hlm 3	Ingest -> simpan -> preprocessing -> analisis -> dashboard	pipeline run + lineage	G12	3-12	NOT_STARTED
+R07	D, hlm 3	Seluruh preprocessing dijelaskan	rules, reject reasons, count reconciliation	G4	4	NOT_STARTED
+R08	D, hlm 3	Algoritma, alasan, split, parameter, metrik	experiment manifest + model card	G8/G9	8,9	NOT_STARTED
+R09	E.1, hlm 3	Seluruh kode tersedia, tidak hanya hasil	repo + config + reproducibility run	G14	14	NOT_STARTED
+R10	E.1, hlm 3	README berisi sumber, dependencies, run steps, struktur	clean-start reproduction	G14	14	NOT_STARTED
+R11	E.2, hlm 4	Lima bagian laporan wajib	final report + evidence references	G14	14	NOT_STARTED		Manusia menyetujui isi akhir
+R12	E.3, hlm 5	Video 5–10 menit, konten lengkap	script, durasi, tautan teruji	G14	14	NOT_STARTED		Agent hanya membuat script/checklist
+R13	E.3, hlm 5	Kedua anggota tampil/berbicara	video dan kontribusi nyata	G14	14	NOT_STARTED		Kewajiban manusia
+R14	E.4, hlm 5	>=3 jenis visual, termasuk hasil model	peta, bar, line, heatmap + demo	G12	12	NOT_STARTED
+R15	E.4, hlm 5	Tiap visual menjawab pertanyaan dan memiliki label	chart-to-question mapping	G12	12	NOT_STARTED
+R16	F, hlm 5–6	Nama file/repo memakai kedua NIM	audit penamaan	G14	0,14	IN_PROGRESS	Folder ProyekAkhir_20230140021_20230140002	Nama laporan PDF belum ada
+R17	F, hlm 6	Tautan pengumpulan publik dapat diakses	logged-out access check	G14	13,14	NOT_STARTED		Panduan menyebut contoh dashboard Tableau Public; proyek memakai Streamlit (C. Tools: boleh tambah tools bila dijelaskan)
+R18	G, hlm 6	Checkpoint minggu 7/9/11/14	empat laporan checkpoint	G0/G5/G9/G14	0,5,9,14	NOT_STARTED		Tanggal kalender belum diberikan; gunakan minggu relatif
+R19	H, hlm 6	Data/pipeline 35%; model/viz 40%; docs/code 25%	audit rubrik tanpa nilai rekaan	G14	14	NOT_STARTED
+B01	H, hlm 7	Streaming nyata + incremental/windowing, bonus penuh +5%	live demo + timestamps/windows	G10/G14	10,14	NOT_STARTED		Replay arsip tidak memenuhi
+B02	H, hlm 7	Streaming parsial +2% bila belum live demo	nyatakan bukti dan batas aktual	G14	14	NOT_STARTED
+B03	H, hlm 7	Volume >=3x minimum, bonus +3%	ukuran >=150 MB ATAU >=1,5 juta baris	G3/G14	3	NOT_STARTED		Belum pasti; jangan menggandakan data
+B04	H, hlm 7	>=2 model berbeda + analisis, bonus +3%	RF vs GBT untuk target sama	G9	9	NOT_STARTED
+B05	H, hlm 7	Model di aplikasi/API dapat diuji, bonus +4%	hasil prediksi model pada web publik	G13/G14	13,14	NOT_STARTED		Akses publik memerlukan izin/keputusan pengguna

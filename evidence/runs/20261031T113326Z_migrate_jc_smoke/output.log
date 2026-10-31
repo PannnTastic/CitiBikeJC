@@ -1,0 +1,4 @@
+ Container citibike-infra-spark-client-run-404dc49497ff Creating 
+ Container citibike-infra-spark-client-run-404dc49497ff Created 
+applied 001_core.sql
+schema citibike_jc_smoke: tables=['active_model', 'boundary_cohorts', 'dim_station', 'export_runs', 'forecast', 'forecast_runs', 'hist_heatmap', 'hist_station_heatmap', 'model_metrics', 'nmf_patterns', 'nmf_top_edges', 'od_hour_profile', 'schema_migrations', 'station_latest', 'station_window', 'stream_batches', 'test_predictions', 'top_od']

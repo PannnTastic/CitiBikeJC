@@ -1,0 +1,23 @@
+ Container citibike-infra-spark-client-run-ca01e1716b5c Creating 
+ Container citibike-infra-spark-client-run-ca01e1716b5c Created 
+2026-10-31T11:19:16.958+0000 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-31T11:19:19.435+0000 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[validate] departures baseline: MAE=0.6360 RMSE=1.2003 n=6360 fit=0.0s
+2026-10-31T11:19:23.162+0000 WARN DAGScheduler: Broadcasting large task binary with size 1117.2 KiB
+2026-10-31T11:19:23.512+0000 WARN DAGScheduler: Broadcasting large task binary with size 1876.3 KiB
+[validate] departures rf_base_c0: MAE=0.5647 RMSE=0.8816 n=6360 fit=2.89s
+2026-10-31T11:19:25.732+0000 WARN DAGScheduler: Broadcasting large task binary with size 1058.2 KiB
+2026-10-31T11:19:26.025+0000 WARN DAGScheduler: Broadcasting large task binary with size 1763.6 KiB
+[validate] departures rf_nmf4_c0: MAE=0.5665 RMSE=0.8652 n=6360 fit=2.03s
+[validate] departures gbt_base_c0: MAE=0.5464 RMSE=0.8679 n=6360 fit=7.41s
+[validate] departures gbt_nmf4_c0: MAE=0.5576 RMSE=0.8688 n=6360 fit=5.85s
+[validate] arrivals baseline: MAE=0.6343 RMSE=1.1954 n=6360 fit=0.0s
+2026-10-31T11:19:41.718+0000 WARN DAGScheduler: Broadcasting large task binary with size 1047.3 KiB
+2026-10-31T11:19:42.016+0000 WARN DAGScheduler: Broadcasting large task binary with size 1751.8 KiB
+[validate] arrivals rf_base_c0: MAE=0.5671 RMSE=0.8693 n=6360 fit=1.62s
+2026-10-31T11:19:43.705+0000 WARN DAGScheduler: Broadcasting large task binary with size 1047.3 KiB
+2026-10-31T11:19:43.998+0000 WARN DAGScheduler: Broadcasting large task binary with size 1740.2 KiB
+[validate] arrivals rf_nmf4_c0: MAE=0.5652 RMSE=0.8527 n=6360 fit=1.8s
+[validate] arrivals gbt_base_c0: MAE=0.5568 RMSE=0.8764 n=6360 fit=5.39s
+[validate] arrivals gbt_nmf4_c0: MAE=0.5600 RMSE=0.8839 n=6360 fit=5.52s
+{"selected": {"departures": "gbt_base_c0", "arrivals": "gbt_base_c0"}, "family_best": {"departures": {"rf_base": "rf_base_c0", "rf_nmf": "rf_nmf4_c0", "gbt_base": "gbt_base_c0", "gbt_nmf": "gbt_nmf4_c0"}, "arrivals": {"rf_base": "rf_base_c0", "rf_nmf": "rf_nmf4_c0", "gbt_base": "gbt_base_c0", "gbt_nmf": "gbt_nmf4_c0"}}, "validation_mae": {"departures": {"baseline": 0.636, "rf_base_c0": 0.5647, "rf_nmf4_c0": 0.5665, "gbt_base_c0": 0.5464, "gbt_nmf4_c0": 0.5576}, "arrivals": {"baseline": 0.6343, "rf_base_c0": 0.5671, "rf_nmf4_c0": 0.5652, "gbt_base_c0": 0.5568, "gbt_nmf4_c0": 0.56}}}

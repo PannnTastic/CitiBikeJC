@@ -1,0 +1,3 @@
+{"run_id": "20261031T113326Z_kafka_topic_jc_smoke", "label": "kafka_topic_jc_smoke", "started_at_utc": "2026-10-31T11:33:26Z", "finished_at_utc": "2026-10-31T11:33:28Z",
+ "wall_seconds": 2, "exit_code": 0, "host": "annarbor",
+ "working_directory": "/Users/alfan/citibike/ProyekAkhir_20230140021_20230140002", "command_file": "command.txt", "log_file": "output.log"}

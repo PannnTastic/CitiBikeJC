@@ -1,0 +1,31 @@
+Unable to find image 'python:3.12.16-slim-bookworm' locally
+3.12.16-slim-bookworm: Pulling from library/python
+0e52ade59410: Pulling fs layer
+abdbc0972de9: Pulling fs layer
+03557f251b4b: Pulling fs layer
+aab81cf46eb1: Download complete
+3659bcc3a440: Download complete
+abdbc0972de9: Download complete
+0e52ade59410: Download complete
+03557f251b4b: Download complete
+03557f251b4b: Pull complete
+abdbc0972de9: Pull complete
+0e52ade59410: Pull complete
+Digest: sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337
+Status: Downloaded newer image for python:3.12.16-slim-bookworm
+[2026-10-31T10:55:47.069673Z] listing S3 JC- archives
+[2026-10-31T10:55:48.272858Z] archives found 21/21 missing=[] total_zip_bytes=61547207 not_selected=[]
+[2026-10-31T10:55:48.272965Z] GBFS discovery
+[2026-10-31T10:55:51.260896Z] region 'JC District' -> id 70 (hint 70); info total=2518 in_scope=78 no_region=12
+[2026-10-31T10:55:51.261326Z] download JC-202501-citibike-tripdata.csv.zip (1742971 bytes)
+[2026-10-31T10:55:53.590813Z] JC-202501-citibike-tripdata.csv.zip: members=2 data_members=1 rows=50611 uncompressed=11081709 headers_identical=True
+[2026-10-31T10:55:53.590851Z] download JC-202609-citibike-tripdata.csv.zip (3713499 bytes)
+[2026-10-31T10:55:56.835526Z] JC-202609-citibike-tripdata.csv.zip: members=2 data_members=1 rows=106628 uncompressed=23190106 headers_identical=True
+[2026-10-31T10:55:56.838538Z] crosswalk 2025-01: {'short_name_unique': 132, 'unmatched': 6} by_region={'NYC District': 51, 'Hoboken District': 26, 'NO_REGION': 3, 'JC District': 52}
+[2026-10-31T10:55:56.840438Z] crosswalk 2026-09: {'short_name_unique': 222} by_region={'NYC District': 114, 'Hoboken District': 28, 'NO_REGION': 3, 'JC District': 77}
+[2026-10-31T10:55:57.911097Z] poll 0: total=2518 jc=78 ttl=60 last_updated=1793444140 raw=1078527B gz=69594B
+[2026-10-31T10:56:58.988666Z] poll 1: total=2518 jc=78 ttl=60 last_updated=1793444200 raw=1078521B gz=69659B
+[2026-10-31T10:58:00.291825Z] poll 2: total=2518 jc=78 ttl=60 last_updated=1793444260 raw=1078520B gz=69675B
+[2026-10-31T10:59:01.390519Z] poll 3: total=2518 jc=78 ttl=60 last_updated=1793444319 raw=1078522B gz=69687B
+[2026-10-31T11:00:02.619990Z] poll 4: total=2518 jc=78 ttl=60 last_updated=1793444379 raw=1078462B gz=69599B
+[2026-10-31T11:00:02.625846Z] pilot done -> manifests/pilot.json, evidence/runs/20261031T105540Z_source_pilot

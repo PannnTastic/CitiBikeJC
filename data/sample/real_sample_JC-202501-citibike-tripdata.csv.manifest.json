@@ -1,0 +1,8 @@
+{
+  "label": "REAL_SAMPLE (first rows of source member, unmodified; not a statistical sample)",
+  "source_key": "JC-202501-citibike-tripdata.csv.zip",
+  "source_sha256": "85c2011b564d7b76653f464380ac1d61a93cd6e2abe1a46d103b58c447bb0ed4",
+  "member": "JC-202501-citibike-tripdata.csv",
+  "rows": 500,
+  "created_run_id": "20261031T105540Z_source_pilot"
+}
