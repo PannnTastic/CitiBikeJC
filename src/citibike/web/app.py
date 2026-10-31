@@ -308,7 +308,9 @@ with tab3:
     allm = mt[(mt["target"] == tgt) & (mt["slice"] == "all")]
     tbl = allm.pivot_table(index="model_name", columns=["split", "metric"], values="value")
     tbl.columns = [f"{s} {m.upper()}" for s, m in tbl.columns]
-    st.dataframe(tbl.round(4), use_container_width=True)
+    st.dataframe(tbl.round(4).astype(object).where(tbl.notna(), "—"), use_container_width=True)
+    st.caption("Semua kandidat dinilai di validation; hanya baseline dan kandidat terbaik per keluarga (RF, RF+NMF, GBT, GBT+NMF) "
+               "yang di-refit dan diuji SEKALI pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
     test_mae = allm[(allm["split"] == "test") & (allm["metric"] == "mae")].sort_values("value")
     fbm = px.bar(test_mae, x="model_name", y="value", color="model_name", color_discrete_map={m: model_color(m) for m in test_mae["model_name"]}, height=320,
                  labels={"value": "MAE (perjalanan per station-hour)", "model_name": "model"})
