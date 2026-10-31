@@ -7,6 +7,9 @@ tables (read-only role); freshness is recomputed from the wall clock on every re
 from __future__ import annotations
 
 import json
+import warnings
+
+warnings.filterwarnings("ignore", category=DeprecationWarning, module="plotly")
 import os
 from datetime import datetime, timezone
 
@@ -141,8 +144,8 @@ with tab1:
         m = lt.dropna(subset=["lat", "lon"]).copy()
         m["bikes"] = m["num_bikes_available"].fillna(0)
         m["status_txt"] = np.where(m["fresh"], "fresh", "stale/unknown")
-        fig = px.scatter_map(m, lat="lat", lon="lon", color="bikes", size=m["capacity"].fillna(5).clip(lower=5),
-                             color_continuous_scale="Viridis", zoom=12.3, height=520, map_style=basemap,
+        fig = px.scatter_mapbox(m, lat="lat", lon="lon", color="bikes", size=m["capacity"].fillna(5).clip(lower=5),
+                             color_continuous_scale="Viridis", zoom=12.3, height=520, mapbox_style=basemap,
                              hover_name="station_name",
                              hover_data={"bikes": True, "num_ebikes_available": True, "num_docks_available": True,
                                          "is_renting": True, "is_returning": True, "status_txt": True, "hover_fc": True,
@@ -228,12 +231,12 @@ with tab2:
         with b:
             fl = go.Figure()
             for _, r in od.head(15).iterrows():
-                fl.add_trace(go.Scattermap(lat=[r["o_lat"], r["d_lat"]], lon=[r["o_lon"], r["d_lon"]], mode="lines",
+                fl.add_trace(go.Scattermapbox(lat=[r["o_lat"], r["d_lat"]], lon=[r["o_lon"], r["d_lon"]], mode="lines",
                                            line=dict(width=1 + 6 * r["trip_count"] / od["trip_count"].max(), color="#d62728"),
                                            hovertext=f"{r['pair']}: {r['trip_count']}", hoverinfo="text", showlegend=False))
-            fl.add_trace(go.Scattermap(lat=ds["lat"], lon=ds["lon"], mode="markers", marker=dict(size=6, color="#1f77b4"),
+            fl.add_trace(go.Scattermapbox(lat=ds["lat"], lon=ds["lon"], mode="markers", marker=dict(size=6, color="#1f77b4"),
                                        hovertext=ds["station_name"], hoverinfo="text", showlegend=False))
-            fl.update_layout(map=dict(style=basemap, center=dict(lat=float(ds["lat"].mean()), lon=float(ds["lon"].mean())), zoom=12),
+            fl.update_layout(mapbox=dict(style=basemap, center=dict(lat=float(ds["lat"].mean()), lon=float(ds["lon"].mean())), zoom=12),
                              height=520, margin=dict(l=0, r=0, t=40, b=0), title="Garis lurus asal→tujuan (bukan rute jalan)")
             st.plotly_chart(fl, use_container_width=True)
         st.plotly_chart(fb, use_container_width=True)
