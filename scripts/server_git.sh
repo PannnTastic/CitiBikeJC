@@ -18,9 +18,7 @@ case "${1:?pull|publish}" in
     if git diff --cached -U0 | grep -E -q '(PASSWORD|password)=[0-9a-f]{16,}|BEGIN (OPENSSH|RSA) PRIVATE KEY|gh[opsu]_[A-Za-z0-9]{20,}'; then
       echo "ABORT: possible secret in staged changes" >&2; git reset -q; exit 3
     fi
-    git commit -q -m "$msg
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    git commit -q -m "$msg"
     git pull -q --rebase </dev/null
     git push -q origin main </dev/null
     git log --oneline -1
