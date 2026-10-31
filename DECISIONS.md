@@ -95,7 +95,7 @@ DST: repeated fall-back local hours → coverage dst_ambiguous; nonexistent spri
 
 ## ADR-009 — Accept arrivals-observability limitation of JC archives (BLK-007)
 
-Date: 2026-10-31 / Status: ACCEPTED (pending user objection)
+Date: 2026-10-31 / Status: ACCEPTED by user ("BLK-007 terima aja sebagai batasan", 2026-10-31)
 Keep the declared JC- dataset. Report that arrival labels/forecasts reflect trips in the JC- archives only. Adding NYC
 archives would be a new scope_id and dataset decision for the user.
 
@@ -106,3 +106,10 @@ Event time = collector observed_at; watermark 10 min; sliding windows 15/5 min; 
 three queries with separate checkpoints. Crosswalk GBFS→canonical is loaded at stream start (static per run; refreshed on
 restart) — documented instead of per-microbatch reload. latest upsert guard: (source_last_reported, observed_at) strictly newer.
 foreachBatch HDFS outputs written to batch_id paths with overwrite → replay of a batch is idempotent.
+
+## ADR-011 — Basemap: OpenStreetMap by default
+
+Date: 2026-10-31 / user request / Status: IMPLEMENTED
+Dashboard maps use the OpenStreetMap raster basemap (`open-street-map`, attribution © OpenStreetMap contributors, ODbL)
+by default; a sidebar selector offers Carto Positron/Darkmatter. Tiles are loaded by the viewer's browser from the public
+OSM tile servers — acceptable for low-volume course demo use under the OSM tile usage policy; no API key required.

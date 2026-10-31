@@ -83,6 +83,10 @@ if reg.get("live_label") == "MODEL_DEMO_ONLY":
     st.warning("Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo "
                "integrasi pipeline. Ranking/forecast BUKAN saran operasional tervalidasi.")
 
+BASEMAPS = {"OpenStreetMap": "open-street-map", "Carto Positron (terang)": "carto-positron", "Carto Darkmatter (gelap)": "carto-darkmatter"}
+basemap = BASEMAPS[st.sidebar.selectbox("Basemap peta", list(BASEMAPS), index=0)]
+st.sidebar.caption("Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto © CARTO. Tile dimuat oleh browser penonton.")
+
 tab1, tab2, tab3 = st.tabs(["Overview & Monitoring", "Historical Mobility", "Model Evaluation"])
 
 # ------------------------------------------------------------------ TAB 1
@@ -128,7 +132,7 @@ with tab1:
         m["bikes"] = m["num_bikes_available"].fillna(0)
         m["status_txt"] = np.where(m["fresh"], "fresh", "stale/unknown")
         fig = px.scatter_map(m, lat="lat", lon="lon", color="bikes", size=m["capacity"].fillna(5).clip(lower=5),
-                             color_continuous_scale="Viridis", zoom=12.3, height=520, map_style="carto-positron",
+                             color_continuous_scale="Viridis", zoom=12.3, height=520, map_style=basemap,
                              hover_name="station_name",
                              hover_data={"bikes": True, "num_ebikes_available": True, "num_docks_available": True,
                                          "is_renting": True, "is_returning": True, "status_txt": True, "hover_fc": True,
@@ -219,7 +223,7 @@ with tab2:
                                            hovertext=f"{r['pair']}: {r['trip_count']}", hoverinfo="text", showlegend=False))
             fl.add_trace(go.Scattermap(lat=ds["lat"], lon=ds["lon"], mode="markers", marker=dict(size=6, color="#1f77b4"),
                                        hovertext=ds["station_name"], hoverinfo="text", showlegend=False))
-            fl.update_layout(map=dict(style="carto-positron", center=dict(lat=float(ds["lat"].mean()), lon=float(ds["lon"].mean())), zoom=12),
+            fl.update_layout(map=dict(style=basemap, center=dict(lat=float(ds["lat"].mean()), lon=float(ds["lon"].mean())), zoom=12),
                              height=520, margin=dict(l=0, r=0, t=40, b=0), title="Garis lurus asal→tujuan (bukan rute jalan)")
             st.plotly_chart(fl, use_container_width=True)
         st.plotly_chart(fb, use_container_width=True)

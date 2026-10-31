@@ -76,7 +76,7 @@ Evidence: commit 9899e25; evidence/runs/*_apps_up_jc_smoke; window/latest audit 
 
 ## BLK-007 — JC archives contain only trips that START at JC/HB stations (arrivals from NYC origins absent)
 
-First seen: 2026-10-31T11:01Z | Phase 2/5 | Severity: P2 | Status: ACCEPTED_LIMITATION (ADR-009)
+First seen: 2026-10-31T11:01Z | Phase 2/5 | Severity: P2 | Status: ACCEPTED_LIMITATION (ADR-009; accepted by user 2026-10-31)
 Evidence: pilot profile — start_station_id classes only JC/HB in both JC-202501 and JC-202609; end IDs include NYC-style
 numeric IDs (142 / 274 rows) and empty (132 / 333).
 Impact: JC arrival labels count only arrivals of trips recorded in the JC- archives; arrivals at JC stations from trips that
