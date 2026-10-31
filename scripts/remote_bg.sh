@@ -11,7 +11,8 @@ action="${1:?start|wait|tail}"; target="${2:?make target}"; shift 2
 name="bg_${target}${BG_SUFFIX:-}"
 case "$action" in
   start)
-    "${SSH[@]}" "cd ~/$DIR && mkdir -p logs && nohup make $target $* > logs/$name.log 2>&1 < /dev/null & echo started $name pid \$!"
+    # always run the committed code: fast-forward from origin/main first (ADR-006)
+    "${SSH[@]}" "cd ~/$DIR && git pull -q --ff-only </dev/null && mkdir -p logs && nohup make $target $* > logs/$name.log 2>&1 < /dev/null & echo started $name pid \$!"
     ;;
   wait)
     for _ in $(seq 1 ${WAIT_MAX_POLLS:-240}); do
