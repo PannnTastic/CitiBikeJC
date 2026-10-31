@@ -1,0 +1,1 @@
+bash scripts/checks/trace_event.sh jc_full 

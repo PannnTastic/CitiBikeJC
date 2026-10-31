@@ -1,0 +1,1 @@
+bash /tmp/cb_full_restart.sh 

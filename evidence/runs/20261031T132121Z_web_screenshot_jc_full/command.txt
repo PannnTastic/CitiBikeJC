@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ docker\ run\ --rm\ --network\ citibike-net\ -v\ \"\$\(pwd\)/scripts/checks:/w:ro\"\ -v\ \"\$\(pwd\)/evidence/screenshots:/out\"\ mcr.microsoft.com/playwright/python:v1.48.0-noble\ bash\ -c\ \"pip\ install\ -q\ playwright==1.48.0\ 2\>/dev/null\;\ python\ /w/web_screenshot.py\ http://citibike-jc-full-web-1:8501\ /out/jc_full\" 
