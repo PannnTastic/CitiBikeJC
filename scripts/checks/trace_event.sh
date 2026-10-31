@@ -32,4 +32,5 @@ $DC exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server lo
   | python3 -c "import sys,json; l=sys.stdin.read().strip(); ts,key,val=l.split('\t',2); v=json.loads(val); print(ts,'key',key,'event_id',v['event_id'],'poll_id',v['poll_id'],'match',v['event_id']=='${EVENT}')"
 
 echo "-- HDFS raw archive + silver snapshot (Spark)"
-$DC --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[1]" \n  /opt/project/scripts/checks/trace_hdfs.py "$ROOT" "$PART" "$OFF" "$EVENT" 2>/dev/null | grep -E "^(raw|silver)"
+$DC --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[1]" \
+  /opt/project/scripts/checks/trace_hdfs.py "$ROOT" "$PART" "$OFF" "$EVENT" 2>/dev/null | grep -E "^(raw|silver)"
