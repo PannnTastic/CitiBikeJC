@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ docker\ compose\ -f\ infra/compose.infra.yaml\ --env-file\ infra/.env\ --profile\ tools\ run\ --rm\ -T\ --entrypoint\ /opt/spark/bin/spark-submit\ spark-client\ --master\ \"local\[2\]\"\ /opt/project/scripts/checks/lineage_check.py\ jc_full\ 2\>\&1\ \|\ grep\ -E\ \"\^LINEAGE\|Error\|Traceback\" 

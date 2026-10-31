@@ -1,0 +1,1 @@
+bash scripts/checks/persistence_check.sh jc_smoke 

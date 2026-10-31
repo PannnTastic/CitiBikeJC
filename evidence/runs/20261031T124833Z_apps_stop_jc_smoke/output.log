@@ -1,0 +1,6 @@
+ Container citibike-jc-smoke-streaming-1 Stopping 
+ Container citibike-jc-smoke-forecaster-1 Stopping 
+ Container citibike-jc-smoke-collector-1 Stopping 
+ Container citibike-jc-smoke-streaming-1 Stopped 
+ Container citibike-jc-smoke-collector-1 Stopped 
+ Container citibike-jc-smoke-forecaster-1 Stopped 

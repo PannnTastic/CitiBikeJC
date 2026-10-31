@@ -1,0 +1,59 @@
+{
+  "mode": "jc_full",
+  "model_version": "jc_full-f1-refit20260401-20261031T122928",
+  "metric_label": "FROZEN_TEMPORAL_TEST",
+  "fitting_interval_local": [
+    "2025-04-01",
+    "2026-04-01"
+  ],
+  "fitting_cutoff_local": "2026-04-01",
+  "reference_interval_local": [
+    "2025-01-01",
+    "2025-04-01"
+  ],
+  "feature_version": "f1",
+  "nmf_version": "nmf-jc_full-f1",
+  "selected": {
+    "departures": {
+      "name": "rf_base_c1",
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/models/jc_full-f1-refit20260401-20261031T122928/departures/rf_base_c1",
+      "params": {
+        "numTrees": 80,
+        "maxDepth": 14,
+        "subsamplingRate": 0.8,
+        "featureSubsetStrategy": "onethird"
+      },
+      "features": [
+        "station_idx",
+        "local_hour",
+        "dow0",
+        "is_weekend",
+        "hour_of_week",
+        "baseline_departures",
+        "ref_departures_station_f"
+      ]
+    },
+    "arrivals": {
+      "name": "rf_base_c1",
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/models/jc_full-f1-refit20260401-20261031T122928/arrivals/rf_base_c1",
+      "params": {
+        "numTrees": 80,
+        "maxDepth": 14,
+        "subsamplingRate": 0.8,
+        "featureSubsetStrategy": "onethird"
+      },
+      "features": [
+        "station_idx",
+        "local_hour",
+        "dow0",
+        "is_weekend",
+        "hour_of_week",
+        "baseline_arrivals",
+        "ref_arrivals_station_f"
+      ]
+    }
+  },
+  "live_label": "EVALUATED_MODEL_FROZEN_TEST",
+  "created_run_id": "20261031T122928Z_test_jc_full",
+  "created_at_utc": "2026-10-31T12:41:47.446063Z"
+}

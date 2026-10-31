@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ docker\ compose\ -f\ infra/compose.infra.yaml\ --env-file\ infra/.env\ --profile\ tools\ run\ --rm\ -T\ --entrypoint\ python3\ spark-client\ -m\ citibike.serving.migrate\ --mode\ jc_full 

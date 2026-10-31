@@ -1,0 +1,5 @@
+ Container citibike-infra-spark-client-run-dc6e3155d5ac Creating 
+ Container citibike-infra-spark-client-run-dc6e3155d5ac Created 
+applied 001_core.sql
+applied 002_prediction_granularity.sql
+schema citibike_jc_full: tables=['active_model', 'boundary_cohorts', 'dim_station', 'export_runs', 'forecast', 'forecast_runs', 'hist_heatmap', 'hist_station_heatmap', 'model_metrics', 'nmf_patterns', 'nmf_top_edges', 'od_hour_profile', 'schema_migrations', 'station_latest', 'station_window', 'stream_batches', 'test_predictions', 'top_od']

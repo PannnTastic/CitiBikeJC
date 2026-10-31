@@ -1,0 +1,19 @@
+== before
+hdfs_bronze_trips=1files/1742971B
+hdfs_gold_station_hour=56511B
+kafka_earliest=0
+pg_station_hour_heatmap=8904
+pg_windows_before_restart_cutoff=936
+== restarting infra containers (volumes kept)
+ Container citibike-infra-kafka-1 Started 
+ Container citibike-infra-datanode-1 Healthy 
+== after
+hdfs_bronze_trips=1files/1742971B
+hdfs_gold_station_hour=56511B
+kafka_earliest=0
+pg_station_hour_heatmap=8904
+pg_windows_before_restart_cutoff=936
+checkpoints (grow while streaming; must still exist): /citibike/jersey_city_only/jc_smoke/checkpoints/latest /citibike/jersey_city_only/jc_smoke/checkpoints/raw_archive /citibike/jersey_city_only/jc_smoke/checkpoints/windows 
+kafka end offset before=5148 after=5460 ; latest batch_id before=61 after=65
+PASS HDFS/Kafka/PG state identical across restart
+PASS pipeline resumed (new Kafka records, batch ids continue from checkpoint)
