@@ -52,3 +52,33 @@ Resolution: user-local `~/.colima/_lima/_config/override.yaml`: ignore guest por
 to hostIP 127.0.0.1; VM restarted (empty at the time).
 Validation: after restart only `limactl 127.0.0.1:<port>`; test container `-p 18999` bound `127.0.0.1:18999`,
 request via LAN IP 192.168.8.4 refused (curl rc=7). Resolved at 2026-10-31T10:47Z.
+
+## BLK-005 — Code upload over `tar | ssh` intermittently stalled (Windows msys + cloudflared ProxyCommand)
+
+First seen: 2026-10-31T10:51Z | Phase 2-10 tooling | Severity: P2 | Status: RESOLVED (ADR-006)
+Symptom: `tar -cf - … | ssh annarbor 'tar -xf -'` hung indefinitely (3 occurrences); remote `tar -xf -` waited for data.
+`ssh … 'wc -c' < file` succeeded repeatedly while `cat > file` with the same input hung in some attempts → stall inside
+the data channel of the cloudflared-proxied session, intermittent; root cause on the proxy path not proven.
+Attempts: A) tar file + stdin redirect with remote sha256 verification and up to 4 retries (worked, kept as fallback in
+scripts/sync_annarbor.sh); B) user proposed git: code goes laptop → GitHub (private PannnTastic/CitiBikeJC) → annarbor
+via repo-scoped deploy key; only short commands go through the tunnel.
+Validation: annarbor `git pull --ff-only` and `scripts/server_git.sh publish` working (commits 155e9c2…).
+Residual: tunnel itself remains intermittent for long-lived data streams; long jobs run detached (scripts/remote_bg.sh).
+
+## BLK-006 — GBFS station flags arrived as 1/0 and were read as NULL booleans by the stream parser
+
+First seen: 2026-10-31T11:49Z | Phase 10/12 | Severity: P2 | Status: RESOLVED
+Symptom: dashboard priority list empty; `station_latest.is_installed` NULL for all 78 stations although GBFS reports 1.
+Diagnosis: provider sends is_installed/is_renting/is_returning as integers; Spark `from_json` with BooleanType yields NULL.
+Fix: collector normalises 0/1/true/false → boolean, anything else → NULL (never guessed); collector restarted.
+Validation: after next poll 77/78 installed and renting (1 station genuinely not installed); AppTest priority table 10 rows.
+Evidence: commit 9899e25; evidence/runs/*_apps_up_jc_smoke; window/latest audit run.
+
+## BLK-007 — JC archives contain only trips that START at JC/HB stations (arrivals from NYC origins absent)
+
+First seen: 2026-10-31T11:01Z | Phase 2/5 | Severity: P2 | Status: ACCEPTED_LIMITATION (ADR-009)
+Evidence: pilot profile — start_station_id classes only JC/HB in both JC-202501 and JC-202609; end IDs include NYC-style
+numeric IDs (142 / 274 rows) and empty (132 / 333).
+Impact: JC arrival labels count only arrivals of trips recorded in the JC- archives; arrivals at JC stations from trips that
+started in NYC (if any) are not observed. Departure labels are complete for trips starting at JC stations.
+Not fixed by downloading NYC archives: that would change the declared dataset (scope decision for the user).

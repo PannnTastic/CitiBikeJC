@@ -60,3 +60,49 @@ driver, web) run per mode in a separate compose project on the external network 
 Only the web port is published (to annarbor loopback); HDFS/Spark/Kafka/PG admin ports are not published.
 Memory caps: NN 768m, DN 768m, Kafka 900m, PG 512m, Spark master 640m, worker 3.7g (3g for executors),
 spark-client driver 2g.
+
+## ADR-006 — Git (private GitHub repo + deploy key) as code/evidence transport
+
+Date: 2026-10-31 / user decision / Status: IMPLEMENTED
+Context: BLK-005; user asked to use git and to authenticate only as user alfan on the server.
+Chosen: private repo PannnTastic/CitiBikeJC; laptop pushes with the user's existing gh credential (no global git
+config change); annarbor uses a repo-scoped read-write deploy key (~alfan/.ssh/citibike_deploy, Host github-citibike)
+and repo-local identity "PannnTastic (annarbor runner)". No GitHub account login on the shared server.
+Commits carry no AI co-author trailer (user instruction; already-pushed history rewritten 2026-10-31, trees unchanged).
+Note R16: course naming expects repo `ProyekAkhir_20230140021_20230140002`; the folder inside uses it, repo may be renamed at submission.
+
+## ADR-007 — Station crosswalk and Jersey City scope rules (scope_rules_version s1)
+
+Date: 2026-10-31 / Phase 5 / Status: IMPLEMENTED
+Historical ID → GBFS short_name exact match (validated by name equality / distance); scope from the matched station's
+current region. Unmatched or region-less IDs are classified only when the ID prefix AND the 3 nearest regioned current
+stations (≤1000 m) agree; otherwise `unknown` (excluded from model, reported). Overrides require reviewed evidence
+(configs/station_scope_overrides.json, empty). Smoke result: 53 JC stations (52 by region, JC104 Harborside inferred:
+JC149/JC116/JC006 at 225–383 m); HB508 unknown (third neighbour is in JC District) — conservative.
+Limitation: current metadata does not prove historical opening/closing dates; no validity dates are invented.
+
+## ADR-008 — Archive month keyed on trip END time; label completeness and exposure
+
+Date: 2026-10-31 / Phase 5 / Status: IMPLEMENTED
+Evidence: every Silver row's ended_at lies in its archive month while some started_at lie in the previous month
+(gold_report archive_time_partition_check, archive_keyed_on=ended_at).
+Consequences: departures in the last 24 h of the loaded period may miss trips ending after it →
+departure_label_status=partial_tail_trips_end_after_last_archive (excluded from training/evaluation); arrivals complete.
+Exposure: a JC station-month is "covered" if the station has ≥1 eligible endpoint in that local month; covered hours are
+zero-filled (zero = no recorded trips), uncovered months are unknown and excluded. This monthly activity indicator is a
+coverage proxy computed from the same month (not from the target hour); a sensitivity check is planned for jc_full.
+DST: repeated fall-back local hours → coverage dst_ambiguous; nonexistent spring-forward wall times are excluded rows.
+
+## ADR-009 — Accept arrivals-observability limitation of JC archives (BLK-007)
+
+Date: 2026-10-31 / Status: ACCEPTED (pending user objection)
+Keep the declared JC- dataset. Report that arrival labels/forecasts reflect trips in the JC- archives only. Adding NYC
+archives would be a new scope_id and dataset decision for the user.
+
+## ADR-010 — Streaming design choices
+
+Date: 2026-10-31 / Phase 10 / Status: IMPLEMENTED
+Event time = collector observed_at; watermark 10 min; sliding windows 15/5 min; dedup `dropDuplicatesWithinWatermark(event_id)`;
+three queries with separate checkpoints. Crosswalk GBFS→canonical is loaded at stream start (static per run; refreshed on
+restart) — documented instead of per-microbatch reload. latest upsert guard: (source_last_reported, observed_at) strictly newer.
+foreachBatch HDFS outputs written to batch_id paths with overwrite → replay of a batch is idempotent.
