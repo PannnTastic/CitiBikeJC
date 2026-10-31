@@ -94,12 +94,15 @@ def metrics(schema):
 
 
 def test_series(schema, target, models, station=None):
+    """Hourly series. Small modes store station_hour rows; large modes store all_hour totals and station_day sums."""
     if station:
-        return q(f"""SELECT hour_start_utc, model_name, actual, prediction FROM {schema}.test_predictions
-                     WHERE target = %s AND model_name = ANY(%s) AND canonical_station_id = %s ORDER BY hour_start_utc""",
-                 (target, models, station))
-    return q(f"""SELECT hour_start_utc, model_name, sum(actual) AS actual, sum(prediction) AS prediction, count(*) AS stations
+        return q(f"""SELECT hour_start_utc, model_name, actual, prediction, granularity FROM {schema}.test_predictions
+                     WHERE target = %s AND model_name = ANY(%s) AND canonical_station_id = %s
+                       AND granularity IN ('station_hour', 'station_day') ORDER BY hour_start_utc""", (target, models, station))
+    return q(f"""SELECT hour_start_utc, model_name, sum(actual) AS actual, sum(prediction) AS prediction,
+                        min(granularity) AS granularity
                  FROM {schema}.test_predictions WHERE target = %s AND model_name = ANY(%s)
+                   AND granularity IN ('station_hour', 'all_hour')
                  GROUP BY 1,2 ORDER BY 1""", (target, models))
 
 

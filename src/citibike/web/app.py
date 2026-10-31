@@ -29,6 +29,16 @@ MODEL_COLORS = {"actual": "#222222", "baseline": "#9e9e9e", "rf_base_c0": "#1f77
 st.set_page_config(page_title="Citi Bike Jersey City", page_icon="🚲", layout="wide")
 
 
+def model_color(name: str):
+    if name in MODEL_COLORS:
+        return MODEL_COLORS[name]
+    if name.startswith("rf_"):
+        return "#6baed6" if "nmf" in name else "#1f77b4"
+    if name.startswith("gbt_"):
+        return "#ff9896" if "nmf" in name else "#d62728"
+    return "#9e9e9e"
+
+
 @st.cache_data(ttl=600, show_spinner=False)
 def cached(name, *args):
     return getattr(Q, name)(SCHEMA, *args)
@@ -295,7 +305,7 @@ with tab3:
     tbl.columns = [f"{s} {m.upper()}" for s, m in tbl.columns]
     st.dataframe(tbl.round(4), use_container_width=True)
     test_mae = allm[(allm["split"] == "test") & (allm["metric"] == "mae")].sort_values("value")
-    fbm = px.bar(test_mae, x="model_name", y="value", color="model_name", color_discrete_map=MODEL_COLORS, height=320,
+    fbm = px.bar(test_mae, x="model_name", y="value", color="model_name", color_discrete_map={m: model_color(m) for m in test_mae["model_name"]}, height=320,
                  labels={"value": "MAE (perjalanan per station-hour)", "model_name": "model"})
     fbm.update_layout(title=f"MAE test per model — {tgt}", showlegend=False, margin=dict(t=40))
     st.plotly_chart(fbm, use_container_width=True)
@@ -319,9 +329,13 @@ with tab3:
         act = ser.drop_duplicates("hour_start_utc")
         fl.add_trace(go.Scatter(x=act["t"], y=act["actual"], name="aktual", line=dict(color="#222222", width=2)))
         for mname, g in ser.groupby("model_name"):
-            fl.add_trace(go.Scatter(x=g["t"], y=g["prediction"], name=mname, line=dict(color=MODEL_COLORS.get(mname), dash="dot")))
+            fl.add_trace(go.Scatter(x=g["t"], y=g["prediction"], name=mname, line=dict(color=model_color(mname), dash="dot")))
+        daily = (ser["granularity"] == "station_day").any()
+        unit = "perjalanan per hari lokal" if daily else "perjalanan per jam"
         fl.update_layout(title=f"Aktual vs prediksi pada periode test — {tgt} ({'jumlah semua stasiun' if st_pick.startswith('(') else st_pick})",
-                         xaxis_title=f"Jam ({TZ})", yaxis_title="perjalanan per jam", height=380, margin=dict(t=40))
+                         xaxis_title=f"{'Tanggal' if daily else 'Jam'} ({TZ})", yaxis_title=unit, height=380, margin=dict(t=40))
+        if daily:
+            st.caption("Mode besar: per stasiun disajikan sebagai jumlah harian (prediksi per jam lengkap tersimpan di HDFS gold/predictions_test).")
         st.plotly_chart(fl, use_container_width=True)
         st.caption("Aktual = perjalanan tercatat dari data historis (bukan GBFS). Jam dengan label tidak lengkap (mis. ekor arsip) tidak dievaluasi.")
 

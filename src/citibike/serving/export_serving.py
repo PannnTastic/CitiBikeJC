@@ -18,6 +18,9 @@ from citibike.common.config import load_config, namespace
 from citibike.common.spark_utils import Timer, get_spark, hdfs_read_text, run_id, save_evidence
 
 
+ROW_LEVEL_LIMIT = 200_000
+
+
 def pg_dsn():
     return (f"host={os.environ.get('PG_HOST', 'postgres')} port=5432 dbname=citibike user=citibike_admin "
             f"password={os.environ['PG_ADMIN_PASSWORD']}")
@@ -78,9 +81,23 @@ def main(argv=None):
         "top_od": [r.asDict() for r in top.collect()],
         "od_hour_profile": [r.asDict() for r in odp.collect()],
         "boundary_cohorts": [r.asDict() for r in coh.collect()],
-        "test_predictions": [r.asDict() for r in preds.select("model_version", "target", "model_name", "canonical_station_id",
-                                                               "hour_start_utc", "local_date", "local_hour", "actual", "prediction").collect()],
     }
+    n_pred_rows = preds.count()
+    keys = ["model_version", "target", "model_name"]
+    if n_pred_rows <= ROW_LEVEL_LIMIT:
+        tables["test_predictions"] = [r.asDict() for r in preds.select(*keys, "canonical_station_id", "hour_start_utc", "local_date",
+                                      "local_hour", "actual", "prediction").withColumn("granularity", F.lit("station_hour"))
+                                      .withColumn("n_station_hours", F.lit(1)).collect()]
+    else:   # aggregate in Spark; row-level predictions remain in HDFS gold/predictions_test
+        all_hour = (preds.groupBy(*keys, "hour_start_utc", "local_date", "local_hour")
+                    .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
+                    .withColumn("canonical_station_id", F.lit("__ALL__")).withColumn("granularity", F.lit("all_hour")))
+        st_day = (preds.groupBy(*keys, "canonical_station_id", "local_date")
+                  .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
+                  .withColumn("hour_start_utc", F.to_utc_timestamp(F.col("local_date").cast("timestamp"), "America/New_York"))
+                  .withColumn("local_hour", F.lit(None).cast("int")).withColumn("granularity", F.lit("station_day")))
+        cols = keys + ["canonical_station_id", "hour_start_utc", "local_date", "local_hour", "actual", "prediction", "granularity", "n_station_hours"]
+        tables["test_predictions"] = [r.asDict() for r in all_hour.select(*cols).unionByName(st_day.select(*cols)).collect()]
     mv = registry["model_version"]
     metrics = []
     for target, models in test_report["test_metrics"].items():

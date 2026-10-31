@@ -113,3 +113,13 @@ Date: 2026-10-31 / user request / Status: IMPLEMENTED
 Dashboard maps use the OpenStreetMap raster basemap (`open-street-map`, attribution © OpenStreetMap contributors, ODbL)
 by default; a sidebar selector offers Carto Positron/Darkmatter. Tiles are loaded by the viewer's browser from the public
 OSM tile servers — acceptable for low-volume course demo use under the OSM tile usage policy; no API key required.
+
+## ADR-012 — Full-mode serving: aggregated test predictions; one live stack at a time
+
+Date: 2026-10-31 / Phase 11 / Status: IMPLEMENTED
+jc_full test predictions = 3.35 M rows (5 models × 2 targets × ~335 k station-hours). PostgreSQL is a serving layer, so
+modes with > 200 k prediction rows export `all_hour` (sum over stations per UTC hour) and `station_day` (per station per
+local day) aggregates (migration 002); row-level predictions remain in HDFS gold/predictions_test. Lineage check compares
+per-model sums between PG and HDFS.
+To stay within the 4-vCPU worker, the jc_smoke live services (collector/streaming/forecaster) are stopped after
+JC_SMOKE_E2E_VERIFIED; their HDFS data, Kafka topic, checkpoints and PG schema are kept (web smoke shows STALE honestly).
