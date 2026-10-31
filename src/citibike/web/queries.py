@@ -34,7 +34,7 @@ def latest(schema):
                      SELECT * FROM {schema}.forecast f
                      WHERE f.gbfs_station_id = l.station_id AND f.target_end_utc > now()
                        AND f.model_version = (SELECT model_version FROM {schema}.active_model)
-                     ORDER BY f.target_start_utc ASC LIMIT 1) f ON true""")
+                     ORDER BY f.target_start_utc DESC LIMIT 1) f ON true""")
 
 
 def collector_last(schema):
@@ -47,7 +47,8 @@ def active_model(schema):
 
 def next_forecast_run(schema):
     return q(f"""SELECT target_start_utc, generated_at_utc, n_rows, model_version, status FROM {schema}.forecast_runs
-                 WHERE target_start_utc + interval '1 hour' > now() ORDER BY target_start_utc ASC, generated_at_utc ASC LIMIT 1""")
+                 WHERE target_start_utc + interval '1 hour' > now() AND n_rows > 0
+                 ORDER BY target_start_utc DESC, generated_at_utc ASC LIMIT 1""")
 
 
 def windows_recent(schema, hours=3):

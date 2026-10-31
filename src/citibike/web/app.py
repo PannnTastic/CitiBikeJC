@@ -132,7 +132,9 @@ with tab1:
         has_fc = lt["predicted_departures"].notna()
         if len(fr):
             f0 = fr.iloc[0]
-            st.markdown(f"**Forecast jam penuh berikutnya:** target {local(f0['target_start_utc'])} – "
+            upcoming = pd.Timestamp(f0["target_start_utc"]).to_pydatetime() > now
+            label = "Forecast jam penuh berikutnya" if upcoming else "Forecast untuk jam yang sedang berjalan (diterbitkan sebelum jam dimulai; forecast jam berikutnya belum terbit)"
+            st.markdown(f"**{label}:** target {local(f0['target_start_utc'])} – "
                         f"{local(pd.Timestamp(f0['target_start_utc']) + pd.Timedelta(hours=1))} · dibuat {local(f0['generated_at_utc'])} · "
                         f"model `{f0['model_version']}` · {int(has_fc.sum())} stasiun punya forecast")
         else:
