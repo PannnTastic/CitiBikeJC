@@ -1,0 +1,19 @@
+# Pinned runtime (verified 2026-10-31 on annarbor, arm64). Base image digests from `docker image inspect`.
+host_tools:
+  colima: v0.10.3   # sha256 verified vs release .sha256sum
+  lima: 2.2.1       # verified vs SHA256SUMS
+  docker_cli: 29.9.2  # docker-29.9.2.tgz sha256 ea8a2ce5ac31f9f5f3fb711a7a485e1e46cc7a69798a629a70306f6e6af25b7a
+  docker_compose: v5.6.1  # sha256 fcce41226abd2b7b2936094e688bbd61284673dddafea542e08cb9a3b4423a8b
+vm: {engine: docker 29.5.2, os: Ubuntu 24.04.4 LTS, arch: aarch64, cpus: 4, mem_bytes: 10405429248, disk: 40GiB}
+base_images:
+  apache/spark:3.5.9-scala2.12-java17-python3-ubuntu: sha256:f3d6eaa8bab8ec2e38f3c3918a5b2f8b253c95bcb19f9e87ad0e0cdacf9df2d5
+  eclipse-temurin:17-jre-noble: sha256:b3e1d0486f09293b2455aed02d396d4b6b5ea9b0e8c7c065c297cfef453b0116
+  apache/kafka:4.2.2: sha256:1213eb3943d551e5ed1fca7a4e109001cee35770b66a02a0c37a8964efe09b69
+  postgres:17.11-bookworm: sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
+  python:3.12.16-slim-bookworm: sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337
+built_images:
+  citibike/hadoop:3.4.3: {from: eclipse-temurin:17-jre-noble, hadoop_tarball: hadoop-3.4.3-aarch64.tar.gz, sha512: 2f5c1719b801eedecc5bbed0d4c6d61d7c4850dbb5944fb79da24474f694cb5d0f00b07d1b54cade83f6ca492e1697225f47737cc1a4478ca04102062cf314d5}
+  citibike/spark:3.5.9-j17:
+    jars_sha1_verified: [spark-sql-kafka-0-10_2.12-3.5.9, spark-token-provider-kafka-0-10_2.12-3.5.9, kafka-clients-3.4.1, commons-pool2-2.11.1, postgresql-42.7.14]
+    pip_freeze: "certifi==2026.10.23 charset-normalizer==3.5.2 cloudpickle==3.1.2 idna==3.20 joblib==1.6.0 numpy==1.26.4 pandas==2.2.3 psycopg==3.2.3 psycopg-binary==3.2.3 pyarrow==17.0.0 python-dateutil==3.0.0 pytz==2026.6 requests==2.32.3 scikit-learn==1.5.2 scipy==1.13.1 six==1.17.0 threadpoolctl==3.7.0 typing_extensions==4.16.0 tzdata==2026.6 urllib3==2.8.0"
+  citibike/app:py3.12: {from: python:3.12.16-slim-bookworm, requirements: infra/python/requirements-app.txt, pip_freeze_in_image: /opt/PIP_FREEZE.txt}
