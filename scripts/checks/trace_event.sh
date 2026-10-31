@@ -32,12 +32,4 @@ $DC exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server lo
   | python3 -c "import sys,json; l=sys.stdin.read().strip(); ts,key,val=l.split('\t',2); v=json.loads(val); print(ts,'key',key,'event_id',v['event_id'],'poll_id',v['poll_id'],'match',v['event_id']=='${EVENT}')"
 
 echo "-- HDFS raw archive + silver snapshot (Spark)"
-$DC --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master local[1] /dev/stdin <<PY 2>/dev/null | grep -E "^(raw|silver)"
-from pyspark.sql import SparkSession, functions as F
-s = SparkSession.builder.getOrCreate()
-raw = s.read.parquet("hdfs://namenode:8020${ROOT}/bronze/gbfs_events").filter((F.col("partition")==${PART}) & (F.col("offset")==${OFF}))
-r = raw.select("offset","kafka_ts","date","hour", F.get_json_object("value","$.event_id").alias("event_id")).collect()
-print("raw_archive", [x.asDict() for x in r], "match", bool(r) and r[0]["event_id"]=="${EVENT}")
-sv = s.read.parquet("hdfs://namenode:8020${ROOT}/silver/gbfs/snapshots").filter(F.col("event_id")=="${EVENT}")
-print("silver_snapshot rows", sv.count(), [x.asDict() for x in sv.select("batch_id","quality_status","canonical_station_id","num_bikes_available").collect()])
-PY
+$DC --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[1]" \n  /opt/project/scripts/checks/trace_hdfs.py "$ROOT" "$PART" "$OFF" "$EVENT" 2>/dev/null | grep -E "^(raw|silver)"
