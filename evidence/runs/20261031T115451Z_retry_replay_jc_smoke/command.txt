@@ -1,0 +1,1 @@
+bash scripts/checks/retry_replay.sh jc_smoke 

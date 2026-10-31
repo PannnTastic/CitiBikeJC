@@ -1,0 +1,3 @@
+ Container citibike-infra-spark-client-run-cb59fb3cba25 Creating 
+ Container citibike-infra-spark-client-run-cb59fb3cba25 Created 
+{"allowlist_version": "jc-r70-1793448038-b9675670e2", "region": {"name": "JC District", "region_id": "70", "matches_config_hint": true}, "counts": {"station_information_total": 2518, "jc_metadata": 78, "no_region": 12, "other_region": 2428, "station_status_total": 2518, "jc_with_status": 78, "jc_metadata_without_status": 0}}

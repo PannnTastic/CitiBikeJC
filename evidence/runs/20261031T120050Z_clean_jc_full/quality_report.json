@@ -1,0 +1,325 @@
+{
+  "run_id": "20261031T120050Z_clean_jc_full",
+  "mode": "jc_full",
+  "scope_id": "jersey_city_only",
+  "step": "phase04_clean_trips",
+  "quality_rules_version": "q1",
+  "config_sha256": "4a502ab483749f98146728a3b4abe584f9bd45f4d6edc4e077a89bed25cbb0ad",
+  "input_paths": [
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=01",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=02",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=03",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=04",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=05",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=06",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=07",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=08",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=09",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=10",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=11",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=12",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=01",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=02",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=03",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=04",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=05",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=06",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=07",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=08",
+    "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=09"
+  ],
+  "columns_raw": [
+    "ride_id",
+    "rideable_type",
+    "started_at",
+    "ended_at",
+    "start_station_name",
+    "start_station_id",
+    "end_station_name",
+    "end_station_id",
+    "start_lat",
+    "start_lng",
+    "end_lat",
+    "end_lng",
+    "member_casual"
+  ],
+  "extra_columns_preserved": [],
+  "raw_rows": 1745393,
+  "rows_after_flagging": 1745393,
+  "retained_rows": 1744544,
+  "excluded_rows_distinct": 849,
+  "excluded_by_primary_reason": {
+    "nonpositive_duration": 7,
+    "extreme_duration": 824,
+    "duplicate_ride_id_identical": 18
+  },
+  "reconciliation_ok": true,
+  "overlap_secondary_flags": {
+    "excluded_other_reason_but_also_nonpositive": 0,
+    "duplicate_and_extreme": 0
+  },
+  "silver_rows_read_back": 1744544,
+  "silver_matches_retained": true,
+  "per_file": [
+    {
+      "source_year": 2025,
+      "source_month": 1,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=01/JC-202501-citibike-tripdata.csv",
+      "raw_rows": 50611,
+      "retained_rows": 50590
+    },
+    {
+      "source_year": 2025,
+      "source_month": 2,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=02/JC-202502-citibike-tripdata.csv",
+      "raw_rows": 45255,
+      "retained_rows": 45247
+    },
+    {
+      "source_year": 2025,
+      "source_month": 3,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=03/JC-202503-citibike-tripdata.csv",
+      "raw_rows": 73293,
+      "retained_rows": 73280
+    },
+    {
+      "source_year": 2025,
+      "source_month": 4,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=04/JC-202504-citibike-tripdata.csv",
+      "raw_rows": 81553,
+      "retained_rows": 81530
+    },
+    {
+      "source_year": 2025,
+      "source_month": 5,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=05/JC-202505-citibike-tripdata.csv",
+      "raw_rows": 93227,
+      "retained_rows": 93198
+    },
+    {
+      "source_year": 2025,
+      "source_month": 6,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=06/JC-202506-citibike-tripdata.csv",
+      "raw_rows": 97124,
+      "retained_rows": 97086
+    },
+    {
+      "source_year": 2025,
+      "source_month": 7,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=07/JC-202507-citibike-tripdata.csv",
+      "raw_rows": 107726,
+      "retained_rows": 107677
+    },
+    {
+      "source_year": 2025,
+      "source_month": 8,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=08/JC-202508-citibike-tripdata.csv",
+      "raw_rows": 108441,
+      "retained_rows": 108399
+    },
+    {
+      "source_year": 2025,
+      "source_month": 9,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=09/JC-202509-citibike-tripdata.csv",
+      "raw_rows": 116071,
+      "retained_rows": 116033
+    },
+    {
+      "source_year": 2025,
+      "source_month": 10,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=10/JC-202510-citibike-tripdata.csv",
+      "raw_rows": 104205,
+      "retained_rows": 104181
+    },
+    {
+      "source_year": 2025,
+      "source_month": 11,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=11/JC-202511-citibike-tripdata.csv",
+      "raw_rows": 76724,
+      "retained_rows": 76695
+    },
+    {
+      "source_year": 2025,
+      "source_month": 12,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2025/month=12/JC-202512-citibike-tripdata.csv",
+      "raw_rows": 48474,
+      "retained_rows": 48417
+    },
+    {
+      "source_year": 2026,
+      "source_month": 1,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=01/JC-202601-citibike-tripdata.csv",
+      "raw_rows": 40044,
+      "retained_rows": 39949
+    },
+    {
+      "source_year": 2026,
+      "source_month": 2,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=02/JC-202602-citibike-tripdata.csv",
+      "raw_rows": 25809,
+      "retained_rows": 25759
+    },
+    {
+      "source_year": 2026,
+      "source_month": 3,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=03/JC-202603-citibike-tripdata.csv",
+      "raw_rows": 62367,
+      "retained_rows": 62326
+    },
+    {
+      "source_year": 2026,
+      "source_month": 4,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=04/JC-202604-citibike-tripdata.csv",
+      "raw_rows": 82272,
+      "retained_rows": 82201
+    },
+    {
+      "source_year": 2026,
+      "source_month": 5,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=05/JC-202605-citibike-tripdata.csv",
+      "raw_rows": 95350,
+      "retained_rows": 95302
+    },
+    {
+      "source_year": 2026,
+      "source_month": 6,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=06/JC-202606-citibike-tripdata.csv",
+      "raw_rows": 109897,
+      "retained_rows": 109848
+    },
+    {
+      "source_year": 2026,
+      "source_month": 7,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=07/JC-202607-citibike-tripdata.csv",
+      "raw_rows": 109095,
+      "retained_rows": 109051
+    },
+    {
+      "source_year": 2026,
+      "source_month": 8,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=08/JC-202608-citibike-tripdata.csv",
+      "raw_rows": 111227,
+      "retained_rows": 111184
+    },
+    {
+      "source_year": 2026,
+      "source_month": 9,
+      "source_file": "hdfs://namenode:8020/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=09/JC-202609-citibike-tripdata.csv",
+      "raw_rows": 106628,
+      "retained_rows": 106591
+    }
+  ],
+  "null_or_empty_raw": {
+    "ride_id": 0,
+    "rideable_type": 0,
+    "started_at": 0,
+    "ended_at": 0,
+    "start_station_name": 6,
+    "start_station_id": 6,
+    "end_station_name": 6215,
+    "end_station_id": 8264,
+    "start_lat": 5,
+    "start_lng": 5,
+    "end_lat": 7296,
+    "end_lng": 7296,
+    "member_casual": 0
+  },
+  "null_or_empty_retained": {
+    "start_station_id": 6,
+    "end_station_id": 7476,
+    "start_lat": 5,
+    "start_lng": 5,
+    "end_lat": 6533,
+    "end_lng": 6533
+  },
+  "retained_flag_counts": {
+    "missing_start_station_id": 6,
+    "missing_end_station_id": 7476,
+    "start_coord_invalid": 5,
+    "end_coord_invalid": 6533,
+    "dst_ambiguous": 90,
+    "distinct_ride_id": 1744544
+  },
+  "timezone_status_counts": {
+    "ok|ok": 1745296,
+    "ambiguous|ambiguous": 79,
+    "ambiguous|ok": 9,
+    "ok|ambiguous": 9
+  },
+  "duplicate_conflict_groups": 0,
+  "reference_block_duration_quantiles_s": {
+    "p0": 60.098999977111816,
+    "p1": 80.86300015449524,
+    "p50": 322.2739999294281,
+    "p99": 2528.7699999809265,
+    "p99.9": 7606.791000127792,
+    "p100": 84032.10199999809
+  },
+  "retained_started_local_hour_profile": {
+    "0": 19969,
+    "1": 11823,
+    "2": 8068,
+    "3": 4677,
+    "4": 7012,
+    "5": 18447,
+    "6": 49529,
+    "7": 94344,
+    "8": 122385,
+    "9": 78736,
+    "10": 72309,
+    "11": 80227,
+    "12": 87464,
+    "13": 87923,
+    "14": 90768,
+    "15": 105562,
+    "16": 125239,
+    "17": 174825,
+    "18": 163007,
+    "19": 119050,
+    "20": 84201,
+    "21": 61765,
+    "22": 45666,
+    "23": 31548
+  },
+  "retained_started_local_range": {
+    "min": "2024-12-31 23:46:42.360000",
+    "max": "2026-09-30 23:55:36.842000"
+  },
+  "silver_fingerprint_sum_xxhash64": "-1508926505492417321262",
+  "outputs": {
+    "silver": {
+      "path": "/citibike/jersey_city_only/jc_full/silver/trips",
+      "exists": true,
+      "bytes": 285285810,
+      "files": 21,
+      "dirs": 24
+    },
+    "quarantine": {
+      "path": "/citibike/jersey_city_only/jc_full/quarantine/trips/20261031T120050Z_clean_jc_full",
+      "exists": true,
+      "bytes": 354470,
+      "files": 17,
+      "dirs": 1
+    },
+    "dup_conflicts": {
+      "path": "/citibike/jersey_city_only/jc_full/quarantine/trips_dup_conflicts/20261031T120050Z_clean_jc_full",
+      "exists": true,
+      "bytes": 3262,
+      "files": 2,
+      "dirs": 1
+    }
+  },
+  "timing_s": {
+    "profiled": 33.95,
+    "written": 43.88
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "spark://spark-master:7077",
+    "app_id": "app-20261031120051-0012",
+    "default_parallelism": 3,
+    "shuffle_partitions": "16",
+    "executor_memory": "2g",
+    "captured_at_utc": "2026-10-31T12:01:38.580807Z"
+  }
+}

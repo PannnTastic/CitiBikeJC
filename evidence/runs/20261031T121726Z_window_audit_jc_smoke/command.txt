@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ docker\ compose\ -f\ infra/compose.infra.yaml\ --env-file\ infra/.env\ --profile\ tools\ run\ --rm\ -T\ --entrypoint\ /opt/spark/bin/spark-submit\ spark-client\ --master\ \"local\[2\]\"\ /opt/project/scripts/checks/window_audit.py\ jc_smoke\ 2\>\&1\ \|\ grep\ -E\ \"\^AUDIT\|Error\|Traceback\" 

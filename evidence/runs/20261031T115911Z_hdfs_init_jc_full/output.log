@@ -1,0 +1,15 @@
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/bronze
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/bronze/gbfs
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/bronze/trips
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/checkpoints
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/gold
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/gold/od_hour
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/gold/station_hour
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/gold/windows
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/manifests
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/models
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/quarantine
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/silver
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/silver/gbfs
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/silver/stations
+drwxr-xr-x citibike /citibike/jersey_city_only/jc_full/silver/trips

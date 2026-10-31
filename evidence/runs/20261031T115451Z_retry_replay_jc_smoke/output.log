@@ -1,0 +1,4 @@
+replaying poll_id=20261031T115418991733Z_0e9fa5f7 (already published once)
+[2026-10-31T11:54:53.434859Z] collector start mode=jc_smoke topic=citibike.jersey_city_only.jc_smoke.station_status.v1 poll_seconds>=60
+[2026-10-31T11:54:53.438981Z] recovered pending outbox poll 20261031T115418991733Z_0e9fa5f7: re-published 78 events with original event_ids
+kafka end offset before=1638 after_restart=1794 (expect +78 replayed records, plus a new poll if one ran)

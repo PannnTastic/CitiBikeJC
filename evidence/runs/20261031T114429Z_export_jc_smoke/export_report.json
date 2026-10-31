@@ -1,0 +1,31 @@
+{
+  "run_id": "20261031T114429Z_export_jc_smoke",
+  "mode": "jc_smoke",
+  "step": "phase11_export_serving",
+  "schema": "citibike_jc_smoke",
+  "model_version": "jc_smoke-f1-refit20250127-20261031T112015",
+  "dataset_version": "g1",
+  "row_counts": {
+    "dim_station": 53,
+    "hist_heatmap": 168,
+    "hist_station_heatmap": 8904,
+    "top_od": 500,
+    "od_hour_profile": 10984,
+    "boundary_cohorts": 14,
+    "test_predictions": 57240,
+    "model_metrics": 144,
+    "nmf_patterns": 672,
+    "nmf_top_edges": 60
+  },
+  "lineage_check": {
+    "pg_heatmap_departures": 26422,
+    "gold_covered_departures": 26422,
+    "pg_heatmap_arrivals": 26139,
+    "gold_covered_arrivals": 26139,
+    "match": true
+  },
+  "timing_s": {
+    "collected": 6.01,
+    "loaded": 6.29
+  }
+}

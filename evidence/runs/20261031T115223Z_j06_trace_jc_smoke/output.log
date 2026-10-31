@@ -1,0 +1,9 @@
+PG station_latest : station=1ec24ce3-2b69-4f3a-a153-c73e583d11f3 (Jackson Square) poll_id=20261031T115120009771Z_e91fd6a0 event_id=18b7a799e8fb9371a486ae8f9ac49572 partition=0 offset=1371
+                    observed_at=2026-10-31 11:51:20.009771+00 source_last_reported=2026-10-31 11:50:24+00 processed_at=2026-10-31 11:52:10.021839+00  (observe->PG latency 50.0s)
+-- collector outbox (sent) for poll_id
+outbox /var/lib/collector/jc_smoke/outbox/sent/20261031T115120009771Z_e91fd6a0.json observed_at 2026-10-31T11:51:20.009771Z payload_sha256 e91fd6a0584f5b24 stats {'raw_total': 2518, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2428, 'rejected_invalid_counts': 0}
+event_in_outbox True
+-- Kafka record at partition 0 offset 1371
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+CreateTime:1793447480072 key 1ec24ce3-2b69-4f3a-a153-c73e583d11f3 event_id 18b7a799e8fb9371a486ae8f9ac49572 poll_id 20261031T115120009771Z_e91fd6a0 match True
+-- HDFS raw archive + silver snapshot (Spark)

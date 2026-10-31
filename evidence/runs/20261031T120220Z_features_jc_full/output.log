@@ -1,0 +1,6 @@
+ Container citibike-infra-spark-client-run-dd4a64d63435 Creating 
+ Container citibike-infra-spark-client-run-dd4a64d63435 Created 
+2026-10-31T12:02:21.124+0000 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-31T12:02:32.752+0000 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+2026-10-31T12:02:34.697+0000 WARN TaskSetManager: Stage 50 contains a task of very large size (1139 KiB). The maximum recommended task size is 1000 KiB.
+{"checks": {"splits_non_overlapping_and_ordered": true, "profiles_fit_on_reference_only": true, "nmf_input_reference_only_nonnegative": true, "nmf_k_within_dimensions": true, "feature_rows_equal_station_hour_rows": true, "no_null_baseline": true, "no_null_nmf_features": true, "test_rows_not_used_for_fit": true}, "split_counts": {"test": 351360, "train": 528080, "reference": 172720, "validation": 172720}, "nmf_shape": [168, 1007], "edge_cov": 0.9001407859312865, "k": [4, 8, 12], "nmf_rel_err": {"4": 0.5210413798121575, "8": 0.4675288090022859, "12": 0.4390656341948647}, "nmf_warnings": {"4": [], "8": [], "12": []}, "timing": {"profiles": 4.7, "nmf": 8.19, "features": 24.11}}

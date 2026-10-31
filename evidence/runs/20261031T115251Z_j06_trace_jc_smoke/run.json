@@ -1,0 +1,3 @@
+{"run_id": "20261031T115251Z_j06_trace_jc_smoke", "label": "j06_trace_jc_smoke", "started_at_utc": "2026-10-31T11:52:51Z", "finished_at_utc": "2026-10-31T11:52:54Z",
+ "wall_seconds": 3, "exit_code": 1, "host": "annarbor",
+ "working_directory": "/Users/alfan/citibike/ProyekAkhir_20230140021_20230140002", "command_file": "command.txt", "log_file": "output.log"}

@@ -1,0 +1,3 @@
+{"run_id": "20261031T121754Z_recovery_drill_jc_smoke", "label": "recovery_drill_jc_smoke", "started_at_utc": "2026-10-31T12:17:54Z", "finished_at_utc": "2026-10-31T12:32:51Z",
+ "wall_seconds": 897, "exit_code": 0, "host": "annarbor",
+ "working_directory": "/Users/alfan/citibike/ProyekAkhir_20230140021_20230140002", "command_file": "command.txt", "log_file": "output.log"}

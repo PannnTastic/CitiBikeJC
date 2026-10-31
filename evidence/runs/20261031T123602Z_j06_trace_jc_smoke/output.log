@@ -1,0 +1,11 @@
+PG station_latest : station=1ec24ce3-2b69-4f3a-a153-c73e583d11f3 (Jackson Square) poll_id=20261031T123457979315Z_2ce3dd7c event_id=a4abd8a3aa5241274bb91f62c0e4e07e partition=0 offset=4485
+                    observed_at=2026-10-31 12:34:57.979315+00 source_last_reported=2026-10-31 12:32:53+00 processed_at=2026-10-31 12:35:07.772353+00  (observe->PG latency 9.8s)
+-- collector outbox (sent) for poll_id
+outbox /var/lib/collector/jc_smoke/outbox/sent/20261031T123457979315Z_2ce3dd7c.json observed_at 2026-10-31T12:34:57.979315Z payload_sha256 2ce3dd7ccfd98e50 stats {'raw_total': 2518, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2428, 'rejected_invalid_counts': 0}
+event_in_outbox True
+-- Kafka record at partition 0 offset 4485
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+CreateTime:1793450098015 key 1ec24ce3-2b69-4f3a-a153-c73e583d11f3 event_id a4abd8a3aa5241274bb91f62c0e4e07e poll_id 20261031T123457979315Z_2ce3dd7c match True
+-- HDFS raw archive + silver snapshot (Spark)
+raw_archive [{'offset': 4485, 'kafka_ts': datetime.datetime(2026, 10, 31, 12, 34, 58, 15000), 'date': datetime.date(2026, 10, 31), 'hour': 12, 'event_id': 'a4abd8a3aa5241274bb91f62c0e4e07e'}] match True
+silver_snapshot rows 1 [{'batch_id': 54, 'quality_status': 'ok', 'canonical_station_id': 'JC063', 'num_bikes_available': 0, 'is_installed': True}]

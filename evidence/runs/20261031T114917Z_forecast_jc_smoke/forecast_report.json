@@ -1,0 +1,14 @@
+{
+  "run_id": "20261031T114917Z_forecast_jc_smoke",
+  "mode": "jc_smoke",
+  "model_version": "jc_smoke-f1-refit20250127-20261031T112015",
+  "live_label": "MODEL_DEMO_ONLY",
+  "generated_at_utc": "2026-10-31T11:49:17.106798+00:00",
+  "target_start_utc": "2026-10-31T12:00:00+00:00",
+  "target_local": "2026-10-31T08:00:00-04:00",
+  "hour_of_week": 152,
+  "stations_forecast": 53,
+  "inserted": 0,
+  "sum_pred_departures": 46.56548033746612,
+  "sum_pred_arrivals": 42.01022912783931
+}

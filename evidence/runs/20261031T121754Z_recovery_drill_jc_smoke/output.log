@@ -1,0 +1,19 @@
+== [12:17:54] 1. restart streaming consumer
+latest batch_id before=42 after=45 first_batch_after_restart=43
+PASS streaming resumed from checkpoint (batch ids continue)
+== [12:20:25] 2. controlled collector stop (> freshness 300 s)
+APPTEST {"exceptions": [], "errors": [], "warnings": ["Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo integrasi pipeli", "Metrik berlabel SMOKE_ONLY: uji plumbing satu bulan (test 27–31 Jan 2025), bukan hasil penelitian/laporan."], "infos": ["Tidak ada stasiun dengan data fresh DAN forecast valid saat ini, sehingga prioritas tidak dihitung. (Feed stale.)"], "status": [":orange[STALE — observasi terakhir 6 menit lalu (> 5 menit)]  \n**Waktu tampil:** 2026-10-31 08:25 EDT"], "metrics": {"Stasiun JC (live feed)": "78", "Sepeda tersedia": "603", "E-bike tersedia": "294", "Dock tersedia": "688", "Stasiun kosong (0 sepeda)": "2", "Stasiu
+PASS UI stale by wall clock while collector stopped (last obs 2026-10-31 12:19:54.509038+00)
+APPTEST {"exceptions": [], "errors": [], "warnings": ["Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo integrasi pipeli", "Metrik berlabel SMOKE_ONLY: uji plumbing satu bulan (test 27–31 Jan 2025), bukan hasil penelitian/laporan."], "infos": [], "status": [":green[LIVE — observasi terakhir 29 detik lalu]  \n**Waktu tampil:** 2026-10-31 08:28 EDT"], "metrics": {"Stasiun JC (live feed)": "78", "Sepeda tersedia": "603", "E-bike tersedia": "295", "Dock tersedia": "685", "Stasiun kosong (0 sepeda)": "2", "Stasiun penuh (0 dock)": "6"}, "n_tables": 6, "n_tabs": 3}
+PASS collector resumed: new observation 2026-10-31 12:27:58.802151+00, UI LIVE
+== [12:28:28] 3. PostgreSQL outage (60 s)
+ Container citibike-infra-postgres-1 Stopping 
+ Container citibike-infra-postgres-1 Stopped 
+APPTEST {"exceptions": [], "errors": ["Database serving tidak dapat dihubungi ([Errno -2] Name or service not known). Data tidak ditampilkan agar tidak menyesatkan; coba lagi setelah layanan PostgreSQL pulih."], "warnings": [], "infos": [], "status": [], "metrics": {}, "n_tables": 0, "n_tabs": 0}
+PASS UI shows DB-unavailable message
+ Container citibike-infra-postgres-1 Starting 
+ Container citibike-infra-postgres-1 Started 
+streaming restart_count/status=3 running windows before=702 after=780 latest_processed_age_s=43
+PASS pipeline recovered after PG outage; no data loss in serving tables
+APPTEST {"exceptions": [], "errors": [], "warnings": ["Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo integrasi pipeli", "Metrik berlabel SMOKE_ONLY: uji plumbing satu bulan (test 27–31 Jan 2025), bukan hasil penelitian/laporan."], "infos": [], "status": [":green[LIVE — observasi terakhir 52 detik lalu]  \n**Waktu tampil:** 2026-10-31 08:32 EDT"], "metrics": {"Stasiun JC (live feed)": "78", "Sepeda tersedia": "603", "E-bike tersedia": "295", "Dock tersedia": "686", "Stasiun kosong (0 sepeda)": "2", "Stasiun penuh (0 dock)": "6"}, "n_tables": 6, "n_tabs": 3}
+recovery_drill failed_checks=0

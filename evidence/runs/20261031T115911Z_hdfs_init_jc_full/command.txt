@@ -1,0 +1,1 @@
+bash scripts/hdfs_init.sh jersey_city_only jc_full 
