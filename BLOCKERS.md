@@ -82,3 +82,22 @@ numeric IDs (142 / 274 rows) and empty (132 / 333).
 Impact: JC arrival labels count only arrivals of trips recorded in the JC- archives; arrivals at JC stations from trips that
 started in NYC (if any) are not observed. Departure labels are complete for trips starting at JC stations.
 Not fixed by downloading NYC archives: that would change the declared dataset (scope decision for the user).
+
+## BLK-008 — Dashboard maps rendered as empty cartesian axes in the browser
+
+First seen: 2026-10-31T13:14Z (user screenshot) | Phase 12 / J09 | Severity: P2 | Status: RESOLVED
+Symptom: map panels showed axes −3000…3000 without tiles or stations. AppTest passed because it does not execute plotly.js.
+Diagnosis (verified): Streamlit 1.40's bundled plotly.js contains `scattermapbox` (3 refs) and no `scattermap` trace type
+(0 refs); plotly.py 5.24 `px.scatter_map` emits `scattermap` → unknown trace → empty cartesian plot.
+Fix: `px.scatter_mapbox` / `go.Scattermapbox` with mapbox styles (open-street-map / carto, no token).
+Validation: headless Chromium (Playwright) screenshots evidence/screenshots/jc_full_*.png — 2 Mapbox GL canvases,
+OSM tiles + stations visible (20261031T132121Z, 20261031T132357Z_web_screenshot_jc_full).
+Lesson: J09 now requires a real-browser screenshot (make web-screenshot), not only AppTest.
+
+## BLK-009 — "Next full hour" panel showed the forecast of the hour already in progress
+
+First seen: 2026-10-31T13:22Z (own screenshot review) | Phase 11/12 / J08 | Severity: P2 | Status: RESOLVED
+Symptom: at 09:21 EDT the banner showed target 09:00–10:00 although the 10:00 forecast had been issued at 09:05.
+Cause: query picked the earliest forecast whose target_end > now (ascending order).
+Fix: pick the latest issued target (descending); if it has already started, label it explicitly as current-hour forecast.
+Validation: screenshot after fix shows target 10:00–11:00 EDT generated 09:05 EDT at 09:24 EDT.

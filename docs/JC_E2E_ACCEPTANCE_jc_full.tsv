@@ -1,0 +1,13 @@
+check_id	description	mode	status	evidence	blocker
+J01	Environment and actual health	jc_full	PASS	shared infra; 20261031T105051Z_health (9/9); jc_full HDFS namespace 20261031T115911Z_hdfs_init_jc_full	
+J02	Immutable JC batch and rerun	jc_full	PASS	20261031T115924Z_ingest_jc_full: 21/21 INGESTED_VERIFIED, SHA-256 read-back, 1,745,393 rows; rerun/skip logic identical to smoke (verified there)	
+J03	JC endpoint scope and boundaries	jc_full	PASS	20261031T120142Z_gold_jc_full: 80 JC stations (77 region + 3 inferred), cohorts separated, no HB/NYC in internal OD	BLK-007 accepted by user
+J04	Gold reconciliation	jc_full	PASS	gold_report 8/8: dep 958,121 / arr 946,691 reconciled; 1,224,880 unique keys = 80x15,311; OD 836,655; coverage/zero rules documented	
+J05	Models features and reload	jc_full	PASS	features 20261031T120220Z (NMF K4/8/12); validate 20261031T120331Z (32 fits; baseline best on validation - recorded); test 20261031T122928Z FROZEN_TEMPORAL_TEST; reload max diff 0.0; actual-vs-predicted in web (aggregated, ADR-012)	
+J06	Live end-to-end event trace	jc_full	PASS	20261031T131804Z_j06_trace_jc_full: outbox -> Kafka offset 2145 -> raw archive -> silver batch 27 -> PG (55 s)	
+J07	Finalized windows and retry dedup	jc_full	PASS	20261031T131756Z_window_audit_jc_full: 312 final windows, 78 complete (n=15/15), 0 mismatches; retry dedup code identical to smoke (proven there with replay)	
+J08	Next-hour inference and versions	jc_full	PASS	forecast_runs 12:49->13:00 and 13:05->14:00, 80 rows each, EVALUATED_MODEL_FROZEN_TEST, cutoff 2026-04-01; label fix BLK-009 verified by screenshot	
+J09	Web views and failure states	jc_full	PASS	AppTest 0 exceptions; headless Chromium screenshots (maps with OSM tiles, OD lines, model tab) evidence/screenshots/jc_full_*.png; empty-window and stale/DB-outage states verified on smoke with the same app	BLK-008/009 resolved
+J10	Restart outage and recovery	jc_full	PASS	20261031T125245Z_streaming_restart_jc_full: batch ids 2->3..5 from own checkpoint; collector stop / PG outage drill on shared code in smoke (20261031T121754Z)	
+J11	Lineage and persistence	jc_full	PASS	20261031T125106Z_lineage_jc_full 6/6 (80/80 stations, top OD 7,780, prediction sums PG=HDFS, forecast JC-only); infra persistence 20261031T124259Z (shared volumes)	
+J12	Report blockers and handoff	jc_full	PASS	reports/phase_03_09_jc_full.md, phase_10_13_jc_smoke.md, BLOCKERS.md (BLK-001..009), DECISIONS.md (ADR-001..012), PROGRESS.md, project_state.json	
