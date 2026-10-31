@@ -70,7 +70,7 @@ kafka-topic:       ## create the mode topic (idempotent), retention 72 h
 build-app:
 	@$(LOG) build_app bash -c '$(DCA) build collector'
 apps-up:           ## start collector + streaming + web for MODE
-	@$(LOG) apps_up_$(MODE) bash -c '$(DCA) up -d $(or $(SERVICES),collector streaming web) && $(DCA) ps'
+	@$(LOG) apps_up_$(MODE) bash -c '$(DCA) up -d $(or $(SERVICES),collector streaming forecaster web) && $(DCA) ps'
 apps-stop:         ## stop app services for MODE (keeps volumes/checkpoints)
 	@$(LOG) apps_stop_$(MODE) bash -c '$(DCA) stop $(SERVICES)'
 apps-ps:
