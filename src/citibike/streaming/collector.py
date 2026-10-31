@@ -94,6 +94,11 @@ def build_events(poll_id: str, observed_at: str, status_doc: dict, md: Metadata)
             continue
         meta = md.in_scope[sid]
         payload = {k: s.get(k) for k in STATUS_FIELDS}
+        # GBFS 2.3 flags arrive as 1/0 (or true/false) from this provider; normalise to boolean,
+        # anything else -> None (unknown), never a guessed value (BLK-006).
+        for flag in ("is_installed", "is_renting", "is_returning"):
+            v = payload[flag]
+            payload[flag] = bool(v) if v in (0, 1, True, False) else None
         payload["vehicle_types_available"] = s.get("vehicle_types_available")
         ints_ok = all(payload[k] is None or (isinstance(payload[k], int) and payload[k] >= 0)
                       for k in ("num_bikes_available", "num_ebikes_available", "num_docks_available",
