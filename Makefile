@@ -6,7 +6,7 @@ ENVSH := source $$HOME/citibike/env.sh
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
-.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast
 
 init-env:          ## create infra/.env with random passwords (never printed)
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
@@ -77,3 +77,7 @@ apps-ps:
 	@$(DCA) ps
 apps-logs:
 	@$(DCA) logs --tail $(or $(N),40) $(SERVICES)
+export-serving:    ## Phase 11: Gold/model aggregates -> PostgreSQL (atomic)
+	@$(LOG) export_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/serving/export_serving.py --mode $(MODE)'
+forecast:          ## Phase 11: one next-full-hour forecast now (the forecaster service does this hourly)
+	@$(LOG) forecast_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/serving/forecast_job.py --mode $(MODE)'

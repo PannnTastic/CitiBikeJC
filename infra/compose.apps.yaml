@@ -45,6 +45,27 @@ services:
     logging: *logging
     networks: [citibike]
 
+  forecaster:
+    image: citibike/spark:3.5.9-j17
+    entrypoint: ["/opt/project/scripts/container/forecast_loop.sh"]
+    environment:
+      CITIBIKE_MODE: ${CITIBIKE_MODE}
+      HADOOP_USER_NAME: citibike
+      PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:?}
+      SPARK_DRIVER_MEMORY: 768m
+      SPARK_EXECUTOR_MEMORY: 1g
+      SPARK_EXECUTOR_CORES: "1"
+      SPARK_CORES_MAX: "1"
+    volumes:
+      - "${PROJECT_DIR}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+      - "${PROJECT_DIR}/scripts:/opt/project/scripts:ro"
+      - "${PROJECT_DIR}/evidence:/opt/project/evidence"
+    mem_limit: 1400m
+    restart: unless-stopped
+    logging: *logging
+    networks: [citibike]
+
   web:
     image: citibike/app:py3.12
     command: ["streamlit", "run", "/opt/project/src/citibike/web/app.py", "--server.port", "8501",
