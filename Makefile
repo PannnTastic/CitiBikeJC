@@ -6,7 +6,7 @@ ENVSH := source $$HOME/citibike/env.sh
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
-.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives
 
 init-env:          ## create infra/.env with random passwords (never printed)
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
@@ -95,3 +95,5 @@ persistence-check: ## J11: restart infra containers (volumes kept) and verify st
 	@$(LOG) persistence_$(MODE) bash scripts/checks/persistence_check.sh $(MODE)
 web-screenshot:    ## J09 visual: headless Chromium screenshots of every tab (evidence/screenshots/)
 	@mkdir -p evidence/screenshots && $(LOG) web_screenshot_$(MODE) bash -c '$(ENVSH) && docker run --rm --network citibike-net -v "$$(pwd)/scripts/checks:/w:ro" -v "$$(pwd)/evidence/screenshots:/out" mcr.microsoft.com/playwright/python:v1.48.0-noble bash -c "pip install -q playwright==1.48.0 2>/dev/null; python /w/web_screenshot.py http://citibike-$(subst _,-,$(MODE))-web-1:8501 /out/$(MODE)"'
+nmf-primitives:    ## exploratory: NMF components as mobility primitives (interpretability, parsimony, stability, transfer)
+	@$(LOG) nmf_primitives_$(MODE) bash -c '$(DCI) --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[3]" --driver-memory 1500m /opt/project/scripts/analysis/nmf_primitives.py $(MODE) 2>&1 | grep -E "^PRIMITIVES|Error|Traceback|line [0-9]"'
