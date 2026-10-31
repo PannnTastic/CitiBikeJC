@@ -6,7 +6,7 @@ ENVSH := source $$HOME/citibike/env.sh
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
-.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check
 
 init-env:          ## create infra/.env with random passwords (never printed)
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
@@ -85,3 +85,7 @@ window-audit:      ## J07: finalized windows vs independent distinct-event recou
 	@$(LOG) window_audit_$(MODE) bash -c '$(DCI) --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[2]" /opt/project/scripts/checks/window_audit.py $(MODE) 2>&1 | grep -E "^AUDIT|Error|Traceback"'
 retry-replay:      ## J07/J10: re-publish an already-sent poll with the same ids (simulated crash)
 	@$(LOG) retry_replay_$(MODE) bash scripts/checks/retry_replay.sh $(MODE)
+recovery-drill:    ## J09/J10: streaming restart, collector stop/resume (stale UI), PG outage
+	@$(LOG) recovery_drill_$(MODE) bash scripts/checks/recovery_drill.sh $(MODE)
+web-check:         ## headless AppTest of the dashboard
+	@$(LOG) web_check_$(MODE) bash -c 'source $$HOME/citibike/env.sh && docker exec -i citibike-$(subst _,-,$(MODE))-web-1 python - < scripts/checks/web_apptest.py 2>/dev/null | grep ^APPTEST'
