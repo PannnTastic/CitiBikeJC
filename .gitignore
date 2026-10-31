@@ -20,3 +20,9 @@ spark-warehouse/
 metastore_db/
 derby.log
 logs/
+
+# macOS metadata
+.DS_Store
+._*
+# local upload staging
+.upload/
