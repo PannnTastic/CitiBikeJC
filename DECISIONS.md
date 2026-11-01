@@ -123,3 +123,13 @@ local day) aggregates (migration 002); row-level predictions remain in HDFS gold
 per-model sums between PG and HDFS.
 To stay within the 4-vCPU worker, the jc_smoke live services (collector/streaming/forecaster) are stopped after
 JC_SMOKE_E2E_VERIFIED; their HDFS data, Kafka topic, checkpoints and PG schema are kept (web smoke shows STALE honestly).
+
+## ADR-013 — "GeoJSON real-time": what Citi Bike GBFS actually offers
+
+Date: 2026-11-01 / user question / Status: IMPLEMENTED
+Checked the live discovery feed: Citi Bike GBFS 2.3 publishes no `geofencing_zones` (GeoJSON) feed; `station_information`
+has point lat/lon only (no station_area polygon); `free_bike_status` exists but is empty (dock-based system). The real-time
+geography available is therefore station points + live status, which the map already uses (GBFS → Kafka → Spark → PG).
+Added: the live section of the dashboard re-runs every 60 s via `st.fragment(run_every=…)` (no page reload), and a
+download of the current JC station status as a GeoJSON FeatureCollection. Verified in headless Chromium
+(20261101T052845Z_web_autorefresh_jc_full). Not added: system_alerts banner (feed currently empty) — possible later.
