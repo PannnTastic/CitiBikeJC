@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ docker\ exec\ -i\ citibike-jc-full-web-1\ python\ -\ \<\ scripts/checks/web_apptest.py\ 2\>/dev/null\ \|\ grep\ \^APPTEST 
