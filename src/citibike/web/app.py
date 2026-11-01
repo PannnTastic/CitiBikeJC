@@ -25,6 +25,7 @@ MODE = os.environ.get("CITIBIKE_MODE", "jc_smoke")
 SCHEMA = f"citibike_{MODE}"
 TZ = "America/New_York"
 FRESH_S = int(os.environ.get("FRESHNESS_SECONDS", "300"))
+REFRESH_S = int(os.environ.get("REFRESH_SECONDS", "60"))
 DOW = {1: "Min", 2: "Sen", 3: "Sel", 4: "Rab", 5: "Kam", 6: "Jum", 7: "Sab"}
 MODEL_COLORS = {"actual": "#222222", "baseline": "#9e9e9e", "rf_base_c0": "#1f77b4", "rf_nmf4_c0": "#6baed6",
                 "gbt_base_c0": "#d62728", "gbt_nmf4_c0": "#ff9896"}
@@ -91,7 +92,31 @@ ref_iv = reg.get("reference_interval_local") or ["—"]
 c2.markdown(f"**Periode historis model:** {ref_iv[0]} … {reg.get('fitting_cutoff_local', '—')} (cutoff fit, eksklusif)  \n"
             f"**Dataset:** `{exp.iloc[0]['dataset_version'] if len(exp) else '—'}`")
 c3.markdown(f"**Model:** `{reg.get('model_version', '—')}`  \n**Label:** `{reg.get('metric_label', '—')}` · `{reg.get('live_label', '—')}`")
-c4.markdown(f"**Status live:** :{color}[{status}]  \n**Waktu tampil:** {local(pd.Timestamp(now))}")
+
+
+def status_text(last, now_):
+    a = age_s(last, now_)
+    if last is None or pd.isna(last):
+        return ":red[OFFLINE — belum ada observasi live]"
+    if a <= FRESH_S:
+        return f":green[LIVE — observasi terakhir {int(a)} detik lalu]"
+    return f":orange[STALE — observasi terakhir {int(a // 60)} menit lalu (> {FRESH_S // 60} menit)]"
+
+
+@st.fragment(run_every=REFRESH_S)
+def live_badge():
+    now_ = datetime.now(timezone.utc)
+    try:
+        c = live("collector_last")
+    except Q.DBUnavailable:
+        st.markdown("**Status live:** :red[database tidak dapat dihubungi]")
+        return
+    st.markdown(f"**Status live:** {status_text(c.iloc[0]['last_obs'] if len(c) else None, now_)}  \n"
+                f"**Waktu tampil:** {local(pd.Timestamp(now_))} · auto-refresh {REFRESH_S} s")
+
+
+with c4:
+    live_badge()
 if reg.get("live_label") == "MODEL_DEMO_ONLY":
     st.warning("Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo "
                "integrasi pipeline. Ranking/forecast BUKAN saran operasional tervalidasi.")
@@ -103,14 +128,21 @@ st.sidebar.caption("Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto 
 tab1, tab2, tab3 = st.tabs(["Overview & Monitoring", "Historical Mobility", "Model Evaluation"])
 
 # ------------------------------------------------------------------ TAB 1
-with tab1:
+@st.fragment(run_every=REFRESH_S)
+def overview_live():
+    """Re-runs every REFRESH_S seconds on its own (only this part of the page), so the map, KPIs, forecast and
+    windows follow the stream without a manual reload. Freshness is recomputed from the wall clock each run."""
+    now = datetime.now(timezone.utc)
     try:
+        c = live("collector_last")
         lt = live("latest")
         fr = live("next_forecast_run")
         wn = live("windows_recent", 3)
     except Q.DBUnavailable as e:
         st.error(f"Database tidak dapat dihubungi: {e}")
-        st.stop()
+        return
+    last_obs = c.iloc[0]["last_obs"] if len(c) else None
+    obs_age = age_s(last_obs, now)
     if lt.empty:
         st.info("Belum ada status stasiun live. Pastikan collector dan streaming berjalan.")
     else:
@@ -159,6 +191,19 @@ with tab1:
         st.plotly_chart(fig, use_container_width=True)
         st.caption("Sumber: GBFS station_status ⨝ station_information (JC District), via Kafka → Spark Streaming → PostgreSQL. "
                    "Pertanyaan: stasiun mana yang sedang kosong/penuh sekarang?")
+        gj = {"type": "FeatureCollection", "generated_at_utc": now.isoformat(), "source": "GBFS via Kafka/Spark/PostgreSQL",
+              "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [float(r.lon), float(r.lat)]},
+                            "properties": {"station_id": r.station_id, "canonical_station_id": r.canonical_station_id,
+                                           "name": r.station_name,
+                                           "bikes": None if pd.isna(r.num_bikes_available) else int(r.num_bikes_available),
+                                           "ebikes": None if pd.isna(r.num_ebikes_available) else int(r.num_ebikes_available),
+                                           "docks": None if pd.isna(r.num_docks_available) else int(r.num_docks_available),
+                                           "is_renting": None if pd.isna(r.is_renting) else bool(r.is_renting),
+                                           "observed_at_utc": str(r.observed_at_utc),
+                                           "source_last_reported_utc": str(r.source_last_reported_utc),
+                                           "fresh": bool(r.fresh)}} for r in m.itertuples()]}
+        st.download_button("Unduh status stasiun saat ini (GeoJSON)", json.dumps(gj, ensure_ascii=False, default=str),
+                           file_name=f"jc_station_status_{now.strftime('%Y%m%dT%H%MZ')}.geojson", mime="application/geo+json")
 
         st.subheader("Prioritas pemeriksaan stasiun (eksploratif)")
         pr = lt[has_fc & lt["fresh"] & lt["is_installed"].fillna(False)].copy()
@@ -198,6 +243,9 @@ with tab1:
                        f"{last_w['n_observations'].mean():.1f} observasi/stasiun (diharapkan {int(last_w['expected_observations'].iloc[0])}), "
                        f"proporsi observasi kosong rata-rata {last_w['empty_obs_ratio'].mean():.1%}. "
                        "‘Proporsi observasi’, bukan menit kosong pasti.")
+
+with tab1:
+    overview_live()
 
 # ------------------------------------------------------------------ TAB 2
 with tab2:
