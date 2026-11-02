@@ -33,6 +33,48 @@ def copy_rows(cur, table, cols, rows):
     return len(rows)
 
 
+PRED_COLS = ["model_version", "target", "model_name", "canonical_station_id", "hour_start_utc", "local_date", "local_hour",
+             "actual", "prediction", "granularity", "n_station_hours"]
+
+
+def aggregated_predictions(preds):
+    """all_hour totals (sum over stations per hour) + station_day sums, for modes too large for row-level export."""
+    keys = ["model_version", "target", "model_name"]
+    all_hour = (preds.groupBy(*keys, "hour_start_utc", "local_date", "local_hour")
+                .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
+                .withColumn("canonical_station_id", F.lit("__ALL__")).withColumn("granularity", F.lit("all_hour")))
+    st_day = (preds.groupBy(*keys, "canonical_station_id", "local_date")
+              .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
+              .withColumn("hour_start_utc", F.to_utc_timestamp(F.col("local_date").cast("timestamp"), "America/New_York"))
+              .withColumn("local_hour", F.lit(None).cast("int")).withColumn("granularity", F.lit("station_day")))
+    return all_hour.select(*PRED_COLS).unionByName(st_day.select(*PRED_COLS))
+
+
+def walkforward_metrics(registry, wf) -> list:
+    """f3: model_metrics rows from the walk-forward manifest (split = 'walkforward'; slices carry MAE only)."""
+    mv, lab, rows = registry["model_version"], registry["metric_label"], []
+    def add(r, slice_, metrics=("mae",)):
+        for met in metrics:
+            rows.append({"model_version": mv, "metric_label": lab, "split": "walkforward", "target": r["target"],
+                         "model_name": r["model_name"], "slice": slice_, "metric": met, "n": int(r["n"]), "value": float(r[met])})
+    for r in wf["pooled"]:
+        add(r, "all", ("mae", "rmse", "mean_actual", "mean_pred"))
+    for r in wf["per_fold"]:
+        add(r, f"fold={r['fold_month']}")
+    for r in wf["per_season"]:
+        add(r, f"season={r['season']}")
+    for r in wf["per_peak"]:
+        add(r, f"peak={r['is_peak']}")
+    for r in wf["per_volume_cohort"]:
+        add(r, f"volume_cohort={r['volume_cohort']}")
+    for target, pairs in wf["paired_day_bootstrap"].items():
+        for pair, b in pairs.items():
+            for met, val in (("mae_diff", b["mae_diff"]), ("ci95_low", b["ci95"][0]), ("ci95_high", b["ci95"][1])):
+                rows.append({"model_version": mv, "metric_label": lab, "split": "walkforward", "target": target, "model_name": pair,
+                             "slice": "paired_day_bootstrap", "metric": met, "n": int(b["n_days"]), "value": float(val)})
+    return rows
+
+
 def model_tables(preds, registry, test_report, manifest) -> dict:
     """test_predictions (row-level or aggregated) + model_metrics rows for one model_version."""
     out = {}
@@ -43,15 +85,7 @@ def model_tables(preds, registry, test_report, manifest) -> dict:
                                       "local_hour", "actual", "prediction").withColumn("granularity", F.lit("station_hour"))
                                       .withColumn("n_station_hours", F.lit(1)).collect()]
     else:   # aggregate in Spark; row-level predictions remain in HDFS gold/predictions_test
-        all_hour = (preds.groupBy(*keys, "hour_start_utc", "local_date", "local_hour")
-                    .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
-                    .withColumn("canonical_station_id", F.lit("__ALL__")).withColumn("granularity", F.lit("all_hour")))
-        st_day = (preds.groupBy(*keys, "canonical_station_id", "local_date")
-                  .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
-                  .withColumn("hour_start_utc", F.to_utc_timestamp(F.col("local_date").cast("timestamp"), "America/New_York"))
-                  .withColumn("local_hour", F.lit(None).cast("int")).withColumn("granularity", F.lit("station_day")))
-        cols = keys + ["canonical_station_id", "hour_start_utc", "local_date", "local_hour", "actual", "prediction", "granularity", "n_station_hours"]
-        out["test_predictions"] = [r.asDict() for r in all_hour.select(*cols).unionByName(st_day.select(*cols)).collect()]
+        out["test_predictions"] = [r.asDict() for r in aggregated_predictions(preds).collect()]
     mv = registry["model_version"]
     metrics = []
     for target, models in test_report["test_metrics"].items():
@@ -84,8 +118,8 @@ def model_tables(preds, registry, test_report, manifest) -> dict:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
-    ap.add_argument("--variant", choices=["f1", "f2"], default="f1",
-                    help="f2: export only the f2 model tables (metrics, test predictions) + model_variant row")
+    ap.add_argument("--variant", choices=["f1", "f2", "f3"], default="f1",
+                    help="f2/f3: export only that variant's model tables (metrics, test or walk-forward predictions) + model_variant row")
     args = ap.parse_args(argv)
     cfg = load_config()
     ns = namespace(cfg, args.mode)
@@ -187,17 +221,34 @@ def main(argv=None):
 def export_variant(spark, ns, schema, args, rid, timer):
     v = args.variant
     registry = json.loads(hdfs_read_text(spark, ns.hdfs("models", f"ACTIVE_{v}.json")))
-    test_report = json.loads(hdfs_read_text(spark, ns.hdfs("manifests/models", f"test_report_{registry['created_run_id']}.json")))
-    manifest = json.loads(hdfs_read_text(spark, ns.hdfs("models", f"experiment_manifest_{v}.json")))
-    preds = spark.read.parquet(ns.hdfs(f"gold/predictions_test_{v}"))
     mv = registry["model_version"]
-    tables = model_tables(preds, registry, test_report, manifest)
+    stream_preds = None
+    if v == "f3":   # walk-forward: metrics from the manifest, predictions aggregated and streamed (not collected at once)
+        wf = json.loads(hdfs_read_text(spark, ns.hdfs("models", "walkforward_manifest_f3.json")))
+        if wf["run_id"] != registry["walkforward_manifest_run_id"]:
+            raise SystemExit(f"ACTIVE_f3 was fit from walk-forward run {registry['walkforward_manifest_run_id']}, manifest is {wf['run_id']}")
+        tables = {"model_metrics": walkforward_metrics(registry, wf)}
+        stream_preds = aggregated_predictions(spark.read.parquet(ns.hdfs("gold/predictions_walkforward_f3"))
+                                              .withColumn("model_version", F.lit(mv)))
+    else:
+        test_report = json.loads(hdfs_read_text(spark, ns.hdfs("manifests/models", f"test_report_{registry['created_run_id']}.json")))
+        manifest = json.loads(hdfs_read_text(spark, ns.hdfs("models", f"experiment_manifest_{v}.json")))
+        preds = spark.read.parquet(ns.hdfs(f"gold/predictions_test_{v}"))
+        tables = model_tables(preds, registry, test_report, manifest)
     timer.mark("collected")
     counts = {}
     with psycopg.connect(pg_dsn()) as conn, conn.cursor() as cur:
         for t, rows in tables.items():
             cur.execute(f"DELETE FROM {schema}.{t} WHERE model_version = %s", (mv,))
             counts[t] = copy_rows(cur, f"{schema}.{t}", list(rows[0].keys()), rows) if rows else 0
+        if stream_preds is not None:
+            cur.execute(f"DELETE FROM {schema}.test_predictions WHERE model_version = %s", (mv,))
+            n = 0
+            with cur.copy(f"COPY {schema}.test_predictions ({', '.join(PRED_COLS)}) FROM STDIN") as cp:
+                for r in stream_preds.toLocalIterator(prefetchPartitions=False):
+                    cp.write_row([r[c] for c in PRED_COLS])
+                    n += 1
+            counts["test_predictions"] = n
         cur.execute(f"""INSERT INTO {schema}.model_variant (variant, model_version, registry, activated_at_utc) VALUES (%s, %s, %s, now())
                         ON CONFLICT (variant) DO UPDATE SET model_version=EXCLUDED.model_version, registry=EXCLUDED.registry,
                         activated_at_utc=now()""", (v, mv, json.dumps(registry)))

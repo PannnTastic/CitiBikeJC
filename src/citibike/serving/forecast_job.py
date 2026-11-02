@@ -56,8 +56,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
     ap.add_argument("--target-start", default=None, help="UTC hour start; default = next full hour")
-    ap.add_argument("--variant", choices=["f1", "f2"], default=os.environ.get("FORECAST_VARIANT", "f1"),
-                    help="f1 = ACTIVE.json (live model); f2 = ACTIVE_f2.json (weather+holiday model served side by side)")
+    ap.add_argument("--variant", choices=["f1", "f2", "f3"], default=os.environ.get("FORECAST_VARIANT", "f1"),
+                    help="f1 = ACTIVE.json (live model); f2/f3 = ACTIVE_<variant>.json (served side by side, live f1 untouched)")
     args = ap.parse_args(argv)
     cfg = load_config()
     ns = namespace(cfg, args.mode)
@@ -94,12 +94,20 @@ def main(argv=None):
           .select("canonical_station_id", "gbfs_station_id"))
     out = x.join(xw, "canonical_station_id", "left")
     for target_name, sel in registry["selected"].items():
+        if "station_idx_f" in sel["features"]:
+            # f3 walk-forward encoder (models/walkforward.py with_fold_station_idx): stations in the final fit keep their
+            # index, all others share the unseen bucket n_station_vals - 1
+            seen = sorted(sel.get("stations_seen") or [])
+            out = (out.withColumn("station_idx_f", F.when(F.col("canonical_station_id").isin(seen), F.col("station_idx"))
+                                                    .otherwise(F.lit(float(n_station_vals - 1))))
+                      .withMetadata("station_idx_f", {"ml_attr": {"type": "nominal", "name": "station_idx_f", "num_vals": n_station_vals}}))
         cls = RandomForestRegressionModel if sel["name"].startswith("rf") else GBTRegressionModel
         model = cls.load(sel["hdfs_path"])
         asm = VectorAssembler(inputCols=sel["features"], outputCol="features")
         out = (model.transform(asm.transform(out)).drop("features")
                .withColumn(f"pred_{target_name}", F.greatest(F.col("prediction"), F.lit(0.0))).drop("prediction"))
     rows = out.select("canonical_station_id", "gbfs_station_id", "pred_departures", "pred_arrivals").collect()
+    seen_any = {s for sel in registry["selected"].values() for s in (sel.get("stations_seen") or [])}
     with psycopg.connect(pg_dsn()) as conn, conn.cursor() as cur:
         inserted = 0
         for r in rows:
@@ -118,6 +126,7 @@ def main(argv=None):
     rep = {"run_id": rid, "mode": args.mode, "variant": args.variant, "model_version": registry["model_version"], "live_label": registry["live_label"],
            "generated_at_utc": generated_at.isoformat(), "target_start_utc": target.isoformat(), "target_local": local.isoformat(),
            "hour_of_week": how, "stations_forecast": len(rows), "inserted": inserted, "external_inputs": external or None,
+           "stations_in_unseen_bucket": sorted(r["canonical_station_id"] for r in rows if seen_any and r["canonical_station_id"] not in seen_any),
            "sum_pred_departures": sum(r["pred_departures"] for r in rows), "sum_pred_arrivals": sum(r["pred_arrivals"] for r in rows)}
     save_evidence(spark, rep, None, f"evidence/runs/{rid}/forecast_report.json")
     print(json.dumps(rep))

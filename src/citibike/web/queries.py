@@ -11,10 +11,11 @@ class DBUnavailable(RuntimeError):
     pass
 
 
-# Dashboard variant: f1 = original model (active_model), f2 = weather+holiday model (model_variant row).
+# Dashboard variant: f1 = original model (active_model); f2 = weather+holiday model, f3 = walk-forward-selected model
+# (model_variant rows).
 VARIANT = os.environ.get("MODEL_VARIANT", "f1")
-if VARIANT not in ("f1", "f2"):
-    raise ValueError(f"MODEL_VARIANT must be f1 or f2, got {VARIANT!r}")
+if VARIANT not in ("f1", "f2", "f3"):
+    raise ValueError(f"MODEL_VARIANT must be f1, f2 or f3, got {VARIANT!r}")
 
 
 def mv_sql(schema):

@@ -28,7 +28,10 @@ FRESH_S = int(os.environ.get("FRESHNESS_SECONDS", "300"))
 REFRESH_S = int(os.environ.get("REFRESH_SECONDS", "60"))
 DOW = {1: "Min", 2: "Sen", 3: "Sel", 4: "Rab", 5: "Kam", 6: "Jum", 7: "Sab"}
 MODEL_COLORS = {"actual": "#222222", "baseline": "#9e9e9e", "rf_base_c0": "#1f77b4", "rf_nmf4_c0": "#6baed6",
-                "gbt_base_c0": "#d62728", "gbt_nmf4_c0": "#ff9896"}
+                "gbt_base_c0": "#d62728", "gbt_nmf4_c0": "#ff9896",
+                # f3 walk-forward candidates
+                "f1_reference_baseline": "#9e9e9e", "seasonal_naive_lag": "#bcbd22", "gbt_f2recipe": "#d62728",
+                "gbt_f3core": "#1f77b4", "gbt_f3wx": "#9467bd", "gbt_f3wxhol": "#2ca02c"}
 
 st.set_page_config(page_title="Citi Bike Jersey City", page_icon="🚲", layout="wide")
 
@@ -87,8 +90,30 @@ else:
     status, color = f"STALE — observasi terakhir {int(obs_age // 60)} menit lalu (> {FRESH_S // 60} menit)", "orange"
 
 VARIANT = Q.VARIANT
+EVAL_SPLIT = "walkforward" if VARIANT == "f3" else "test"            # split shown in the Model Evaluation tab
+BASELINE = "f1_reference_baseline" if VARIANT == "f3" else "baseline"
 st.title("🚲 Citi Bike Jersey City — Trip Flow Forecasting & Real-Time Station Monitoring"
-         + (" · Model f2 (+ cuaca & hari libur)" if VARIANT == "f2" else ""))
+         + {"f2": " · Model f2 (+ cuaca & hari libur)", "f3": " · Model f3 (walk-forward bulanan)"}.get(VARIANT, ""))
+if VARIANT == "f3":
+    st.info("Dashboard varian **f3**: model dipilih dengan **walk-forward validation bulanan** (12 fold, Okt 2025 – Sep 2026, "
+            "expanding window) lalu di-fit ulang pada semua bulan s/d Sep 2026. Fitur: pola stasiun f1 + **cuaca per jam** "
+            "(prakiraan Open-Meteo saat forecast dibuat). Status stasiun live identik dengan dashboard f1; yang berbeda hanya "
+            "model forecast, daftar prioritas, dan tab Model Evaluation. Fold Apr–Sep 2026 berlabel post-hoc (bulan test f1); "
+            "holdout baru = arsip Okt 2026 ke atas.")
+    try:   # honest headline from the walk-forward metrics: selected model vs the f1 reference-profile baseline
+        _m = cached("metrics")
+        _t = _m[(_m["split"] == "walkforward") & (_m["slice"] == "all") & (_m["metric"] == "mae") & (_m["target"] == "departures")]
+        _sel = (reg.get("selected") or {}).get("departures", {}).get("name")
+        _v = dict(zip(_t["model_name"], _t["value"]))
+        if _sel in _v and BASELINE in _v:
+            _d = _v[_sel] - _v[BASELINE]
+            (st.success if _d < 0 else st.warning)(
+                f"Walk-forward 12 fold (keberangkatan): model terpilih `{_sel}` MAE {_v[_sel]:.3f} vs baseline profil f1 "
+                f"{_v[BASELINE]:.3f} ({_d:+.3f}, {_d / _v[BASELINE]:+.1%}). Ini evaluasi per bulan dengan model yang di-fit ulang "
+                "tiap bulan, berbeda dari test beku f1/f2; belum ada holdout baru untuk model final.")
+    except Q.DBUnavailable:
+        pass
+    st.sidebar.caption("Weather data by Open-Meteo.com (CC BY 4.0).")
 if VARIANT == "f2":
     st.info("Dashboard varian **f2**: forecast memakai model dengan fitur tambahan **cuaca per jam** (prakiraan Open-Meteo "
             "yang diambil saat forecast dibuat) dan **hari libur federal AS**. Status stasiun live identik dengan dashboard "
@@ -111,7 +136,8 @@ if VARIANT == "f2":
         pass
     st.sidebar.caption("Weather data by Open-Meteo.com (CC BY 4.0).")
 elif VARIANT == "f1" and MODE == "jc_full":
-    st.caption("Varian f1 (tanpa cuaca). Varian dengan cuaca & hari libur tersedia di dashboard f2.")
+    st.caption("Varian f1 (tanpa cuaca). Varian dengan cuaca & hari libur tersedia di dashboard f2; "
+               "model hasil walk-forward bulanan di dashboard f3.")
 c1, c2, c3, c4 = st.columns([1.2, 1.4, 1.6, 1.8])
 c1.markdown(f"**Cakupan:** Jersey City only  \n**Mode:** `{MODE}`")
 ref_iv = reg.get("reference_interval_local") or ["—"]
@@ -383,30 +409,57 @@ with tab3:
     tbl = allm.pivot_table(index="model_name", columns=["split", "metric"], values="value")
     tbl.columns = [f"{s} {m.upper()}" for s, m in tbl.columns]
     st.dataframe(tbl.round(4).astype(object).where(tbl.notna(), "—"), use_container_width=True)
-    fams = ("RF/GBT × {f1-kontrol, +libur, +cuaca, +cuaca+libur}" if VARIANT == "f2" else "RF, RF+NMF, GBT, GBT+NMF")
-    st.caption(f"Semua kandidat dinilai di validation; hanya baseline dan kandidat terbaik per keluarga ({fams}) "
-               "yang di-refit dan diuji pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
+    if VARIANT == "f3":
+        st.caption("Walk-forward bulanan: untuk tiap bulan uji m (Okt 2025 … Sep 2026) setiap kandidat di-fit pada semua bulan < m "
+                   "lalu memprediksi bulan m; MAE/RMSE di atas adalah gabungan 12 bulan. MEAN_ACTUAL vs MEAN_PRED menunjukkan bias. "
+                   "Kandidat: f1_reference_baseline (profil historis f1), seasonal_naive_lag (rata-rata bulan m-4..m-2), "
+                   "gbt_f2recipe (fitur f1 + cuaca), gbt_f3core (lag + umur stasiun + jumlah stasiun + musim), "
+                   "gbt_f3wx (+ cuaca), gbt_f3wxhol (+ cuaca + hari libur). Aturan pilih: MAE gabungan terendah.")
+    else:
+        fams = ("RF/GBT × {f1-kontrol, +libur, +cuaca, +cuaca+libur}" if VARIANT == "f2" else "RF, RF+NMF, GBT, GBT+NMF")
+        st.caption(f"Semua kandidat dinilai di validation; hanya baseline dan kandidat terbaik per keluarga ({fams}) "
+                   "yang di-refit dan diuji pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
     if VARIANT == "f2":
         st.caption("Nama kandidat f2: base = fitur f1 (kontrol), base_hol = + hari libur, base_wx = + cuaca, base_wxhol = + keduanya.")
-    test_mae = allm[(allm["split"] == "test") & (allm["metric"] == "mae")].sort_values("value")
+    eval_name = "walk-forward" if VARIANT == "f3" else "test"
+    test_mae = allm[(allm["split"] == EVAL_SPLIT) & (allm["metric"] == "mae")].sort_values("value")
     fbm = px.bar(test_mae, x="model_name", y="value", color="model_name", color_discrete_map={m: model_color(m) for m in test_mae["model_name"]}, height=320,
                  labels={"value": "MAE (perjalanan per station-hour)", "model_name": "model"})
-    fbm.update_layout(title=f"MAE test per model — {tgt}", showlegend=False, margin=dict(t=40))
+    fbm.update_layout(title=f"MAE {eval_name} per model — {tgt}", showlegend=False, margin=dict(t=40))
     st.plotly_chart(fbm, use_container_width=True)
     best = test_mae.iloc[0]
-    base = test_mae[test_mae["model_name"] == "baseline"]
+    base = test_mae[test_mae["model_name"] == BASELINE]
     if len(base):
-        st.caption(f"Insight: MAE test terendah {best['model_name']} = {best['value']:.3f}; baseline profil referensi = "
+        st.caption(f"Insight: MAE {eval_name} terendah {best['model_name']} = {best['value']:.3f}; baseline profil referensi = "
                    f"{base['value'].iloc[0]:.3f} (selisih {best['value'] - base['value'].iloc[0]:+.3f}).")
 
+    if VARIANT == "f3":
+        pf = mt[(mt["target"] == tgt) & (mt["split"] == "walkforward") & mt["slice"].str.startswith("fold=") & (mt["metric"] == "mae")].copy()
+        if not pf.empty:
+            pf["bulan"] = pf["slice"].str.slice(5)
+            ff = go.Figure()
+            for mname, g in pf.sort_values("bulan").groupby("model_name"):
+                ff.add_trace(go.Scatter(x=g["bulan"], y=g["value"], mode="lines+markers", name=mname, line=dict(color=model_color(mname))))
+            months = sorted(pf["bulan"].unique())
+            post = [i for i, b in enumerate(months) if "2026-04" <= b <= "2026-09"]
+            if post:   # category axis: shade by position so the band covers whole months
+                ff.add_vrect(x0=post[0] - 0.5, x1=post[-1] + 0.5, fillcolor="#999999", opacity=0.12, line_width=0,
+                             annotation_text="post-hoc (bulan test f1)", annotation_position="top left")
+            ff.update_layout(title=f"MAE per bulan uji (fold walk-forward) — {tgt}", xaxis_title="bulan uji", yaxis_title="MAE",
+                             xaxis=dict(type="category", categoryorder="array", categoryarray=months), height=360, margin=dict(t=40))
+            st.plotly_chart(ff, use_container_width=True)
+            st.caption("Tiap titik = MAE satu bulan yang diprediksi oleh model yang hanya melihat bulan-bulan sebelumnya. "
+                       "Lonjakan Des 2025: jaringan baru bertambah dari 53 ke 77 stasiun (Agu–Des 2025) dan musim dingin.")
+
     models = sorted(allm["model_name"].unique())
-    pick = st.multiselect("Model pada grafik", models, default=[m for m in models if m in ("baseline",) or m.startswith("gbt_base")])
+    default_pick = ((BASELINE, "gbt_f2recipe") if VARIANT == "f3" else ("baseline",))
+    pick = st.multiselect("Model pada grafik", models, default=[m for m in models if m in default_pick or m.startswith("gbt_base")])
     ds3 = cached("dim_station")
     st_pick = st.selectbox("Stasiun (opsional)", ["(agregat semua stasiun)"] + sorted(ds3["canonical_station_id"]), key="s3",
                            format_func=lambda s: s if s.startswith("(") else f"{dict(zip(ds3['canonical_station_id'], ds3['station_name'])).get(s, s)} ({s})")
-    ser = cached("test_series", tgt, pick or ["baseline"], None if st_pick.startswith("(") else st_pick)
+    ser = cached("test_series", tgt, pick or [BASELINE], None if st_pick.startswith("(") else st_pick)
     if ser.empty:
-        st.info("Tidak ada prediksi test untuk pilihan ini.")
+        st.info(f"Tidak ada prediksi {eval_name} untuk pilihan ini.")
     else:
         ser["t"] = pd.to_datetime(ser["hour_start_utc"], utc=True).dt.tz_convert(TZ)
         fl = go.Figure()
@@ -416,20 +469,22 @@ with tab3:
             fl.add_trace(go.Scatter(x=g["t"], y=g["prediction"], name=mname, line=dict(color=model_color(mname), dash="dot")))
         daily = (ser["granularity"] == "station_day").any()
         unit = "perjalanan per hari lokal" if daily else "perjalanan per jam"
-        fl.update_layout(title=f"Aktual vs prediksi pada periode test — {tgt} ({'jumlah semua stasiun' if st_pick.startswith('(') else st_pick})",
+        fl.update_layout(title=f"Aktual vs prediksi pada periode {eval_name} — {tgt} ({'jumlah semua stasiun' if st_pick.startswith('(') else st_pick})",
                          xaxis_title=f"{'Tanggal' if daily else 'Jam'} ({TZ})", yaxis_title=unit, height=380, margin=dict(t=40))
         if daily:
-            st.caption("Mode besar: per stasiun disajikan sebagai jumlah harian (prediksi per jam lengkap tersimpan di HDFS gold/predictions_test).")
+            st.caption("Mode besar: per stasiun disajikan sebagai jumlah harian (prediksi per jam lengkap tersimpan di HDFS "
+                       + ("gold/predictions_walkforward_f3)." if VARIANT == "f3" else "gold/predictions_test)."))
         st.plotly_chart(fl, use_container_width=True)
         st.caption("Aktual = perjalanan tercatat dari data historis (bukan GBFS). Jam dengan label tidak lengkap (mis. ekor arsip) tidak dievaluasi.")
 
-    st.subheader(("Ablation cuaca/hari libur" if VARIANT == "f2" else "Ablation NMF") + " & perbandingan model (paired day bootstrap, CI 95%)")
+    st.subheader({"f2": "Ablation cuaca/hari libur", "f3": "Ablation fitur f3"}.get(VARIANT, "Ablation NMF")
+                 + " & perbandingan model (paired day bootstrap, CI 95%)")
     bt = mt[(mt["target"] == tgt) & (mt["slice"] == "paired_day_bootstrap")].pivot_table(index=["model_name", "n"], columns="metric", values="value").reset_index()
     if not bt.empty:
         bt = bt.rename(columns={"model_name": "perbandingan (A − B)", "n": "hari", "mae_diff": "selisih MAE", "ci95_low": "CI low", "ci95_high": "CI high"})
         st.dataframe(bt.round(4), hide_index=True, use_container_width=True)
         st.caption("Selisih MAE negatif = A lebih baik. CI yang mencakup 0 berarti tidak ada bukti perbedaan pada sampel ini.")
-    sl = mt[(mt["target"] == tgt) & (mt["split"] == "test") & mt["slice"].str.contains("=")]
+    sl = mt[(mt["target"] == tgt) & (mt["split"] == EVAL_SPLIT) & mt["slice"].str.contains("=") & (mt["metric"] == "mae")]
     if not sl.empty:
         st.subheader("MAE per irisan (slice)")
         st.dataframe(sl.pivot_table(index="slice", columns="model_name", values="value").round(3), use_container_width=True)

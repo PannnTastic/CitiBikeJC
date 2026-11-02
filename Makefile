@@ -6,7 +6,7 @@ ENVSH := source $$HOME/citibike/env.sh
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
-.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2 export-serving-f2 apps-up-f2 apps-stop-f2 features-f3 walkforward-f3 final-f3
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2 export-serving-f2 apps-up-f2 apps-stop-f2 features-f3 walkforward-f3 final-f3 export-serving-f3 apps-up-f3 apps-stop-f3
 
 init-env:          ## create infra/.env with random passwords (never printed)
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
@@ -83,6 +83,12 @@ walkforward-f3:    ## f3: monthly walk-forward, one fresh Spark process per fold
 	@$(LOG) walkforward_summary_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage summarize'
 final-f3:          ## f3: refit the walk-forward-selected recipe on all months -> models/ACTIVE_f3.json (live f1 untouched)
 	@$(LOG) final_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage final'
+export-serving-f3: ## f3: walk-forward metrics + aggregated walk-forward predictions + model_variant row -> PostgreSQL
+	@$(LOG) export_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/serving/export_serving.py --mode $(MODE) --variant f3'
+apps-up-f3:        ## f3: start the side-by-side f3 forecaster (HH:08) + dashboard (web port 18504)
+	@$(LOG) apps_up_f3_$(MODE) bash -c '$(DCA) --profile f3 up -d forecaster-f3 web-f3 && $(DCA) --profile f3 ps'
+apps-stop-f3:
+	@$(LOG) apps_stop_f3_$(MODE) bash -c '$(DCA) --profile f3 stop forecaster-f3 web-f3'
 
 # ---- per-mode application stack (collector, streaming, web)
 WEB_PORT_jc_smoke := 18501

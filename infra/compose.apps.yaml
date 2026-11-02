@@ -131,6 +131,53 @@ services:
     logging: *logging
     networks: [citibike]
 
+  # ---- f3 variant (profile f3; `make apps-up-f3`): walk-forward-selected model (ACTIVE_f3.json), issued at HH:08 so it
+  # does not peak together with the f1/f2 forecasters at HH:05; third dashboard on port 18504.
+  forecaster-f3:
+    image: citibike/spark:3.5.9-j17
+    entrypoint: ["/opt/project/scripts/container/forecast_loop.sh"]
+    profiles: ["f3"]
+    environment:
+      CITIBIKE_MODE: ${CITIBIKE_MODE}
+      FORECAST_VARIANT: f3
+      FORECAST_OFFSET_S: "480"
+      HADOOP_USER_NAME: citibike
+      PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:?}
+      SPARK_DRIVER_MEMORY: 768m
+      SPARK_EXECUTOR_MEMORY: 1g
+      SPARK_EXECUTOR_CORES: "1"
+      SPARK_CORES_MAX: "1"
+    volumes:
+      - "${PROJECT_DIR}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+      - "${PROJECT_DIR}/scripts:/opt/project/scripts:ro"
+      - "${PROJECT_DIR}/evidence:/opt/project/evidence"
+    mem_limit: 1400m
+    restart: unless-stopped
+    logging: *logging
+    networks: [citibike]
+
+  web-f3:
+    image: citibike/app:py3.12
+    profiles: ["f3"]
+    command: ["streamlit", "run", "/opt/project/src/citibike/web/app.py", "--server.port", "8501",
+              "--server.address", "0.0.0.0", "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    environment:
+      CITIBIKE_MODE: ${CITIBIKE_MODE}
+      MODEL_VARIANT: f3
+      PG_HOST: postgres
+      PG_WEB_PASSWORD: ${PG_WEB_PASSWORD:?}
+      FRESHNESS_SECONDS: "300"
+    volumes:
+      - "${PROJECT_DIR}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+    ports:
+      - "127.0.0.1:${WEB_PORT_F3:-18504}:8501"   # loopback only (annarbor); no public exposure
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *logging
+    networks: [citibike]
+
 volumes:
   collector-state: {}
 
