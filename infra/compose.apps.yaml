@@ -85,6 +85,52 @@ services:
     logging: *logging
     networks: [citibike]
 
+  # ---- f2 variant served side by side (profile f2; started with `make apps-up-f2`): its own hourly forecaster
+  # (ACTIVE_f2.json, Open-Meteo forecast at issue time) and a second dashboard reading the f2 model_version.
+  forecaster-f2:
+    image: citibike/spark:3.5.9-j17
+    entrypoint: ["/opt/project/scripts/container/forecast_loop.sh"]
+    profiles: ["f2"]
+    environment:
+      CITIBIKE_MODE: ${CITIBIKE_MODE}
+      FORECAST_VARIANT: f2
+      HADOOP_USER_NAME: citibike
+      PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:?}
+      SPARK_DRIVER_MEMORY: 768m
+      SPARK_EXECUTOR_MEMORY: 1g
+      SPARK_EXECUTOR_CORES: "1"
+      SPARK_CORES_MAX: "1"
+    volumes:
+      - "${PROJECT_DIR}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+      - "${PROJECT_DIR}/scripts:/opt/project/scripts:ro"
+      - "${PROJECT_DIR}/evidence:/opt/project/evidence"
+    mem_limit: 1400m
+    restart: unless-stopped
+    logging: *logging
+    networks: [citibike]
+
+  web-f2:
+    image: citibike/app:py3.12
+    profiles: ["f2"]
+    command: ["streamlit", "run", "/opt/project/src/citibike/web/app.py", "--server.port", "8501",
+              "--server.address", "0.0.0.0", "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    environment:
+      CITIBIKE_MODE: ${CITIBIKE_MODE}
+      MODEL_VARIANT: f2
+      PG_HOST: postgres
+      PG_WEB_PASSWORD: ${PG_WEB_PASSWORD:?}
+      FRESHNESS_SECONDS: "300"
+    volumes:
+      - "${PROJECT_DIR}/src:/opt/project/src:ro"
+      - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
+    ports:
+      - "127.0.0.1:${WEB_PORT_F2:-18503}:8501"   # loopback only (annarbor); no public exposure
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *logging
+    networks: [citibike]
+
 volumes:
   collector-state: {}
 

@@ -36,10 +36,11 @@ st.set_page_config(page_title="Citi Bike Jersey City", page_icon="🚲", layout=
 def model_color(name: str):
     if name in MODEL_COLORS:
         return MODEL_COLORS[name]
+    ext = ("_wx" in name) or ("_hol" in name)        # f2 weather/holiday candidates
     if name.startswith("rf_"):
-        return "#6baed6" if "nmf" in name else "#1f77b4"
+        return "#2ca02c" if ext and "wxhol" in name else "#98df8a" if ext else "#6baed6" if "nmf" in name else "#1f77b4"
     if name.startswith("gbt_"):
-        return "#ff9896" if "nmf" in name else "#d62728"
+        return "#9467bd" if ext and "wxhol" in name else "#c5b0d5" if ext else "#ff9896" if "nmf" in name else "#d62728"
     return "#9e9e9e"
 
 
@@ -85,7 +86,17 @@ elif obs_age <= FRESH_S:
 else:
     status, color = f"STALE — observasi terakhir {int(obs_age // 60)} menit lalu (> {FRESH_S // 60} menit)", "orange"
 
-st.title("🚲 Citi Bike Jersey City — Trip Flow Forecasting & Real-Time Station Monitoring")
+VARIANT = Q.VARIANT
+st.title("🚲 Citi Bike Jersey City — Trip Flow Forecasting & Real-Time Station Monitoring"
+         + (" · Model f2 (+ cuaca & hari libur)" if VARIANT == "f2" else ""))
+if VARIANT == "f2":
+    st.info("Dashboard varian **f2**: forecast memakai model dengan fitur tambahan **cuaca per jam** (prakiraan Open-Meteo "
+            "yang diambil saat forecast dibuat) dan **hari libur federal AS**. Status stasiun live identik dengan dashboard "
+            "f1; yang berbeda hanya model forecast, daftar prioritas, dan tab Model Evaluation. Metrik test f2 berlabel "
+            "POST_HOC karena bulan test sudah pernah dibuka untuk f1.")
+    st.sidebar.caption("Weather data by Open-Meteo.com (CC BY 4.0).")
+elif VARIANT == "f1" and MODE == "jc_full":
+    st.caption("Varian f1 (tanpa cuaca). Varian dengan cuaca & hari libur tersedia di dashboard f2.")
 c1, c2, c3, c4 = st.columns([1.2, 1.4, 1.6, 1.8])
 c1.markdown(f"**Cakupan:** Jersey City only  \n**Mode:** `{MODE}`")
 ref_iv = reg.get("reference_interval_local") or ["—"]
@@ -357,8 +368,11 @@ with tab3:
     tbl = allm.pivot_table(index="model_name", columns=["split", "metric"], values="value")
     tbl.columns = [f"{s} {m.upper()}" for s, m in tbl.columns]
     st.dataframe(tbl.round(4).astype(object).where(tbl.notna(), "—"), use_container_width=True)
-    st.caption("Semua kandidat dinilai di validation; hanya baseline dan kandidat terbaik per keluarga (RF, RF+NMF, GBT, GBT+NMF) "
-               "yang di-refit dan diuji SEKALI pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
+    fams = ("RF/GBT × {f1-kontrol, +libur, +cuaca, +cuaca+libur}" if VARIANT == "f2" else "RF, RF+NMF, GBT, GBT+NMF")
+    st.caption(f"Semua kandidat dinilai di validation; hanya baseline dan kandidat terbaik per keluarga ({fams}) "
+               "yang di-refit dan diuji pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
+    if VARIANT == "f2":
+        st.caption("Nama kandidat f2: base = fitur f1 (kontrol), base_hol = + hari libur, base_wx = + cuaca, base_wxhol = + keduanya.")
     test_mae = allm[(allm["split"] == "test") & (allm["metric"] == "mae")].sort_values("value")
     fbm = px.bar(test_mae, x="model_name", y="value", color="model_name", color_discrete_map={m: model_color(m) for m in test_mae["model_name"]}, height=320,
                  labels={"value": "MAE (perjalanan per station-hour)", "model_name": "model"})
@@ -394,7 +408,7 @@ with tab3:
         st.plotly_chart(fl, use_container_width=True)
         st.caption("Aktual = perjalanan tercatat dari data historis (bukan GBFS). Jam dengan label tidak lengkap (mis. ekor arsip) tidak dievaluasi.")
 
-    st.subheader("Ablation NMF & perbandingan model (paired day bootstrap, CI 95%)")
+    st.subheader(("Ablation cuaca/hari libur" if VARIANT == "f2" else "Ablation NMF") + " & perbandingan model (paired day bootstrap, CI 95%)")
     bt = mt[(mt["target"] == tgt) & (mt["slice"] == "paired_day_bootstrap")].pivot_table(index=["model_name", "n"], columns="metric", values="value").reset_index()
     if not bt.empty:
         bt = bt.rename(columns={"model_name": "perbandingan (A − B)", "n": "hari", "mae_diff": "selisih MAE", "ci95_low": "CI low", "ci95_high": "CI high"})

@@ -308,6 +308,8 @@ def main(argv=None):
     hdfs_write_text(spark, f"{mdir}/registry.json", json.dumps(registry, indent=2))
     if fv == "f1" or args.activate:
         hdfs_write_text(spark, ns.hdfs("models", "ACTIVE.json"), json.dumps(registry, indent=2))
+    if fv != "f1":   # variant pointer for the side-by-side f2 forecaster/dashboard (never replaces ACTIVE by itself)
+        hdfs_write_text(spark, ns.hdfs("models", f"ACTIVE_{fv}.json"), json.dumps(registry, indent=2))
     manifest["test_evaluated"] = True
     manifest["test_run_id"] = rid
     hdfs_write_text(spark, manifest_path, json.dumps(manifest, indent=2, default=str))

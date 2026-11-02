@@ -33,9 +33,59 @@ def copy_rows(cur, table, cols, rows):
     return len(rows)
 
 
+def model_tables(preds, registry, test_report, manifest) -> dict:
+    """test_predictions (row-level or aggregated) + model_metrics rows for one model_version."""
+    out = {}
+    n_pred_rows = preds.count()
+    keys = ["model_version", "target", "model_name"]
+    if n_pred_rows <= ROW_LEVEL_LIMIT:
+        out["test_predictions"] = [r.asDict() for r in preds.select(*keys, "canonical_station_id", "hour_start_utc", "local_date",
+                                      "local_hour", "actual", "prediction").withColumn("granularity", F.lit("station_hour"))
+                                      .withColumn("n_station_hours", F.lit(1)).collect()]
+    else:   # aggregate in Spark; row-level predictions remain in HDFS gold/predictions_test
+        all_hour = (preds.groupBy(*keys, "hour_start_utc", "local_date", "local_hour")
+                    .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
+                    .withColumn("canonical_station_id", F.lit("__ALL__")).withColumn("granularity", F.lit("all_hour")))
+        st_day = (preds.groupBy(*keys, "canonical_station_id", "local_date")
+                  .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
+                  .withColumn("hour_start_utc", F.to_utc_timestamp(F.col("local_date").cast("timestamp"), "America/New_York"))
+                  .withColumn("local_hour", F.lit(None).cast("int")).withColumn("granularity", F.lit("station_day")))
+        cols = keys + ["canonical_station_id", "hour_start_utc", "local_date", "local_hour", "actual", "prediction", "granularity", "n_station_hours"]
+        out["test_predictions"] = [r.asDict() for r in all_hour.select(*cols).unionByName(st_day.select(*cols)).collect()]
+    mv = registry["model_version"]
+    metrics = []
+    for target, models in test_report["test_metrics"].items():
+        for name, m in models.items():
+            for met in ("mae", "rmse"):
+                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
+                                "model_name": name, "slice": "all", "metric": met, "n": int(m["n"]), "value": m[met]})
+        for name, v in test_report["slices"][target]["macro_station_mae"].items():
+            metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
+                            "model_name": name, "slice": "macro_station", "metric": "mae", "n": None, "value": v})
+        for grp in [g for g in ("peak", "weekend", "volume_cohort", "station_known", "holiday", "wet_hour") if g in test_report["slices"][target]]:
+            for key, v in test_report["slices"][target][grp].items():
+                name, val = key.split("|", 1)
+                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
+                                "model_name": name, "slice": f"{grp}={val}", "metric": "mae", "n": v["n"], "value": v["mae"]})
+    for target, rs in manifest["results"].items():
+        for r in rs:
+            for met in ("mae", "rmse"):
+                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "validation", "target": target,
+                                "model_name": r["name"], "slice": "all", "metric": met, "n": int(r["validation"]["n"]), "value": r["validation"][met]})
+    for target, pairs in test_report["paired_day_bootstrap"].items():
+        for pair, b in pairs.items():
+            for met, val in (("mae_diff", b["mae_diff"]), ("ci95_low", b["ci95"][0]), ("ci95_high", b["ci95"][1])):
+                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
+                                "model_name": pair, "slice": "paired_day_bootstrap", "metric": met, "n": b["n_days"], "value": val})
+    out["model_metrics"] = metrics
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
+    ap.add_argument("--variant", choices=["f1", "f2"], default="f1",
+                    help="f2: export only the f2 model tables (metrics, test predictions) + model_variant row")
     args = ap.parse_args(argv)
     cfg = load_config()
     ns = namespace(cfg, args.mode)
@@ -44,6 +94,8 @@ def main(argv=None):
     spark = get_spark(f"citibike_export_{args.mode}")
     timer = Timer()
 
+    if args.variant != "f1":
+        return export_variant(spark, ns, schema, args, rid, timer)
     feat = spark.read.parquet(ns.hdfs("gold/features"))
     covered = feat.filter("coverage_status = 'covered'")
     xw = spark.read.parquet(ns.hdfs("silver/stations/crosswalk")).filter("scope = 'jersey_city'")
@@ -82,48 +134,7 @@ def main(argv=None):
         "od_hour_profile": [r.asDict() for r in odp.collect()],
         "boundary_cohorts": [r.asDict() for r in coh.collect()],
     }
-    n_pred_rows = preds.count()
-    keys = ["model_version", "target", "model_name"]
-    if n_pred_rows <= ROW_LEVEL_LIMIT:
-        tables["test_predictions"] = [r.asDict() for r in preds.select(*keys, "canonical_station_id", "hour_start_utc", "local_date",
-                                      "local_hour", "actual", "prediction").withColumn("granularity", F.lit("station_hour"))
-                                      .withColumn("n_station_hours", F.lit(1)).collect()]
-    else:   # aggregate in Spark; row-level predictions remain in HDFS gold/predictions_test
-        all_hour = (preds.groupBy(*keys, "hour_start_utc", "local_date", "local_hour")
-                    .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
-                    .withColumn("canonical_station_id", F.lit("__ALL__")).withColumn("granularity", F.lit("all_hour")))
-        st_day = (preds.groupBy(*keys, "canonical_station_id", "local_date")
-                  .agg(F.sum("actual").alias("actual"), F.sum("prediction").alias("prediction"), F.count(F.lit(1)).alias("n_station_hours"))
-                  .withColumn("hour_start_utc", F.to_utc_timestamp(F.col("local_date").cast("timestamp"), "America/New_York"))
-                  .withColumn("local_hour", F.lit(None).cast("int")).withColumn("granularity", F.lit("station_day")))
-        cols = keys + ["canonical_station_id", "hour_start_utc", "local_date", "local_hour", "actual", "prediction", "granularity", "n_station_hours"]
-        tables["test_predictions"] = [r.asDict() for r in all_hour.select(*cols).unionByName(st_day.select(*cols)).collect()]
-    mv = registry["model_version"]
-    metrics = []
-    for target, models in test_report["test_metrics"].items():
-        for name, m in models.items():
-            for met in ("mae", "rmse"):
-                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
-                                "model_name": name, "slice": "all", "metric": met, "n": int(m["n"]), "value": m[met]})
-        for name, v in test_report["slices"][target]["macro_station_mae"].items():
-            metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
-                            "model_name": name, "slice": "macro_station", "metric": "mae", "n": None, "value": v})
-        for grp in ("peak", "weekend", "volume_cohort", "station_known"):
-            for key, v in test_report["slices"][target][grp].items():
-                name, val = key.split("|", 1)
-                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
-                                "model_name": name, "slice": f"{grp}={val}", "metric": "mae", "n": v["n"], "value": v["mae"]})
-    for target, rs in manifest["results"].items():
-        for r in rs:
-            for met in ("mae", "rmse"):
-                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "validation", "target": target,
-                                "model_name": r["name"], "slice": "all", "metric": met, "n": int(r["validation"]["n"]), "value": r["validation"][met]})
-    for target, pairs in test_report["paired_day_bootstrap"].items():
-        for pair, b in pairs.items():
-            for met, val in (("mae_diff", b["mae_diff"]), ("ci95_low", b["ci95"][0]), ("ci95_high", b["ci95"][1])):
-                metrics.append({"model_version": mv, "metric_label": registry["metric_label"], "split": "test", "target": target,
-                                "model_name": pair, "slice": "paired_day_bootstrap", "metric": met, "n": b["n_days"], "value": val})
-    tables["model_metrics"] = metrics
+    tables |= model_tables(preds, registry, test_report, manifest)
     nmf_rows, edge_rows = [], []
     for k in contract["nmf_features"]:
         W = json.loads(hdfs_read_text(spark, ns.hdfs("models", registry["nmf_version"], f"k{k}_W.json")))
@@ -143,7 +154,11 @@ def main(argv=None):
     counts = {}
     with psycopg.connect(pg_dsn()) as conn, conn.cursor() as cur:
         for t, rows in tables.items():
-            cur.execute(f"DELETE FROM {schema}.{t}")
+            if t in ("model_metrics", "test_predictions"):     # keep rows of served variants (e.g. f2)
+                cur.execute(f"DELETE FROM {schema}.{t} WHERE model_version NOT IN "
+                            f"(SELECT model_version FROM {schema}.model_variant WHERE variant <> 'f1')")
+            else:
+                cur.execute(f"DELETE FROM {schema}.{t}")
             counts[t] = copy_rows(cur, f"{schema}.{t}", list(rows[0].keys()), rows) if rows else 0
         cur.execute(f"""INSERT INTO {schema}.active_model (singleton, model_version, registry, activated_at_utc) VALUES (true, %s, %s, now())
                         ON CONFLICT (singleton) DO UPDATE SET model_version=EXCLUDED.model_version, registry=EXCLUDED.registry, activated_at_utc=now()""",
@@ -166,6 +181,37 @@ def main(argv=None):
     print(json.dumps(report, default=str))
     spark.stop()
     if not lineage["match"]:
+        sys.exit(7)
+
+
+def export_variant(spark, ns, schema, args, rid, timer):
+    v = args.variant
+    registry = json.loads(hdfs_read_text(spark, ns.hdfs("models", f"ACTIVE_{v}.json")))
+    test_report = json.loads(hdfs_read_text(spark, ns.hdfs("manifests/models", f"test_report_{registry['created_run_id']}.json")))
+    manifest = json.loads(hdfs_read_text(spark, ns.hdfs("models", f"experiment_manifest_{v}.json")))
+    preds = spark.read.parquet(ns.hdfs(f"gold/predictions_test_{v}"))
+    mv = registry["model_version"]
+    tables = model_tables(preds, registry, test_report, manifest)
+    timer.mark("collected")
+    counts = {}
+    with psycopg.connect(pg_dsn()) as conn, conn.cursor() as cur:
+        for t, rows in tables.items():
+            cur.execute(f"DELETE FROM {schema}.{t} WHERE model_version = %s", (mv,))
+            counts[t] = copy_rows(cur, f"{schema}.{t}", list(rows[0].keys()), rows) if rows else 0
+        cur.execute(f"""INSERT INTO {schema}.model_variant (variant, model_version, registry, activated_at_utc) VALUES (%s, %s, %s, now())
+                        ON CONFLICT (variant) DO UPDATE SET model_version=EXCLUDED.model_version, registry=EXCLUDED.registry,
+                        activated_at_utc=now()""", (v, mv, json.dumps(registry)))
+        cur.execute(f"SELECT count(*) FROM {schema}.model_metrics WHERE model_version = %s", (mv,))
+        n_pg = cur.fetchone()[0]
+        conn.commit()
+    timer.mark("loaded")
+    report = {"run_id": rid, "mode": args.mode, "step": f"export_variant_{v}", "schema": schema, "model_version": mv,
+              "row_counts": counts, "pg_model_metrics_rows": n_pg, "check_rows_match": n_pg == counts.get("model_metrics"),
+              "timing_s": timer.marks}
+    save_evidence(spark, report, ns.hdfs("manifests/serving", f"export_{rid}.json"), f"evidence/runs/{rid}/export_report.json")
+    print(json.dumps(report, default=str))
+    spark.stop()
+    if not report["check_rows_match"]:
         sys.exit(7)
 
 

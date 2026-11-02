@@ -11,6 +11,19 @@ class DBUnavailable(RuntimeError):
     pass
 
 
+# Dashboard variant: f1 = original model (active_model), f2 = weather+holiday model (model_variant row).
+VARIANT = os.environ.get("MODEL_VARIANT", "f1")
+if VARIANT not in ("f1", "f2"):
+    raise ValueError(f"MODEL_VARIANT must be f1 or f2, got {VARIANT!r}")
+
+
+def mv_sql(schema):
+    """SQL scalar subquery: model_version shown by this dashboard variant (whitelisted, no user input)."""
+    if VARIANT == "f1":
+        return f"(SELECT model_version FROM {schema}.active_model)"
+    return f"(SELECT model_version FROM {schema}.model_variant WHERE variant = '{VARIANT}')"
+
+
 def dsn() -> str:
     return (f"host={os.environ.get('PG_HOST', 'postgres')} port=5432 dbname=citibike user=citibike_web "
             f"password={os.environ['PG_WEB_PASSWORD']} connect_timeout=5")
@@ -33,7 +46,7 @@ def latest(schema):
                  LEFT JOIN LATERAL (
                      SELECT * FROM {schema}.forecast f
                      WHERE f.gbfs_station_id = l.station_id AND f.target_end_utc > now()
-                       AND f.model_version = (SELECT model_version FROM {schema}.active_model)
+                       AND f.model_version = {mv_sql(schema)}
                      ORDER BY f.target_start_utc DESC LIMIT 1) f ON true""")
 
 
@@ -42,12 +55,14 @@ def collector_last(schema):
 
 
 def active_model(schema):
-    return q(f"SELECT model_version, registry, activated_at_utc FROM {schema}.active_model")
+    if VARIANT == "f1":
+        return q(f"SELECT model_version, registry, activated_at_utc FROM {schema}.active_model")
+    return q(f"SELECT model_version, registry, activated_at_utc FROM {schema}.model_variant WHERE variant = %s", (VARIANT,))
 
 
 def next_forecast_run(schema):
     return q(f"""SELECT target_start_utc, generated_at_utc, n_rows, model_version, status FROM {schema}.forecast_runs
-                 WHERE target_start_utc + interval '1 hour' > now() AND n_rows > 0
+                 WHERE target_start_utc + interval '1 hour' > now() AND n_rows > 0 AND model_version = {mv_sql(schema)}
                  ORDER BY target_start_utc DESC, generated_at_utc ASC LIMIT 1""")
 
 
@@ -91,18 +106,18 @@ def cohorts(schema):
 
 
 def metrics(schema):
-    return q(f"SELECT * FROM {schema}.model_metrics")
+    return q(f"SELECT * FROM {schema}.model_metrics WHERE model_version = {mv_sql(schema)}")
 
 
 def test_series(schema, target, models, station=None):
     """Hourly series. Small modes store station_hour rows; large modes store all_hour totals and station_day sums."""
     if station:
         return q(f"""SELECT hour_start_utc, model_name, actual, prediction, granularity FROM {schema}.test_predictions
-                     WHERE target = %s AND model_name = ANY(%s) AND canonical_station_id = %s
+                     WHERE target = %s AND model_name = ANY(%s) AND canonical_station_id = %s AND model_version = {mv_sql(schema)}
                        AND granularity IN ('station_hour', 'station_day') ORDER BY hour_start_utc""", (target, models, station))
     return q(f"""SELECT hour_start_utc, model_name, sum(actual) AS actual, sum(prediction) AS prediction,
                         min(granularity) AS granularity
-                 FROM {schema}.test_predictions WHERE target = %s AND model_name = ANY(%s)
+                 FROM {schema}.test_predictions WHERE target = %s AND model_name = ANY(%s) AND model_version = {mv_sql(schema)}
                    AND granularity IN ('station_hour', 'all_hour')
                  GROUP BY 1,2 ORDER BY 1""", (target, models))
 

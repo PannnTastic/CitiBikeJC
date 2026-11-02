@@ -6,7 +6,7 @@ ENVSH := source $$HOME/citibike/env.sh
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
-.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2 export-serving-f2 apps-up-f2 apps-stop-f2
 
 init-env:          ## create infra/.env with random passwords (never printed)
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
@@ -69,6 +69,12 @@ validate-f2:       ## f2: validation selection incl. f1-feature control, separat
 	@$(LOG) validate_f2_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage validate --feature-version f2'
 test-eval-f2:      ## f2: post-hoc test (test months already opened for f1); does NOT change the live model
 	@$(LOG) test_f2_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage test --feature-version f2'
+export-serving-f2: ## f2: f2 metrics/test predictions + model_variant row -> PostgreSQL (run `make migrate` first)
+	@$(LOG) export_f2_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/serving/export_serving.py --mode $(MODE) --variant f2'
+apps-up-f2:        ## f2: start the side-by-side f2 forecaster + dashboard (web port 18503)
+	@$(LOG) apps_up_f2_$(MODE) bash -c '$(DCA) --profile f2 up -d forecaster-f2 web-f2 && $(DCA) --profile f2 ps'
+apps-stop-f2:
+	@$(LOG) apps_stop_f2_$(MODE) bash -c '$(DCA) --profile f2 stop forecaster-f2 web-f2'
 
 # ---- per-mode application stack (collector, streaming, web)
 WEB_PORT_jc_smoke := 18501

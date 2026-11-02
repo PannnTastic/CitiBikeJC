@@ -133,3 +133,28 @@ geography available is therefore station points + live status, which the map alr
 Added: the live section of the dashboard re-runs every 60 s via `st.fragment(run_every=…)` (no page reload), and a
 download of the current JC station status as a GeoJSON FeatureCollection. Verified in headless Chromium
 (20261101T052845Z_web_autorefresh_jc_full). Not added: system_alerts banner (feed currently empty) — possible later.
+
+## ADR-014 — f2 experiment: weather + US federal holidays as extra features
+
+Date: 2026-11-02 / user request ("oke lanjut kerjain cuaca + hari libur") / Status: IMPLEMENTED (results in PROGRESS.md)
+f1 features only know station + local calendar + frozen reference profiles; f1 test showed ~20 % under-prediction and the
+largest errors at peak hours / busy stations. f2 = gold/features (f1, unchanged) + 9 weather columns + 2 holiday columns.
+- Weather: Open-Meteo **historical-forecast** API (archived short-lead forecasts, same provider/model family as the live
+  forecast API used at inference) rather than reanalysis, so train/test inputs match what is known at issue time.
+  One grid point at the JC station centroid. Hour mapping in configs/external_features.json (precip = sum over the target
+  hour, instantaneous vars = mean of the two stamps, precip_prev3h = previous 3 h). Raw JSON immutable in Bronze with
+  SHA-256 read-back and re-verification in the feature job. Licence CC BY 4.0 (attribution in data card).
+- Holidays: rule-based US federal calendar incl. observed days; `hol_is_holiday`, `hol_adjacent`. No new dependency.
+- Month number is NOT added: train covers Apr–Dec only, validation months Jan–Mar never occur in train; temperature and
+  daylight carry the seasonal signal physically.
+- Isolation: separate config file (f1 config hash unchanged), gold/features_f2, models/features-<mode>-f2 contract,
+  models/experiment_manifest_f2.json, gold/predictions_test_f2, models/<mode>_registry_f2.json. ACTIVE.json (live model)
+  is only switched with an explicit `--activate`.
+- Protocol: candidates = RF/GBT × 2 grids × {base (= f1 control), base+hol, base+wx, base+wx+hol}; selection on validation
+  only with the f1 rule. The test months were already opened for f1, so f2 test results are labelled
+  `POST_HOC_F2_TEST_PERIOD_REOPENED`; a fresh holdout needs archives after 2026-09.
+- Resources: f2 Spark jobs run in local[2] in a one-off spark-client with a 4g override (infra/compose.f2-local.yaml)
+  so the live stream (1 core) and hourly forecaster (1 core) keep the standalone cluster. First attempt with the default
+  2g limit was OOM-killed (exit 137, run 20261102T124550Z_validate_f2_jc_full).
+- Forecaster: if the active registry uses wx_/hol_ features, it fetches the Open-Meteo forecast for the target hour at
+  issue time and fails loudly if unavailable (no silent fallback to f1 inputs).

@@ -54,11 +54,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
     ap.add_argument("--target-start", default=None, help="UTC hour start; default = next full hour")
+    ap.add_argument("--variant", choices=["f1", "f2"], default=os.environ.get("FORECAST_VARIANT", "f1"),
+                    help="f1 = ACTIVE.json (live model); f2 = ACTIVE_f2.json (weather+holiday model served side by side)")
     args = ap.parse_args(argv)
     cfg = load_config()
     ns = namespace(cfg, args.mode)
     tz = ZoneInfo(cfg["timezone"])
-    rid = run_id(f"forecast_{args.mode}")
+    rid = run_id(f"forecast_{args.mode}" + ("" if args.variant == "f1" else f"_{args.variant}"))
     generated_at = datetime.now(timezone.utc)
     if args.target_start:
         target = datetime.fromisoformat(args.target_start.replace("Z", "+00:00")).astimezone(timezone.utc)
@@ -70,7 +72,7 @@ def main(argv=None):
     dow = (local.isoweekday() % 7) + 1                    # Spark dayofweek: 1=Sun..7=Sat
     how = (dow - 1) * 24 + local.hour
     spark = get_spark(f"citibike_forecast_{args.mode}")
-    registry = json.loads(hdfs_read_text(spark, ns.hdfs("models", "ACTIVE.json")))
+    registry = json.loads(hdfs_read_text(spark, ns.hdfs("models", "ACTIVE.json" if args.variant == "f1" else f"ACTIVE_{args.variant}.json")))
     contract = json.loads(hdfs_read_text(spark, ns.hdfs("models", registry["nmf_version"], "feature_contract.json")))
     n_station_vals = int(contract["categorical"]["station_idx"])
 
@@ -111,7 +113,7 @@ def main(argv=None):
                         VALUES (%s,%s,%s,%s,%s,%s)""", (rid, registry["model_version"], generated_at, target, inserted,
                                                        "OK" if inserted else "NOOP_ALREADY_ISSUED"))
         conn.commit()
-    rep = {"run_id": rid, "mode": args.mode, "model_version": registry["model_version"], "live_label": registry["live_label"],
+    rep = {"run_id": rid, "mode": args.mode, "variant": args.variant, "model_version": registry["model_version"], "live_label": registry["live_label"],
            "generated_at_utc": generated_at.isoformat(), "target_start_utc": target.isoformat(), "target_local": local.isoformat(),
            "hour_of_week": how, "stations_forecast": len(rows), "inserted": inserted, "external_inputs": external or None,
            "sum_pred_departures": sum(r["pred_departures"] for r in rows), "sum_pred_arrivals": sum(r["pred_arrivals"] for r in rows)}
