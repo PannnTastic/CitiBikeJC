@@ -60,7 +60,7 @@ test-eval:         ## Phase 9: refit frozen configs, evaluate test ONCE, save mo
 
 # ---- f2 experiment: f1 features + weather (Open-Meteo) + US federal holidays; f1 artifacts and the live model untouched
 # f2 Spark jobs run in local[2] inside spark-client so the live stack keeps its cluster cores/memory (stream 1 core, hourly forecaster 1 core).
-F2SPARK := $(ENVSH) && docker compose -f infra/compose.infra.yaml -f infra/compose.f2-local.yaml --env-file infra/.env --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[2]" --driver-memory 3g
+F2SPARK := $(ENVSH) && docker compose -f infra/compose.infra.yaml -f infra/compose.f2-local.yaml --env-file infra/.env --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[2]" --driver-memory 2500m
 weather-ingest:    ## f2: hourly weather (Open-Meteo historical forecast) -> HDFS Bronze + manifest
 	@$(LOG) weather_$(MODE) bash -c '$(PYRUN) citibike.ingest.weather --mode $(MODE)'
 features-f2:       ## f2: gold/features + weather + holidays -> gold/features_f2 + contract

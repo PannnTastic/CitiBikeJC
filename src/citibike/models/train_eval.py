@@ -22,6 +22,7 @@ import numpy as np
 from pyspark.ml.feature import VectorAssembler
 from pyspark.ml.regression import (GBTRegressionModel, GBTRegressor, RandomForestRegressionModel,
                                    RandomForestRegressor)
+from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
 from citibike.common.config import PROJECT_ROOT, load_config, namespace
@@ -252,7 +253,7 @@ def main(argv=None):
                            "volume_cohort", "station_known", *extra_cols, F.col(target).cast("double").alias("actual"),
                            "prediction").withColumn("target", F.lit(target)).withColumn("model_name", F.lit(name))
             preds_t = sel if preds_t is None else preds_t.unionByName(sel)
-        preds_t = preds_t.cache()
+        preds_t = preds_t.persist(StorageLevel.DISK_ONLY)   # many models x ~335k rows: keep off-heap (local-mode memory)
         # slices
         e = F.abs(F.col("prediction") - F.col("actual"))
         def sl(colname):

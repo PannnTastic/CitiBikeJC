@@ -22,6 +22,7 @@ from datetime import datetime
 import numpy as np
 from pyspark.ml.feature import VectorAssembler
 from pyspark.ml.regression import GBTRegressor
+from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
 from citibike.common.config import load_config, namespace
@@ -125,7 +126,7 @@ def main(argv=None):
                     print(f"[walkforward] {m} {t} {name}: fit={secs}s train={n_tr} test={n_te}", flush=True)
                 train.unpersist(); test.unpersist()
         timer.mark("folds")
-        preds = spark.read.parquet(ppath).cache()
+        preds = spark.read.parquet(ppath).persist(StorageLevel.DISK_ONLY)
         e = F.col("prediction") - F.col("actual")
         def agg(*keys):
             return [r.asDict() for r in preds.groupBy("target", "model_name", *keys).agg(
