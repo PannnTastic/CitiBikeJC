@@ -94,6 +94,21 @@ if VARIANT == "f2":
             "yang diambil saat forecast dibuat) dan **hari libur federal AS**. Status stasiun live identik dengan dashboard "
             "f1; yang berbeda hanya model forecast, daftar prioritas, dan tab Model Evaluation. Metrik test f2 berlabel "
             "POST_HOC karena bulan test sudah pernah dibuka untuk f1.")
+    try:   # honest headline from the f2 test metrics: selected f2 model vs the f1-feature control in the same run
+        _m = cached("metrics")
+        _t = _m[(_m["split"] == "test") & (_m["slice"] == "all") & (_m["metric"] == "mae") & (_m["target"] == "departures")]
+        _sel = (reg.get("selected") or {}).get("departures", {}).get("name")
+        _v = dict(zip(_t["model_name"], _t["value"]))
+        if _sel in _v and "rf_base_c1" in _v:
+            _d = _v[_sel] - _v["rf_base_c1"]
+            (st.warning if _d > 0 else st.success)(
+                f"Hasil test (Apr–Sep 2026, keberangkatan): model f2 terpilih `{_sel}` MAE {_v[_sel]:.3f} vs kontrol fitur f1 "
+                f"`rf_base_c1` {_v['rf_base_c1']:.3f} ({_d:+.3f}). "
+                + ("Model dengan cuaca **lebih buruk** di test walau jauh lebih baik di validasi musim dingin: pergeseran level "
+                   "akibat penambahan stasiun tercampur dengan efek suhu. Dashboard ini ditampilkan sebagai pembanding, bukan pengganti f1."
+                   if _d > 0 else "Model dengan cuaca lebih baik di test."))
+    except Q.DBUnavailable:
+        pass
     st.sidebar.caption("Weather data by Open-Meteo.com (CC BY 4.0).")
 elif VARIANT == "f1" and MODE == "jc_full":
     st.caption("Varian f1 (tanpa cuaca). Varian dengan cuaca & hari libur tersedia di dashboard f2.")
