@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "feature_version": "f2",
+  "purpose": "External covariates for the f2 experiment (weather + US holidays). Separate from jc_pilot.json so the frozen f1 config hash is unchanged.",
+  "weather": {
+    "provider": "Open-Meteo",
+    "historical_endpoint": "https://historical-forecast-api.open-meteo.com/v1/forecast",
+    "live_endpoint": "https://api.open-meteo.com/v1/forecast",
+    "why_historical_forecast": "Archived short-lead model forecasts (same model family as the live forecast API) so training/evaluation inputs match what is available at inference time, instead of reanalysis observations.",
+    "license": "CC BY 4.0 - attribution: Weather data by Open-Meteo.com",
+    "terms_url": "https://open-meteo.com/en/terms",
+    "point_rule": "mean lat/lon of the 78 JC District stations in manifests/jc_full/gbfs_metadata_current.json (JC spans ~6 km, one grid point)",
+    "latitude": 40.718,
+    "longitude": -74.0622,
+    "timezone": "GMT",
+    "hourly_variables": ["temperature_2m", "apparent_temperature", "precipitation", "rain", "snowfall",
+                         "wind_speed_10m", "relative_humidity_2m", "cloud_cover", "is_day"],
+    "fetch_start_utc_date": "2024-12-31",
+    "fetch_end_utc_date": "2026-10-01",
+    "chunk_months": 6,
+    "hour_mapping": "target hour [h,h+1) UTC: accumulated vars (precipitation, rain, snowfall) = value stamped h+1 (Open-Meteo: sum of preceding hour); instantaneous vars = mean of values stamped h and h+1; precip_prev3h = sum of precipitation stamped h-2..h (hours [h-3,h))."
+  },
+  "holidays": {
+    "calendar": "US federal public holidays, 5 U.S.C. 6103, with the federal observed-day rule (Saturday -> Friday, Sunday -> Monday)",
+    "flag_rule": "hol_is_holiday = local date is the actual holiday date OR its observed date; hol_adjacent = local date is the day before or after a flagged date and not itself flagged",
+    "not_included": "NJ-only state holidays (Lincoln's Birthday, Good Friday, Election Day), school calendars, events"
+  }
+}

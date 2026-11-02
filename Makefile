@@ -6,7 +6,7 @@ ENVSH := source $$HOME/citibike/env.sh
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
-.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2
 
 init-env:          ## create infra/.env with random passwords (never printed)
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
@@ -57,6 +57,16 @@ validate:          ## Phase 8: fit on train, score validation, freeze experiment
 	@$(LOG) validate_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage validate'
 test-eval:         ## Phase 9: refit frozen configs, evaluate test ONCE, save models/predictions
 	@$(LOG) test_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage test'
+
+# ---- f2 experiment: f1 features + weather (Open-Meteo) + US federal holidays; f1 artifacts and the live model untouched
+weather-ingest:    ## f2: hourly weather (Open-Meteo historical forecast) -> HDFS Bronze + manifest
+	@$(LOG) weather_$(MODE) bash -c '$(PYRUN) citibike.ingest.weather --mode $(MODE)'
+features-f2:       ## f2: gold/features + weather + holidays -> gold/features_f2 + contract
+	@$(LOG) features_f2_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/features/build_features_f2.py --mode $(MODE)'
+validate-f2:       ## f2: validation selection incl. f1-feature control, separate manifest
+	@$(LOG) validate_f2_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage validate --feature-version f2'
+test-eval-f2:      ## f2: post-hoc test (test months already opened for f1); does NOT change the live model
+	@$(LOG) test_f2_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage test --feature-version f2'
 
 # ---- per-mode application stack (collector, streaming, web)
 WEB_PORT_jc_smoke := 18501

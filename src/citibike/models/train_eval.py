@@ -38,6 +38,11 @@ GRIDS = {
                         {"maxIter": 100, "maxDepth": 6, "stepSize": 0.05, "subsamplingRate": 0.8}]},
 }
 COST_LIMIT_FITS = {"jc_smoke": 16, "jc_full": 40}
+# f2 = f1 base features (+ control) with weather and/or holiday covariates; NMF variants not repeated (f1 ablation: ~0 gain)
+F2_SETS = ["base", "base_hol", "base_wx", "base_wxhol"]
+WX_FEATURES = ["wx_temp_c", "wx_apparent_temp_c", "wx_precip_mm", "wx_precip_prev3h_mm", "wx_snowfall_cm",
+               "wx_wind_kmh", "wx_humidity_pct", "wx_cloud_pct", "wx_daylight"]
+HOL_FEATURES = ["hol_is_holiday", "hol_adjacent"]
 
 
 def base_features(target):
@@ -48,6 +53,15 @@ def nmf_features(k):
     return [f"nmf{k}_out_{c}" for c in range(k)] + [f"nmf{k}_in_{c}" for c in range(k)]
 
 
+def version_paths(ns, mode, fv):
+    """(contract, features, manifest, predictions) HDFS paths per feature version; f1 paths are the original ones."""
+    if fv == "f1":
+        return (ns.hdfs("models", f"nmf-{mode}-f1", "feature_contract.json"), ns.hdfs("gold/features"),
+                ns.hdfs("models", "experiment_manifest.json"), ns.hdfs("gold/predictions_test"))
+    return (ns.hdfs("models", f"features-{mode}-{fv}", "feature_contract.json"), ns.hdfs(f"gold/features_{fv}"),
+            ns.hdfs("models", f"experiment_manifest_{fv}.json"), ns.hdfs(f"gold/predictions_test_{fv}"))
+
+
 def prepare(df, n_station_vals):
     meta_station = {"ml_attr": {"type": "nominal", "name": "station_idx", "num_vals": n_station_vals}}
     meta_dow = {"ml_attr": {"type": "nominal", "name": "dow0", "num_vals": 7}}
@@ -56,20 +70,36 @@ def prepare(df, n_station_vals):
               .withMetadata("dow0", meta_dow))
 
 
-def candidates(mode, k_list):
+def candidates(mode, k_list, fv="f1"):
     out = [{"name": "baseline", "algo": "baseline", "features": "reference_profile", "params": {}}]
     for algo in ("rf", "gbt"):
         for i, p in enumerate(GRIDS[mode][algo]):
-            out.append({"name": f"{algo}_base_c{i}", "algo": algo, "features": "base", "k": None, "params": p})
-            for k in k_list:
-                out.append({"name": f"{algo}_nmf{k}_c{i}", "algo": algo, "features": f"nmf{k}", "k": k, "params": p})
+            if fv == "f1":
+                out.append({"name": f"{algo}_base_c{i}", "algo": algo, "features": "base", "k": None, "params": p})
+                for k in k_list:
+                    out.append({"name": f"{algo}_nmf{k}_c{i}", "algo": algo, "features": f"nmf{k}", "k": k, "params": p})
+            else:
+                for fs in F2_SETS:
+                    out.append({"name": f"{algo}_{fs}_c{i}", "algo": algo, "features": fs, "k": None, "params": p})
     return out
+
+
+def families(fv):
+    return [(a, fs) for a in ("rf", "gbt") for fs in (("base", "nmf") if fv == "f1" else F2_SETS)]
+
+
+def in_family(r, fs, fv):
+    if fv == "f1":
+        return (r["features"] == "base") == (fs == "base")
+    return r["features"] == fs
 
 
 def feature_cols(c, target):
     if c["algo"] == "baseline":
         return []
-    return base_features(target) + (nmf_features(c["k"]) if c["k"] else [])
+    fs = c["features"]
+    extra = (WX_FEATURES if fs in ("base_wx", "base_wxhol") else []) + (HOL_FEATURES if fs in ("base_hol", "base_wxhol") else [])
+    return base_features(target) + (nmf_features(c["k"]) if c.get("k") else []) + extra
 
 
 def fit(c, target, train_df, max_bins, seed):
@@ -103,29 +133,33 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
     ap.add_argument("--stage", choices=["validate", "test"], required=True)
+    ap.add_argument("--feature-version", choices=["f1", "f2"], default="f1")
+    ap.add_argument("--activate", action="store_true", help="f2 only: also make the refit models ACTIVE for the live forecaster")
     args = ap.parse_args(argv)
     cfg = load_config()
     ns = namespace(cfg, args.mode)
     mcfg = cfg["modes"][args.mode]
     tz = cfg["timezone"]
-    rid = run_id(f"{args.stage}_{args.mode}")
-    spark = get_spark(f"citibike_{args.stage}_{args.mode}")
+    fv = args.feature_version
+    sfx = "" if fv == "f1" else f"_{fv}"
+    rid = run_id(f"{args.stage}{sfx}_{args.mode}")
+    spark = get_spark(f"citibike_{args.stage}{sfx}_{args.mode}")
     timer = Timer()
     seed = mcfg["seeds"][0]
-    feats_report_path = ns.hdfs("models", f"nmf-{args.mode}-f1", "feature_contract.json")
+    feats_report_path, feat_path, manifest_path, ppath = version_paths(ns, args.mode, fv)
     contract = json.loads(hdfs_read_text(spark, feats_report_path))
     n_station_vals = int(contract["categorical"]["station_idx"])
     max_bins = max(32, n_station_vals + 1)
     k_list = sorted(int(k) for k in contract["nmf_features"].keys())
-    feat = prepare(spark.read.parquet(ns.hdfs("gold/features")), n_station_vals)
-    manifest_path = ns.hdfs("models", "experiment_manifest.json")
-    label = mcfg["metric_label"]
+    feat = prepare(spark.read.parquet(feat_path), n_station_vals)
+    # f2 is evaluated after the f1 frozen test was opened on the same months -> label it honestly
+    label = mcfg["metric_label"] if fv == "f1" else "POST_HOC_F2_TEST_PERIOD_REOPENED"
 
     def split_rows(split_names, target):
         return feat.filter(F.col("split").isin(*split_names) & F.col(TARGETS[target]))
 
     if args.stage == "validate":
-        cands = candidates(args.mode, k_list)
+        cands = candidates(args.mode, k_list, fv)
         n_fits = 2 * sum(1 for c in cands if c["algo"] != "baseline")
         if n_fits > COST_LIMIT_FITS[args.mode]:
             raise SystemExit(f"cost check: {n_fits} fits > budget {COST_LIMIT_FITS[args.mode]}")
@@ -148,10 +182,9 @@ def main(argv=None):
             best = sorted(ml, key=lambda r: (round(r["validation"]["mae"], 6), r["n_features"], r["fit_seconds"]))[0]
             selected[target] = best["name"]
             fam = {}
-            for algo in ("rf", "gbt"):
-                for fs in ("base", "nmf"):
-                    pool = [r for r in ml if r["algo"] == algo and (r["features"] == "base") == (fs == "base")]
-                    fam[f"{algo}_{fs}"] = sorted(pool, key=lambda r: (round(r["validation"]["mae"], 6), r["n_features"], r["fit_seconds"]))[0]["name"]
+            for algo, fs in families(fv):
+                pool = [r for r in ml if r["algo"] == algo and in_family(r, fs, fv)]
+                fam[f"{algo}_{fs}"] = sorted(pool, key=lambda r: (round(r["validation"]["mae"], 6), r["n_features"], r["fit_seconds"]))[0]["name"]
             per_family[target] = fam
         manifest = {
             "frozen_at_utc": datetime.utcnow().isoformat() + "Z", "run_id": rid, "mode": args.mode, "metric_label": label,
@@ -163,6 +196,11 @@ def main(argv=None):
             "results": results, "selected": selected, "ablation_family_best": per_family,
             "test_evaluated": False,
         }
+        if fv != "f1":
+            manifest["feature_sets"] = {fs: feature_cols({"algo": "rf", "features": fs}, "<target>") for fs in F2_SETS}
+            manifest["protocol_note"] = ("f2 selection uses validation only (same rule as f1). The test months were already "
+                                         "opened for f1, so f2 test numbers are post-hoc, not a fresh holdout; a fresh check "
+                                         "needs months after 2026-09 (published later).")
         if hdfs_exists(spark, manifest_path):
             prev = json.loads(hdfs_read_text(spark, manifest_path))
             if prev.get("test_evaluated"):
@@ -209,8 +247,9 @@ def main(argv=None):
                              .agg(F.max(F.abs(F.col("p1") - F.col("p2"))).alias("d"), F.count(F.lit(1)).alias("n")).first())
                     reload_checks[target] = {"model": name, "max_abs_diff": float(diff["d"]), "rows": int(diff["n"]),
                                              "ok": float(diff["d"]) < 1e-9}
+            extra_cols = [] if fv == "f1" else ["hol_is_holiday", (F.col("wx_precip_mm") >= 0.1).cast("int").alias("is_wet")]
             sel = p.select("canonical_station_id", "hour_start_utc", "local_date", "local_hour", "is_weekend", "is_peak",
-                           "volume_cohort", "station_known", F.col(target).cast("double").alias("actual"),
+                           "volume_cohort", "station_known", *extra_cols, F.col(target).cast("double").alias("actual"),
                            "prediction").withColumn("target", F.lit(target)).withColumn("model_name", F.lit(name))
             preds_t = sel if preds_t is None else preds_t.unionByName(sel)
         preds_t = preds_t.cache()
@@ -223,14 +262,22 @@ def main(argv=None):
                  .agg(F.avg(e).alias("m")).groupBy("model_name").agg(F.avg("m").alias("macro_mae")).collect()}
         slices[target] = {"peak": sl("is_peak"), "weekend": sl("is_weekend"), "volume_cohort": sl("volume_cohort"),
                           "station_known": sl("station_known"), "macro_station_mae": macro}
+        if fv != "f1":
+            slices[target] |= {"holiday": sl("hol_is_holiday"), "wet_hour": sl("is_wet")}
         # paired day bootstrap of MAE differences
         daily = preds_t.groupBy("model_name", "local_date").agg(F.sum(e).alias("ae"), F.count(F.lit(1)).alias("n")).collect()
         days = sorted({r["local_date"] for r in daily})
         tab = {(r["model_name"], r["local_date"]): (r["ae"], r["n"]) for r in daily}
         rng = np.random.default_rng(seed)
         fam = manifest["ablation_family_best"][target]
-        pairs = [(fam["rf_nmf"], fam["rf_base"]), (fam["gbt_nmf"], fam["gbt_base"]),
-                 (manifest["selected"][target], "baseline"), (fam["gbt_base"], fam["rf_base"])]
+        if fv == "f1":
+            pairs = [(fam["rf_nmf"], fam["rf_base"]), (fam["gbt_nmf"], fam["gbt_base"]),
+                     (manifest["selected"][target], "baseline"), (fam["gbt_base"], fam["rf_base"])]
+        else:   # f2 vs the f1-feature control inside the same run
+            pairs = [(fam["rf_base_wxhol"], fam["rf_base"]), (fam["rf_base_wx"], fam["rf_base"]), (fam["rf_base_hol"], fam["rf_base"]),
+                     (fam["gbt_base_wxhol"], fam["gbt_base"]), (manifest["selected"][target], "baseline"),
+                     (manifest["selected"][target], fam["rf_base"])]
+            pairs = [(a, b) for a, b in dict.fromkeys(pairs) if a != b]
         boot[target] = {}
         for a, b in pairs:
             ae_a = np.array([tab[(a, d)][0] for d in days]); ae_b = np.array([tab[(b, d)][0] for d in days])
@@ -246,19 +293,21 @@ def main(argv=None):
     timer.mark("tested")
     all_preds = (all_preds.withColumn("split", F.lit("test")).withColumn("model_version", F.lit(model_version))
                  .withColumn("metric_label", F.lit(label)).withColumn("feature_version", F.lit(manifest["feature_version"])))
-    ppath = ns.hdfs("gold/predictions_test")
     all_preds.write.mode("overwrite").parquet(ppath)
     registry = {
         "mode": args.mode, "model_version": model_version, "metric_label": label,
         "fitting_interval_local": mcfg["supervised_refit"], "fitting_cutoff_local": refit_end,
         "reference_interval_local": mcfg["reference"], "feature_version": manifest["feature_version"],
-        "nmf_version": f"nmf-{args.mode}-{manifest['feature_version']}",
+        "nmf_version": f"nmf-{args.mode}-f1",
+        "feature_contract_path": feats_report_path, "features_path": feat_path,
         "selected": {t: {"name": manifest["selected"][t], **fitted_info[f"{t}/{manifest['selected'][t]}"]} for t in TARGETS},
-        "live_label": "MODEL_DEMO_ONLY" if args.mode == "jc_smoke" else "EVALUATED_MODEL_FROZEN_TEST",
+        "live_label": ("MODEL_DEMO_ONLY" if args.mode == "jc_smoke" else
+                       "EVALUATED_MODEL_FROZEN_TEST" if fv == "f1" else "F2_MODEL_POST_HOC_TEST"),
         "created_run_id": rid, "created_at_utc": datetime.utcnow().isoformat() + "Z",
     }
     hdfs_write_text(spark, f"{mdir}/registry.json", json.dumps(registry, indent=2))
-    hdfs_write_text(spark, ns.hdfs("models", "ACTIVE.json"), json.dumps(registry, indent=2))
+    if fv == "f1" or args.activate:
+        hdfs_write_text(spark, ns.hdfs("models", "ACTIVE.json"), json.dumps(registry, indent=2))
     manifest["test_evaluated"] = True
     manifest["test_run_id"] = rid
     hdfs_write_text(spark, manifest_path, json.dumps(manifest, indent=2, default=str))
@@ -271,7 +320,7 @@ def main(argv=None):
               "timing_s": timer.marks, "spark": spark_env(spark)}
     save_evidence(spark, report, ns.hdfs("manifests/models", f"test_report_{rid}.json"), f"evidence/runs/{rid}/test_report.json")
     (PROJECT_ROOT / "models").mkdir(exist_ok=True)
-    save_evidence(spark, registry, None, f"models/{args.mode}_registry.json")
+    save_evidence(spark, registry, None, f"models/{args.mode}_registry{sfx}.json")
     print(json.dumps({"label": label, "model_version": model_version,
                       "test_mae": {t: {n: round(v["mae"], 4) for n, v in m.items()} for t, m in test_metrics.items()},
                       "test_rmse": {t: {n: round(v["rmse"], 4) for n, v in m.items()} for t, m in test_metrics.items()},
