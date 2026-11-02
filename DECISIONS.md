@@ -158,3 +158,20 @@ largest errors at peak hours / busy stations. f2 = gold/features (f1, unchanged)
   2g limit was OOM-killed (exit 137, run 20261102T124550Z_validate_f2_jc_full).
 - Forecaster: if the active registry uses wx_/hol_ features, it fetches the Open-Meteo forecast for the target hour at
   issue time and fails loudly if unavailable (no silent fallback to f1 inputs).
+
+## ADR-015 — f3: monthly walk-forward evaluation; walk-forward-selected model served side by side
+
+Date: 2026-11-02 / user request ("kerjain walkforward ... masukin ke f3", "buatkan juga dashboardnya untuk f3") / Status: IMPLEMENTED
+The frozen Jan–Mar validation block is one season only, so f1/f2 selection could not see summer/autumn behaviour.
+- Protocol: rolling-origin, expanding window from 2025-03; 12 monthly folds 2025-10..2026-09; per-fold station encoder
+  (stations unseen in the fold's training rows -> shared bucket). Selection rule declared before results: lowest pooled MAE
+  per target among ML candidates, tie-break fewer features. Paired day bootstrap (2000 resamples) over all fold days.
+- Candidates: seasonal_naive_lag, f1_reference_baseline, gbt_f2recipe (f1 features + weather, train >= 2025-04),
+  gbt_f3core (lag m-4..m-2 profiles, station age, active-station count, season sin/cos), gbt_f3wx, gbt_f3wxhol.
+- Honesty: folds 2026-04..09 are the opened f1 test months -> metric label marks them post-hoc; the final refit
+  (ACTIVE_f3.json, live label F3_WALKFORWARD_SELECTED_FRESH_TEST_PENDING) has no fresh holdout until Oct 2026+ archives.
+- Resources: one spark-client process per fold (local[2], 4g) with resume, after a single-process run was OOM-killed.
+  Fold 2026-07 was killed once by a VM-wide OOM when it overlapped the HH:05 f1+f2 forecasters; heavy jobs must avoid :05.
+- Serving: f3 is served next to f1 (ACTIVE.json unchanged) like f2: forecaster-f3 issues at HH:08 (FORECAST_OFFSET_S=480)
+  so its Spark driver/executor does not peak together with f1/f2; dashboard MODEL_VARIANT=f3 on 127.0.0.1:18504 reads
+  walk-forward metrics (split 'walkforward') and aggregated walk-forward predictions from PostgreSQL.

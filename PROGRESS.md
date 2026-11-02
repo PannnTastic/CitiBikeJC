@@ -31,6 +31,20 @@ View from laptop: `ssh -N -L 18502:127.0.0.1:18502 -o IdentityFile=~/.ssh/id_ed2
   winter validation block → strong seasonal effect; models under-predict summer totals by ≈21%.
 * NMF features: small consistent gain for GBT (≈−0.009 MAE), ≈0 for RF. Single training seed; day-bootstrap assumes independence.
 
+## f2 / f3 experiments (2026-11-02; ADR-014, ADR-015)
+* f2 (weather + holidays, frozen protocol): selected gbt_base_wx_c1 on winter validation (dep MAE 0.472 vs f1-control 0.707),
+  but worse on the reopened test (0.753 vs control rf_base_c1 0.715; labelled POST_HOC). Served side by side on port 18503.
+* f3 walk-forward, 12 monthly folds 2025-10..2026-09 (run 20261102T173744Z_walkforward_summary_f3_jc_full):
+  selected gbt_f2recipe for both targets. Pooled MAE dep 0.668 / arr 0.657 vs f1_reference_baseline 0.832 / 0.822
+  (paired day bootstrap −0.163 [−0.176, −0.150] dep), vs seasonal_naive_lag 0.778 / 0.769. Best in every season.
+  Weather helps (f3wx − f3core −0.023 dep, CI excludes 0); holidays ≈0; causal lag features hurt (f3core − f2recipe +0.059)
+  because the network grew 53→77 stations in Aug–Dec 2025. Worst fold 2025-12 (baseline 0.705 beats all ML).
+  Folds 2026-04..09 post-hoc. Final refit jc_full-f3-walkforward-thru202609-20261102T174029 -> ACTIVE_f3.json.
+* Served: f3 forecaster at HH:08 + dashboard 127.0.0.1:18504 (first forecast 20261102T175241Z: 80 stations, all seen).
+  Live model ACTIVE.json is still f1 rf_base_c1 — switching needs an explicit decision (ideally after an Oct 2026 holdout).
+* Tunnel for all dashboards: `ssh -N -L 18501:127.0.0.1:18501 -L 18502:127.0.0.1:18502 -L 18503:127.0.0.1:18503
+  -L 18504:127.0.0.1:18504 -o IdentityFile=~/.ssh/id_ed25519 -o CertificateFile=none annarbor.ai-vnv.net`.
+
 ## Pending (needs humans or authorisation)
 1. Final report PDF `ProyekAkhir_20230140021_20230140002_Laporan.pdf` (draft can be generated from reports/ — needs team review).
 2. Video 5–10 min, both members speaking (agent can prepare script/checklist only).
