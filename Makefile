@@ -59,14 +59,16 @@ test-eval:         ## Phase 9: refit frozen configs, evaluate test ONCE, save mo
 	@$(LOG) test_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage test'
 
 # ---- f2 experiment: f1 features + weather (Open-Meteo) + US federal holidays; f1 artifacts and the live model untouched
+# f2 Spark jobs run in local[2] inside spark-client so the live stack keeps its cluster cores/memory (stream 1 core, hourly forecaster 1 core).
+F2SPARK := $(DCI) --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[2]" --driver-memory 3g
 weather-ingest:    ## f2: hourly weather (Open-Meteo historical forecast) -> HDFS Bronze + manifest
 	@$(LOG) weather_$(MODE) bash -c '$(PYRUN) citibike.ingest.weather --mode $(MODE)'
 features-f2:       ## f2: gold/features + weather + holidays -> gold/features_f2 + contract
-	@$(LOG) features_f2_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/features/build_features_f2.py --mode $(MODE)'
+	@$(LOG) features_f2_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/features/build_features_f2.py --mode $(MODE)'
 validate-f2:       ## f2: validation selection incl. f1-feature control, separate manifest
-	@$(LOG) validate_f2_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage validate --feature-version f2'
+	@$(LOG) validate_f2_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage validate --feature-version f2'
 test-eval-f2:      ## f2: post-hoc test (test months already opened for f1); does NOT change the live model
-	@$(LOG) test_f2_$(MODE) bash -c '$(SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage test --feature-version f2'
+	@$(LOG) test_f2_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/train_eval.py --mode $(MODE) --stage test --feature-version f2'
 
 # ---- per-mode application stack (collector, streaming, web)
 WEB_PORT_jc_smoke := 18501
