@@ -77,8 +77,10 @@ apps-stop-f2:
 	@$(LOG) apps_stop_f2_$(MODE) bash -c '$(DCA) --profile f2 stop forecaster-f2 web-f2'
 features-f3:       ## f3: features_f2 + causal lag profiles (m-4..m-2), station age, active stations, season sin/cos
 	@$(LOG) features_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/features/build_features_f3.py --mode $(MODE)'
-walkforward-f3:    ## f3: monthly walk-forward evaluation (12 folds Oct2025..Sep2026) + selection
-	@$(LOG) walkforward_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage evaluate'
+WF_FOLDS := 2025-10 2025-11 2025-12 2026-01 2026-02 2026-03 2026-04 2026-05 2026-06 2026-07 2026-08 2026-09
+walkforward-f3:    ## f3: monthly walk-forward, one fresh Spark process per fold (resumable), then summarize + selection
+	@for m in $(WF_FOLDS); do $(LOG) walkforward_f3_$(MODE)_$$m bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage evaluate --folds '"$$m" || exit 1; done
+	@$(LOG) walkforward_summary_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage summarize'
 final-f3:          ## f3: refit the walk-forward-selected recipe on all months -> models/ACTIVE_f3.json (live f1 untouched)
 	@$(LOG) final_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage final'
 

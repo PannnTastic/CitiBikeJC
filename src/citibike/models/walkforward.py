@@ -83,7 +83,9 @@ def fit_predict(spec, t, p, train, test, max_bins, seed):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
-    ap.add_argument("--stage", choices=["evaluate", "final"], required=True)
+    ap.add_argument("--stage", choices=["evaluate", "summarize", "final"], required=True)
+    ap.add_argument("--folds", default=",".join(FOLD_MONTHS), help="comma list of fold months for this process")
+    ap.add_argument("--fresh", action="store_true", help="delete existing walk-forward predictions first")
     args = ap.parse_args(argv)
     cfg = load_config()
     ns = namespace(cfg, args.mode)
@@ -100,20 +102,34 @@ def main(argv=None):
     ppath = ns.hdfs("gold/predictions_walkforward_f3")
 
     if args.stage == "evaluate":
-        jvm = spark._jvm   # fresh prediction table per run (dynamic partition overwrite would otherwise keep stale folds)
+        # One Spark process per fold (Makefile loop): a single 144-fit process grew past the 4g container limit (exit 137
+        # after 92 fits). Resume: (fold, target, model) combos already committed to the prediction table are skipped;
+        # each append is one atomic Spark write job, so a combo is either fully present or absent.
+        jvm = spark._jvm
         fs = jvm.org.apache.hadoop.fs.FileSystem.get(spark._jsc.hadoopConfiguration())
-        if fs.exists(jvm.org.apache.hadoop.fs.Path(ppath)):
+        if args.fresh and fs.exists(jvm.org.apache.hadoop.fs.Path(ppath)):
             fs.delete(jvm.org.apache.hadoop.fs.Path(ppath), True)
+        done = set()
+        if fs.exists(jvm.org.apache.hadoop.fs.Path(ppath)):
+            done = {(r["fold_month"], r["target"], r["model_name"]) for r in
+                    spark.read.parquet(ppath).select("fold_month", "target", "model_name").distinct().collect()}
         fit_log = []
-        for i, m in enumerate(FOLD_MONTHS):
+        for i, m in enumerate([f for f in args.folds.split(",") if f]):
+            if m not in FOLD_MONTHS:
+                raise SystemExit(f"unknown fold month {m}")
             for t, (p, ok) in TARGETS.items():
+                todo = [n for n in cands if (m, t, n) not in done]
+                if not todo:
+                    print(f"[walkforward] {m} {t}: all candidates already present (resume)", flush=True)
+                    continue
                 rows = feat.filter(F.col(ok))
                 train = rows.filter((F.col("year_month") >= TRAIN_START) & (F.col("year_month") < m))
                 test = rows.filter(F.col("year_month") == m)
                 train = with_fold_station_idx(train, train, n_unseen).cache()
                 test = with_fold_station_idx(test, train, n_unseen).cache()
                 n_tr, n_te = train.count(), test.count()
-                for name, spec in cands.items():
+                for name in todo:
+                    spec = cands[name]
                     res = fit_predict(spec, t, p, train, test, max_bins, seed)
                     out, secs, nf = res[0], res[1], res[2]
                     (out.select("canonical_station_id", "hour_start_utc", "local_date", "local_hour", "is_peak", "is_weekend",
@@ -126,7 +142,22 @@ def main(argv=None):
                     print(f"[walkforward] {m} {t} {name}: fit={secs}s train={n_tr} test={n_te}", flush=True)
                 train.unpersist(); test.unpersist()
         timer.mark("folds")
+        save_evidence(spark, {"run_id": rid, "folds": args.folds, "skipped_already_present": sorted(map(list, done)),
+                              "fit_log": fit_log, "timing_s": timer.marks}, None, f"evidence/runs/{rid}/walkforward_fold_log.json")
+        spark.stop()
+        return
+
+    if args.stage == "summarize":
         preds = spark.read.parquet(ppath).persist(StorageLevel.DISK_ONLY)
+        have = {(r["fold_month"], r["target"], r["model_name"]): r["n"] for r in
+                preds.groupBy("fold_month", "target", "model_name").agg(F.count(F.lit(1)).alias("n")).collect()}
+        missing = [(m, t, n) for m in FOLD_MONTHS for t in TARGETS for n in cands if (m, t, n) not in have]
+        if missing:
+            raise SystemExit(f"incomplete walk-forward: {len(missing)} combos missing, e.g. {missing[:5]}")
+        uneven = [(m, t) for m in FOLD_MONTHS for t in TARGETS if len({have[(m, t, n)] for n in cands}) != 1]
+        if uneven:
+            raise SystemExit(f"candidates scored on different row counts in {uneven[:5]}")
+        fit_log = []
         e = F.col("prediction") - F.col("actual")
         def agg(*keys):
             return [r.asDict() for r in preds.groupBy("target", "model_name", *keys).agg(
@@ -141,7 +172,7 @@ def main(argv=None):
             F.avg("actual").alias("mean_actual"), F.avg("prediction").alias("mean_pred")).collect()]
         per_peak = agg("is_peak")
         per_cohort = agg("volume_cohort")
-        nfeat = {(f["target"], f["model"]): f["n_features"] for f in fit_log}
+        nfeat = {(t, n): (len(v["cols"](t, p)) if v["algo"] != "baseline" else 0) for t, (p, _) in TARGETS.items() for n, v in cands.items()}
         selected = {}
         for t in TARGETS:
             ml = [r for r in pooled if r["target"] == t and cands[r["model_name"]]["algo"] != "baseline"]
