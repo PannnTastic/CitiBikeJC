@@ -36,7 +36,9 @@ def external_features_at_issue(target_utc: datetime, local_date) -> dict:
     w = ext["weather"]
     params = {"latitude": w["latitude"], "longitude": w["longitude"], "hourly": ",".join(w["hourly_variables"]),
               "timezone": w["timezone"], "past_days": 1, "forecast_days": 2}
-    body, _ = http_get(w["live_endpoint"] + "?" + urllib.parse.urlencode(params), timeout=60, max_attempts=4)
+    # issued at HH:05 for HH+1:00 -> up to ~6.5 min of backoff still leaves the forecast well before target start
+    # (Open-Meteo answered 503 "service is overloaded" from the server region on 2026-11-02)
+    body, _ = http_get(w["live_endpoint"] + "?" + urllib.parse.urlencode(params), timeout=60, max_attempts=7, base_backoff=10.0)
     series = merge_hourly([json.loads(body)])
     wx = target_hour_weather(series, target_utc.astimezone(timezone.utc).replace(tzinfo=None))
     if wx is None:
