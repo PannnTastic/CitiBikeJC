@@ -6,7 +6,7 @@ ENVSH := source $$HOME/citibike/env.sh
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
-.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2 export-serving-f2 apps-up-f2 apps-stop-f2
+.PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2 export-serving-f2 apps-up-f2 apps-stop-f2 features-f3 walkforward-f3 final-f3
 
 init-env:          ## create infra/.env with random passwords (never printed)
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
@@ -75,6 +75,12 @@ apps-up-f2:        ## f2: start the side-by-side f2 forecaster + dashboard (web 
 	@$(LOG) apps_up_f2_$(MODE) bash -c '$(DCA) --profile f2 up -d forecaster-f2 web-f2 && $(DCA) --profile f2 ps'
 apps-stop-f2:
 	@$(LOG) apps_stop_f2_$(MODE) bash -c '$(DCA) --profile f2 stop forecaster-f2 web-f2'
+features-f3:       ## f3: features_f2 + causal lag profiles (m-4..m-2), station age, active stations, season sin/cos
+	@$(LOG) features_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/features/build_features_f3.py --mode $(MODE)'
+walkforward-f3:    ## f3: monthly walk-forward evaluation (12 folds Oct2025..Sep2026) + selection
+	@$(LOG) walkforward_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage evaluate'
+final-f3:          ## f3: refit the walk-forward-selected recipe on all months -> models/ACTIVE_f3.json (live f1 untouched)
+	@$(LOG) final_f3_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/models/walkforward.py --mode $(MODE) --stage final'
 
 # ---- per-mode application stack (collector, streaming, web)
 WEB_PORT_jc_smoke := 18501

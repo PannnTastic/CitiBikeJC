@@ -1,0 +1,224 @@
+"""f3: monthly walk-forward (rolling-origin, expanding window) evaluation + final refit on all months.
+
+  spark-submit .../walkforward.py --mode jc_full --stage evaluate
+  spark-submit .../walkforward.py --mode jc_full --stage final
+
+evaluate: for every test month m in FOLD_MONTHS, fit each candidate on all complete-label rows of months < m (expanding
+          window) and predict month m. Station encoder per fold: stations unseen in the fold's training rows go to the shared
+          unseen bucket. Selection rule (declared here, before looking at results): lowest pooled MAE over all folds per
+          target among ML candidates; tie-break fewer features. Reports pooled / per-fold / per-season MAE+RMSE and a paired
+          day bootstrap. The f1 test months (2026-04..09) are among the folds, so these numbers are post-hoc for those
+          months; the first fresh holdout is any month after 2026-09 once its archive is ingested.
+final:    refit the selected recipe per target on all rows (2025-03..2026-09) and write models/ACTIVE_f3.json
+          (does not touch ACTIVE.json / the live f1 model)."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import datetime
+
+import numpy as np
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.regression import GBTRegressor
+from pyspark.sql import functions as F
+
+from citibike.common.config import load_config, namespace
+from citibike.common.spark_utils import (Timer, get_spark, hdfs_du, hdfs_exists, hdfs_read_text, hdfs_write_text, run_id,
+                                         save_evidence, spark_env)
+
+FOLD_MONTHS = ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03",
+               "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"]
+TRAIN_START = "2025-03"          # first month with lag profiles (lag months m-4..m-2)
+F1_PROFILE_TRAIN_START = "2025-04"   # f1 reference profiles are fit on 2025-01..03 -> keep those rows out of the f2 recipe
+GBT_PARAMS = {"maxIter": 100, "maxDepth": 6, "stepSize": 0.05, "subsamplingRate": 0.8}   # = f2-selected gbt c1
+TARGETS = {"departures": ("dep", "dep_label_ok"), "arrivals": ("arr", "arr_label_ok")}
+SEASON = {12: "DJF", 1: "DJF", 2: "DJF", 3: "MAM", 4: "MAM", 5: "MAM", 6: "JJA", 7: "JJA", 8: "JJA", 9: "SON", 10: "SON", 11: "SON"}
+WX = ["wx_temp_c", "wx_apparent_temp_c", "wx_precip_mm", "wx_precip_prev3h_mm", "wx_snowfall_cm", "wx_wind_kmh",
+      "wx_humidity_pct", "wx_cloud_pct", "wx_daylight"]
+HOL = ["hol_is_holiday", "hol_adjacent"]
+CAL = ["station_idx_f", "local_hour", "dow0", "is_weekend", "hour_of_week"]
+
+
+def candidates():
+    """name -> spec. Baselines need no fit. f2_recipe = f2's winning recipe (f1 features + weather) under walk-forward."""
+    def f3core(p):
+        return CAL + [f"lag_{p}_sh", f"lag_{p}_st", f"lag_{p}_gh", f"lag_{p}_sh_support", "station_age_months", "n_stations_month",
+                      "season_sin", "season_cos"]
+    return {
+        "seasonal_naive_lag": {"algo": "baseline", "pred": lambda t, p: f"lag_{p}_sh"},
+        "f1_reference_baseline": {"algo": "baseline", "pred": lambda t, p: f"baseline_{t}"},
+        "gbt_f2recipe": {"algo": "gbt", "cols": lambda t, p: CAL + [f"baseline_{t}", f"ref_{t}_station_f"] + WX, "train_start": F1_PROFILE_TRAIN_START},
+        "gbt_f3core": {"algo": "gbt", "cols": lambda t, p: f3core(p)},
+        "gbt_f3wx": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX},
+        "gbt_f3wxhol": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX + HOL},
+    }
+
+
+def with_fold_station_idx(df, train, n_unseen):
+    seen = train.select("canonical_station_id").distinct().withColumn("_seen", F.lit(True))
+    meta = {"ml_attr": {"type": "nominal", "name": "station_idx_f", "num_vals": n_unseen + 1}}
+    return (df.join(F.broadcast(seen), "canonical_station_id", "left")
+              .withColumn("station_idx_f", F.when(F.col("_seen"), F.col("station_idx")).otherwise(F.lit(float(n_unseen))))
+              .drop("_seen").withMetadata("station_idx_f", meta)
+              .withColumn("dow0", (F.col("local_dow") - 1).cast("double"))
+              .withMetadata("dow0", {"ml_attr": {"type": "nominal", "name": "dow0", "num_vals": 7}}))
+
+
+def fit_predict(spec, t, p, train, test, max_bins, seed):
+    if spec["algo"] == "baseline":
+        return test.withColumn("prediction", F.col(spec["pred"](t, p)).cast("double")), 0.0, 0
+    cols = spec["cols"](t, p)
+    tr = train.filter(F.col("year_month") >= spec.get("train_start", TRAIN_START))
+    asm = VectorAssembler(inputCols=cols, outputCol="features")
+    t0 = time.monotonic()
+    model = GBTRegressor(maxBins=max_bins, seed=seed, **GBT_PARAMS).fit(asm.transform(tr).select("features", F.col(t).cast("double").alias("label")))
+    secs = round(time.monotonic() - t0, 2)
+    out = model.transform(asm.transform(test)).drop("features").withColumn("prediction", F.greatest(F.col("prediction"), F.lit(0.0)))
+    return out, secs, len(cols), model
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", required=True)
+    ap.add_argument("--stage", choices=["evaluate", "final"], required=True)
+    args = ap.parse_args(argv)
+    cfg = load_config()
+    ns = namespace(cfg, args.mode)
+    seed = cfg["modes"][args.mode]["seeds"][0]
+    rid = run_id(f"walkforward_{args.stage}_{args.mode}")
+    spark = get_spark(f"citibike_walkforward_{args.stage}_{args.mode}")
+    timer = Timer()
+    contract = json.loads(hdfs_read_text(spark, ns.hdfs("models", f"features-{args.mode}-f3", "feature_contract.json")))
+    n_unseen = int(contract["categorical"]["station_idx"]) - 1
+    max_bins = max(32, n_unseen + 2)
+    feat = spark.read.parquet(ns.hdfs("gold/features_f3")).filter("lag_available")
+    cands = candidates()
+    manifest_path = ns.hdfs("models", "walkforward_manifest_f3.json")
+    ppath = ns.hdfs("gold/predictions_walkforward_f3")
+
+    if args.stage == "evaluate":
+        jvm = spark._jvm   # fresh prediction table per run (dynamic partition overwrite would otherwise keep stale folds)
+        fs = jvm.org.apache.hadoop.fs.FileSystem.get(spark._jsc.hadoopConfiguration())
+        if fs.exists(jvm.org.apache.hadoop.fs.Path(ppath)):
+            fs.delete(jvm.org.apache.hadoop.fs.Path(ppath), True)
+        fit_log = []
+        for i, m in enumerate(FOLD_MONTHS):
+            for t, (p, ok) in TARGETS.items():
+                rows = feat.filter(F.col(ok))
+                train = rows.filter((F.col("year_month") >= TRAIN_START) & (F.col("year_month") < m))
+                test = rows.filter(F.col("year_month") == m)
+                train = with_fold_station_idx(train, train, n_unseen).cache()
+                test = with_fold_station_idx(test, train, n_unseen).cache()
+                n_tr, n_te = train.count(), test.count()
+                for name, spec in cands.items():
+                    res = fit_predict(spec, t, p, train, test, max_bins, seed)
+                    out, secs, nf = res[0], res[1], res[2]
+                    (out.select("canonical_station_id", "hour_start_utc", "local_date", "local_hour", "is_peak", "is_weekend",
+                                "volume_cohort", F.col(t).cast("double").alias("actual"), "prediction")
+                        .withColumn("target", F.lit(t)).withColumn("model_name", F.lit(name)).withColumn("fold_month", F.lit(m))
+                        .write.mode("append")
+                        .partitionBy("fold_month").parquet(ppath))
+                    fit_log.append({"fold_month": m, "target": t, "model": name, "fit_seconds": secs, "n_features": nf,
+                                    "train_rows": n_tr, "test_rows": n_te})
+                    print(f"[walkforward] {m} {t} {name}: fit={secs}s train={n_tr} test={n_te}", flush=True)
+                train.unpersist(); test.unpersist()
+        timer.mark("folds")
+        preds = spark.read.parquet(ppath).cache()
+        e = F.col("prediction") - F.col("actual")
+        def agg(*keys):
+            return [r.asDict() for r in preds.groupBy("target", "model_name", *keys).agg(
+                F.avg(F.abs(e)).alias("mae"), F.sqrt(F.avg(e * e)).alias("rmse"), F.count(F.lit(1)).alias("n"),
+                F.avg("actual").alias("mean_actual"), F.avg("prediction").alias("mean_pred")).collect()]
+        pooled = agg()
+        per_fold = agg("fold_month")
+        season_map = F.create_map(*[x for k, v in SEASON.items() for x in (F.lit(k), F.lit(v))])
+        preds_s = preds.withColumn("season", season_map[F.month(F.to_date(F.concat("fold_month", F.lit("-01"))))])
+        per_season = [r.asDict() for r in preds_s.groupBy("target", "model_name", "season").agg(
+            F.avg(F.abs(e)).alias("mae"), F.sqrt(F.avg(e * e)).alias("rmse"), F.count(F.lit(1)).alias("n"),
+            F.avg("actual").alias("mean_actual"), F.avg("prediction").alias("mean_pred")).collect()]
+        per_peak = agg("is_peak")
+        per_cohort = agg("volume_cohort")
+        nfeat = {(f["target"], f["model"]): f["n_features"] for f in fit_log}
+        selected = {}
+        for t in TARGETS:
+            ml = [r for r in pooled if r["target"] == t and cands[r["model_name"]]["algo"] != "baseline"]
+            selected[t] = sorted(ml, key=lambda r: (round(r["mae"], 6), nfeat[(t, r["model_name"])]))[0]["model_name"]
+        # paired day bootstrap over all fold days
+        boot, rng = {}, np.random.default_rng(seed)
+        daily = preds.groupBy("target", "model_name", "local_date").agg(F.sum(F.abs(e)).alias("ae"), F.count(F.lit(1)).alias("n")).collect()
+        for t in TARGETS:
+            tab = {(r["model_name"], r["local_date"]): (r["ae"], r["n"]) for r in daily if r["target"] == t}
+            days = sorted({d for (_, d) in tab})
+            pairs = [(selected[t], "seasonal_naive_lag"), (selected[t], "f1_reference_baseline"), (selected[t], "gbt_f2recipe"),
+                     ("gbt_f3wx", "gbt_f3core"), ("gbt_f3wxhol", "gbt_f3wx"), ("gbt_f3core", "gbt_f2recipe")]
+            boot[t] = {}
+            for a, b in dict.fromkeys(pairs):
+                if a == b:
+                    continue
+                aa = np.array([tab[(a, d)][0] for d in days]); bb = np.array([tab[(b, d)][0] for d in days])
+                n = np.array([tab[(a, d)][1] for d in days])
+                obs = (aa.sum() - bb.sum()) / n.sum()
+                idx = rng.integers(0, len(days), size=(2000, len(days)))
+                diffs = (aa[idx].sum(1) - bb[idx].sum(1)) / n[idx].sum(1)
+                boot[t][f"{a} - {b}"] = {"mae_diff": float(obs), "ci95": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))],
+                                         "n_days": len(days), "relative_improvement_vs_b": float(-obs / (bb.sum() / n.sum()))}
+        timer.mark("metrics")
+        manifest = {"frozen_at_utc": datetime.utcnow().isoformat() + "Z", "run_id": rid, "mode": args.mode, "feature_version": "f3",
+                    "protocol": "monthly walk-forward, expanding window from " + TRAIN_START + "; station encoder per fold",
+                    "metric_label": "WALKFORWARD_F3 (2026-04..09 folds post-hoc: those months were the opened f1 test)",
+                    "fold_months": FOLD_MONTHS, "gbt_params": GBT_PARAMS, "seed": seed, "max_bins": max_bins,
+                    "candidates": {k: {"algo": v["algo"], "features": {t: (v["cols"](t, p) if v["algo"] != "baseline" else [v["pred"](t, p)])
+                                                                       for t, (p, _) in TARGETS.items()},
+                                       "train_start": v.get("train_start", TRAIN_START)} for k, v in cands.items()},
+                    "selection_rule": "lowest pooled walk-forward MAE per target among ML candidates; tie-break fewer features",
+                    "selected": selected, "pooled": pooled, "per_fold": per_fold, "per_season": per_season, "per_peak": per_peak,
+                    "per_volume_cohort": per_cohort, "paired_day_bootstrap": boot, "fit_log": fit_log}
+        hdfs_write_text(spark, manifest_path, json.dumps(manifest, indent=2, default=str))
+        report = {**manifest, "predictions": hdfs_du(spark, ppath), "timing_s": timer.marks, "spark": spark_env(spark)}
+        save_evidence(spark, report, ns.hdfs("manifests/models", f"walkforward_report_{rid}.json"), f"evidence/runs/{rid}/walkforward_report.json")
+        print("WALKFORWARD " + json.dumps({"selected": selected,
+                                           "pooled_mae": {f"{r['target']}|{r['model_name']}": round(r["mae"], 4) for r in pooled},
+                                           "per_season_mae": {f"{r['target']}|{r['model_name']}|{r['season']}": round(r["mae"], 4) for r in per_season},
+                                           "timing": timer.marks}, default=str))
+        spark.stop()
+        return
+
+    # ---------------- final refit on all months for the selected recipe
+    if not hdfs_exists(spark, manifest_path):
+        raise SystemExit("no walk-forward manifest; run --stage evaluate first")
+    manifest = json.loads(hdfs_read_text(spark, manifest_path))
+    last = FOLD_MONTHS[-1]
+    model_version = f"{args.mode}-f3-walkforward-thru{last.replace('-', '')}-{rid[:15]}"
+    mdir = ns.hdfs("models", model_version)
+    selected, fitted = {}, {}
+    for t, (p, ok) in TARGETS.items():
+        name = manifest["selected"][t]
+        spec = cands[name]
+        rows = feat.filter(F.col(ok) & (F.col("year_month") >= spec.get("train_start", TRAIN_START)) & (F.col("year_month") <= last))
+        rows = with_fold_station_idx(rows, rows, n_unseen).cache()
+        out, secs, nf, model = fit_predict(spec, t, p, rows, rows.limit(1), max_bins, seed)
+        path = f"{mdir}/{t}/{name}"
+        model.write().overwrite().save(path)
+        fitted[t] = {"name": name, "hdfs_path": path, "features": spec["cols"](t, p), "params": GBT_PARAMS, "fit_seconds": secs,
+                     "train_rows": rows.count(), "train_months": [spec.get("train_start", TRAIN_START), last],
+                     "stations_seen": [r["canonical_station_id"] for r in rows.select("canonical_station_id").distinct().collect()]}
+        rows.unpersist()
+    registry = {"mode": args.mode, "model_version": model_version, "feature_version": "f3", "nmf_version": f"nmf-{args.mode}-f1",
+                "feature_contract_path": ns.hdfs("models", f"features-{args.mode}-f3", "feature_contract.json"),
+                "features_path": ns.hdfs("gold/features_f3"), "metric_label": manifest["metric_label"],
+                "live_label": "F3_WALKFORWARD_SELECTED_FRESH_TEST_PENDING", "fitting_interval_local": [TRAIN_START + "-01", "2026-10-01"],
+                "fitting_cutoff_local": "2026-10-01", "reference_interval_local": cfg["modes"][args.mode]["reference"],
+                "walkforward_manifest_run_id": manifest["run_id"], "selected": fitted, "created_run_id": rid,
+                "created_at_utc": datetime.utcnow().isoformat() + "Z"}
+    hdfs_write_text(spark, f"{mdir}/registry.json", json.dumps(registry, indent=2))
+    hdfs_write_text(spark, ns.hdfs("models", "ACTIVE_f3.json"), json.dumps(registry, indent=2))
+    save_evidence(spark, {**registry, "timing_s": timer.marks}, None, f"evidence/runs/{rid}/walkforward_final_registry.json")
+    save_evidence(spark, registry, None, f"models/{args.mode}_registry_f3.json")
+    print(json.dumps({"model_version": model_version, "selected": {t: v["name"] for t, v in fitted.items()}, "timing": timer.marks}))
+    spark.stop()
+
+
+if __name__ == "__main__":
+    main()
