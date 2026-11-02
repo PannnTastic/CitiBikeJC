@@ -22,7 +22,6 @@ import numpy as np
 from pyspark.ml.feature import VectorAssembler
 from pyspark.ml.regression import (GBTRegressionModel, GBTRegressor, RandomForestRegressionModel,
                                    RandomForestRegressor)
-from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
 from citibike.common.config import PROJECT_ROOT, load_config, namespace
@@ -223,18 +222,32 @@ def main(argv=None):
     refit_end = mcfg["supervised_refit"][1]
     model_version = f"{args.mode}-{manifest['feature_version']}-refit{refit_end.replace('-', '')}-{rid[:15]}"
     mdir = ns.hdfs("models", model_version)
-    all_preds, test_metrics, slices, boot, reload_checks, fitted_info = None, {}, {}, {}, {}, {}
+    test_metrics, slices, boot, reload_checks, fitted_info = {}, {}, {}, {}, {}
+    # each model's predictions are appended to HDFS as soon as they exist (no in-memory union of all models;
+    # the union+persist variant hung/OOM-ed in local mode with 9 models x 2 targets)
+    jfs = spark._jvm.org.apache.hadoop.fs
+    fs = jfs.FileSystem.get(spark._jsc.hadoopConfiguration())
+    if fs.exists(jfs.Path(ppath)):
+        fs.delete(jfs.Path(ppath), True)
     for target in TARGETS:
         fit_rows = feat.filter(F.col("split").isin("train", "validation") & F.col(TARGETS[target])).cache()
         te = split_rows(["test"], target).cache()
         names = ["baseline"] + sorted(set(manifest["ablation_family_best"][target].values()))
         test_metrics[target] = {}
-        preds_t = None
         for name in names:
             c = by_name[target][name]
             model, asm, secs = (None, None, 0.0) if c["algo"] == "baseline" else fit(c, target, fit_rows, manifest["max_bins"], manifest["seed"])
             p = predict(c, target, model, asm, te)
-            test_metrics[target][name] = metrics(p, target) | {"fit_seconds": secs, "refit_rows": fit_rows.count()}
+            extra_cols = [] if fv == "f1" else ["hol_is_holiday", (F.col("wx_precip_mm") >= 0.1).cast("int").alias("is_wet")]
+            (p.select("canonical_station_id", "hour_start_utc", "local_date", "local_hour", "is_weekend", "is_peak",
+                      "volume_cohort", "station_known", *extra_cols, F.col(target).cast("double").alias("actual"), "prediction")
+              .withColumn("target", F.lit(target)).withColumn("model_name", F.lit(name))
+              .withColumn("split", F.lit("test")).withColumn("model_version", F.lit(model_version))
+              .withColumn("metric_label", F.lit(label)).withColumn("feature_version", F.lit(manifest["feature_version"]))
+              .write.mode("append").parquet(ppath))
+            written = spark.read.parquet(ppath).filter((F.col("target") == target) & (F.col("model_name") == name))
+            test_metrics[target][name] = metrics(written.withColumnRenamed("actual", target), target) | {"fit_seconds": secs, "refit_rows": fit_rows.count()}
+            print(f"[test] {target} {name}: MAE={test_metrics[target][name]['mae']:.4f} fit={secs}s", flush=True)
             if model is not None:
                 path = f"{mdir}/{target}/{name}"
                 model.write().overwrite().save(path)
@@ -248,12 +261,7 @@ def main(argv=None):
                              .agg(F.max(F.abs(F.col("p1") - F.col("p2"))).alias("d"), F.count(F.lit(1)).alias("n")).first())
                     reload_checks[target] = {"model": name, "max_abs_diff": float(diff["d"]), "rows": int(diff["n"]),
                                              "ok": float(diff["d"]) < 1e-9}
-            extra_cols = [] if fv == "f1" else ["hol_is_holiday", (F.col("wx_precip_mm") >= 0.1).cast("int").alias("is_wet")]
-            sel = p.select("canonical_station_id", "hour_start_utc", "local_date", "local_hour", "is_weekend", "is_peak",
-                           "volume_cohort", "station_known", *extra_cols, F.col(target).cast("double").alias("actual"),
-                           "prediction").withColumn("target", F.lit(target)).withColumn("model_name", F.lit(name))
-            preds_t = sel if preds_t is None else preds_t.unionByName(sel)
-        preds_t = preds_t.persist(StorageLevel.DISK_ONLY)   # many models x ~335k rows: keep off-heap (local-mode memory)
+        preds_t = spark.read.parquet(ppath).filter(F.col("target") == target)
         # slices
         e = F.abs(F.col("prediction") - F.col("actual"))
         def sl(colname):
@@ -289,12 +297,8 @@ def main(argv=None):
             boot[target][f"{a} - {b}"] = {"mae_diff": float(obs), "ci95": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))],
                                           "n_days": len(days), "resamples": 2000,
                                           "relative_improvement_vs_b": (float(-obs / (ae_b.sum() / n.sum())) if ae_b.sum() > 0 else None)}
-        all_preds = preds_t if all_preds is None else all_preds.unionByName(preds_t)
         fit_rows.unpersist(); te.unpersist()
     timer.mark("tested")
-    all_preds = (all_preds.withColumn("split", F.lit("test")).withColumn("model_version", F.lit(model_version))
-                 .withColumn("metric_label", F.lit(label)).withColumn("feature_version", F.lit(manifest["feature_version"])))
-    all_preds.write.mode("overwrite").parquet(ppath)
     registry = {
         "mode": args.mode, "model_version": model_version, "metric_label": label,
         "fitting_interval_local": mcfg["supervised_refit"], "fitting_cutoff_local": refit_end,
