@@ -41,3 +41,15 @@ observed (BLK-007). Station metadata validity dates are unknown (current GBFS = 
 bronze/trips (raw ZIP), bronze/trips_csv, bronze/gbfs (metadata snapshots), bronze/gbfs_events (all Kafka records),
 silver/trips, silver/trips_scoped, silver/stations/crosswalk, silver/gbfs/snapshots, gold/station_hour, gold/od_hour,
 gold/top_od, gold/features, gold/predictions_test, gold/windows, models/…, quarantine/…, manifests/….
+
+## 4. External covariates for the f2 experiment (weather, holidays)
+- **Weather:** Open-Meteo historical-forecast API (`https://historical-forecast-api.open-meteo.com/v1/forecast`), hourly,
+  timezone GMT, one grid point at the mean of the 78 JC District stations (40.718, -74.0622). Variables: temperature_2m,
+  apparent_temperature, precipitation, rain, snowfall, wind_speed_10m, relative_humidity_2m, cloud_cover, is_day.
+  Licence CC BY 4.0, attribution "Weather data by Open-Meteo.com" (https://open-meteo.com/en/terms).
+  Raw responses: bronze/weather/source=open_meteo_historical_forecast/fetch=<run_id>/ (SHA-256 read-back),
+  manifest manifests/weather/CURRENT.json. Archived short-lead forecasts are used (not reanalysis) so model inputs
+  match what the live forecast API gives at issue time.
+- **Holidays:** US federal public holidays (5 U.S.C. 6103) computed by rule incl. observed days
+  (src/citibike/features/external.py). NJ-only holidays, school calendars and events are not included.
+- Mapping rules: configs/external_features.json. Output: gold/features_f2 (= gold/features + wx_* + hol_*).

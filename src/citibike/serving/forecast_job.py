@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -21,8 +22,27 @@ from pyspark.ml.regression import GBTRegressionModel, RandomForestRegressionMode
 from pyspark.sql import functions as F
 
 from citibike.common.config import load_config, namespace
+from citibike.common.io_utils import http_get
 from citibike.common.spark_utils import get_spark, hdfs_read_text, run_id, save_evidence
+from citibike.features.external import (HOL_FEATURES, WX_FEATURES, holiday_flags, load_external_config, merge_hourly,
+                                        target_hour_weather)
 from citibike.models.train_eval import prepare
+
+
+def external_features_at_issue(target_utc: datetime, local_date) -> dict:
+    """Weather for the target hour from the Open-Meteo *forecast* API (fetched now, before target start) and the
+    holiday flags of the target local date. Raises if weather is unavailable: no silent fallback to f1 inputs."""
+    ext = load_external_config()
+    w = ext["weather"]
+    params = {"latitude": w["latitude"], "longitude": w["longitude"], "hourly": ",".join(w["hourly_variables"]),
+              "timezone": w["timezone"], "past_days": 1, "forecast_days": 2}
+    body, _ = http_get(w["live_endpoint"] + "?" + urllib.parse.urlencode(params), timeout=60, max_attempts=4)
+    series = merge_hourly([json.loads(body)])
+    wx = target_hour_weather(series, target_utc.astimezone(timezone.utc).replace(tzinfo=None))
+    if wx is None:
+        raise SystemExit("weather for target hour unavailable from Open-Meteo forecast API")
+    hol = holiday_flags(local_date, local_date + timedelta(days=1))[local_date]
+    return {**wx, "hol_is_holiday": hol["hol_is_holiday"], "hol_adjacent": hol["hol_adjacent"], "hol_name": hol["hol_name"]}
 
 
 def pg_dsn():
@@ -59,6 +79,12 @@ def main(argv=None):
     lookup = feat.select(*keep).dropDuplicates(["canonical_station_id"])
     x = (lookup.withColumn("local_hour", F.lit(local.hour)).withColumn("local_dow", F.lit(dow))
                .withColumn("is_weekend", F.lit(int(dow in (1, 7)))))
+    needed = {c for sel in registry["selected"].values() for c in sel["features"]}
+    external = {}
+    if needed & set(WX_FEATURES + HOL_FEATURES):        # f2 model: same mapping as training (features/external.py)
+        external = external_features_at_issue(target, local.date())
+        for c in WX_FEATURES + HOL_FEATURES:
+            x = x.withColumn(c, F.lit(float(external[c]) if c in WX_FEATURES else int(external[c])))
     x = prepare(x, n_station_vals)
     xw = (spark.read.parquet(ns.hdfs("silver/stations/crosswalk")).filter("scope = 'jersey_city'")
           .select("canonical_station_id", "gbfs_station_id"))
@@ -87,7 +113,7 @@ def main(argv=None):
         conn.commit()
     rep = {"run_id": rid, "mode": args.mode, "model_version": registry["model_version"], "live_label": registry["live_label"],
            "generated_at_utc": generated_at.isoformat(), "target_start_utc": target.isoformat(), "target_local": local.isoformat(),
-           "hour_of_week": how, "stations_forecast": len(rows), "inserted": inserted,
+           "hour_of_week": how, "stations_forecast": len(rows), "inserted": inserted, "external_inputs": external or None,
            "sum_pred_departures": sum(r["pred_departures"] for r in rows), "sum_pred_arrivals": sum(r["pred_arrivals"] for r in rows)}
     save_evidence(spark, rep, None, f"evidence/runs/{rid}/forecast_report.json")
     print(json.dumps(rep))

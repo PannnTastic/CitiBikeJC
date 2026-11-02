@@ -1,0 +1,5 @@
+# Override used only by the f2 Make targets: the one-off spark-client container runs Spark in local[2]
+# (the live stack keeps the standalone cluster), so it needs more memory than the default 2g limit.
+services:
+  spark-client:
+    mem_limit: 4g
