@@ -174,7 +174,7 @@ if reg.get("live_label") == "MODEL_DEMO_ONLY":
                "integrasi pipeline. Ranking/forecast BUKAN saran operasional tervalidasi.")
 
 BASEMAPS = {"OpenStreetMap": "open-street-map", "Carto Positron (terang)": "carto-positron", "Carto Darkmatter (gelap)": "carto-darkmatter"}
-basemap = BASEMAPS[st.sidebar.selectbox("Basemap peta", list(BASEMAPS), index=0)]
+basemap = BASEMAPS[st.sidebar.selectbox("Basemap peta", list(BASEMAPS), index=1)]
 st.sidebar.caption("Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto © CARTO. Tile dimuat oleh browser penonton.")
 
 tab1, tab2, tab3 = st.tabs(["Overview & Monitoring", "Historical Mobility", "Model Evaluation"])
