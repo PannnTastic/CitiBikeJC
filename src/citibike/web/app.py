@@ -173,8 +173,14 @@ if reg.get("live_label") == "MODEL_DEMO_ONLY":
     st.warning("Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo "
                "integrasi pipeline. Ranking/forecast BUKAN saran operasional tervalidasi.")
 
-BASEMAPS = {"OpenStreetMap": "open-street-map", "Carto Positron (terang)": "carto-positron", "Carto Darkmatter (gelap)": "carto-darkmatter"}
-basemap = BASEMAPS[st.sidebar.selectbox("Basemap peta", list(BASEMAPS), index=0)]
+# Carto GL style memakai API key dari env CARTO_API_KEY (disimpan di infra/.env di server, tidak di repo).
+# Tanpa key, pilihan Carto tidak ditampilkan karena tile-nya diberi watermark "API KEY REQUIRED".
+CARTO_KEY = os.environ.get("CARTO_API_KEY", "").strip()
+BASEMAPS = {"OpenStreetMap": "open-street-map"}
+if CARTO_KEY:
+    BASEMAPS["Carto Positron (terang)"] = f"https://basemaps.cartocdn.com/gl/positron-gl-style/style.json?key={CARTO_KEY}"
+    BASEMAPS["Carto Darkmatter (gelap)"] = f"https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key={CARTO_KEY}"
+basemap = BASEMAPS[st.sidebar.selectbox("Basemap peta", list(BASEMAPS), index=1 if CARTO_KEY else 0)]
 if st.sidebar.checkbox("Peta hitam putih (tile abu-abu)", value=False):
     # tile basemap saja yang diubah; titik data tetap berwarna (SVG terpisah dari canvas peta)
     st.markdown("<style>.mapboxgl-canvas{filter:grayscale(100%) contrast(1.05);}</style>", unsafe_allow_html=True)

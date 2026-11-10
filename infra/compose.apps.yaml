@@ -167,6 +167,7 @@ services:
       MODEL_VARIANT: f3
       PG_HOST: postgres
       PG_WEB_PASSWORD: ${PG_WEB_PASSWORD:?}
+      CARTO_API_KEY: ${CARTO_API_KEY:-}
       FRESHNESS_SECONDS: "300"
     volumes:
       - "${PROJECT_DIR}/src:/opt/project/src:ro"
