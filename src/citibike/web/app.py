@@ -175,6 +175,9 @@ if reg.get("live_label") == "MODEL_DEMO_ONLY":
 
 BASEMAPS = {"OpenStreetMap": "open-street-map", "Carto Positron (terang)": "carto-positron", "Carto Darkmatter (gelap)": "carto-darkmatter"}
 basemap = BASEMAPS[st.sidebar.selectbox("Basemap peta", list(BASEMAPS), index=0)]
+if st.sidebar.checkbox("Peta hitam putih (tile abu-abu)", value=False):
+    # tile basemap saja yang diubah; titik data tetap berwarna (SVG terpisah dari canvas peta)
+    st.markdown("<style>.mapboxgl-canvas{filter:grayscale(100%) contrast(1.05);}</style>", unsafe_allow_html=True)
 st.sidebar.caption("Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto © CARTO. Tile dimuat oleh browser penonton.")
 
 tab1, tab2, tab3 = st.tabs(["Overview & Monitoring", "Historical Mobility", "Model Evaluation"])
