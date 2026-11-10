@@ -229,20 +229,31 @@ def overview_live():
                                   np.where(lt["mapped"], "forecast tidak tersedia", "stasiun live-only: model belum mengenali (forecast tidak tersedia)"))
         m = lt.dropna(subset=["lat", "lon"]).copy()
         m["bikes"] = m["num_bikes_available"].fillna(0)
+        m["bikes_off"] = m["num_bikes_disabled"].fillna(0).astype(int)
+        m["docks_off"] = m["num_docks_disabled"].fillna(0).astype(int)
+        m["slot_lain"] = (m["capacity"].fillna(0) - m["bikes"] - m["num_docks_available"].fillna(0)
+                          - m["bikes_off"] - m["docks_off"]).clip(lower=0).astype(int)
         m["status_txt"] = np.where(m["fresh"], "fresh", "stale/unknown")
         fig = px.scatter_mapbox(m, lat="lat", lon="lon", color="bikes", size=m["capacity"].fillna(5).clip(lower=5),
                              color_continuous_scale="Viridis", zoom=12.3, height=520, mapbox_style=basemap,
                              hover_name="station_name",
                              hover_data={"bikes": True, "num_ebikes_available": True, "num_docks_available": True,
                                          "is_renting": True, "is_returning": True, "status_txt": True, "hover_fc": True,
+                                         "capacity": True, "bikes_off": True, "docks_off": True, "slot_lain": True,
                                          "lat": False, "lon": False},
-                             labels={"bikes": "Sepeda", "num_ebikes_available": "E-bike", "num_docks_available": "Dock",
+                             labels={"bikes": "Sepeda tersedia", "num_ebikes_available": "E-bike", "num_docks_available": "Dock tersedia",
+                                     "capacity": "Kapasitas (ukuran titik)", "bikes_off": "Sepeda rusak/nonaktif",
+                                     "docks_off": "Dock rusak/nonaktif", "slot_lain": "Slot tidak dilaporkan feed",
                                      "status_txt": "Freshness", "hover_fc": "Forecast"})
         fig.update_layout(title="Peta stasiun Jersey City — sepeda tersedia saat ini (warna) dan kapasitas (ukuran)",
                           margin=dict(l=0, r=0, t=40, b=0))
         st.plotly_chart(fig, use_container_width=True)
         st.caption("Sumber: GBFS station_status ⨝ station_information (JC District), via Kafka → Spark Streaming → PostgreSQL. "
                    "Pertanyaan: stasiun mana yang sedang kosong/penuh sekarang?")
+        st.caption("Cara membaca: ukuran titik = kapasitas total stasiun (semua slot, termasuk yang rusak/nonaktif). "
+                   "Sepeda tersedia dan dock tersedia hanya menghitung yang bisa dipakai sekarang. Sepeda dan dock yang "
+                   "rusak/nonaktif dilaporkan terpisah. 'Slot tidak dilaporkan feed' adalah sisa selisih yang tidak dijelaskan "
+                   "oleh field GBFS; penyebab pastinya tidak diketahui dari data.")
         gj = {"type": "FeatureCollection", "generated_at_utc": now.isoformat(), "source": "GBFS via Kafka/Spark/PostgreSQL",
               "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [float(r.lon), float(r.lat)]},
                             "properties": {"station_id": r.station_id, "canonical_station_id": r.canonical_station_id,
