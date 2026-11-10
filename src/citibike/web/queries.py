@@ -125,7 +125,8 @@ def test_series(schema, target, models, station=None):
 
 def nmf(schema):
     return (q(f"SELECT * FROM {schema}.nmf_patterns ORDER BY k, component, hour_of_week"),
-            q(f"""SELECT e.*, o.station_name AS origin_name, d.station_name AS destination_name FROM {schema}.nmf_top_edges e
+            q(f"""SELECT e.*, o.station_name AS origin_name, d.station_name AS destination_name,
+                         o.lat AS o_lat, o.lon AS o_lon, d.lat AS d_lat, d.lon AS d_lon FROM {schema}.nmf_top_edges e
                   LEFT JOIN {schema}.dim_station o ON o.canonical_station_id = e.origin_id
                   LEFT JOIN {schema}.dim_station d ON d.canonical_station_id = e.destination_id ORDER BY k, component, rank"""))
 

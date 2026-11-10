@@ -402,6 +402,34 @@ with tab2:
             e["pasangan"] = e["origin_name"].fillna(e["origin_id"]) + " → " + e["destination_name"].fillna(e["destination_id"])
             st.dataframe(e[["rank", "pasangan", "weight"]], hide_index=True, use_container_width=True)
 
+            top_n = st.slider("Jumlah pasangan di peta", 5, 30, 15, key="nmf_top_n")
+            et = edges[(edges["k"] == kk) & (edges["component"] == comp)].head(top_n).dropna(
+                subset=["o_lat", "o_lon", "d_lat", "d_lon"])
+            if et.empty:
+                st.info("Tidak ada pasangan dengan koordinat untuk ditampilkan di peta.")
+            else:
+                wmax = float(et["weight"].max()) or 1.0
+                fm = go.Figure()
+                for r in et.itertuples():
+                    fm.add_trace(go.Scattermapbox(
+                        lon=[r.o_lon, r.d_lon], lat=[r.o_lat, r.d_lat], mode="lines",
+                        line=dict(width=1 + 7 * float(r.weight) / wmax, color="rgba(31,119,180,0.55)"),
+                        hoverinfo="text", showlegend=False,
+                        text=f"#{r.rank}: {r.origin_name} → {r.destination_name} (bobot {r.weight:.3f})"))
+                pts = pd.concat([et[["origin_name", "o_lat", "o_lon"]].set_axis(["name", "lat", "lon"], axis=1),
+                                 et[["destination_name", "d_lat", "d_lon"]].set_axis(["name", "lat", "lon"], axis=1)]
+                                ).drop_duplicates(subset=["lat", "lon"])
+                fm.add_trace(go.Scattermapbox(lon=pts["lon"], lat=pts["lat"], mode="markers", marker=dict(size=7, color="#d62728"),
+                                              hoverinfo="text", text=pts["name"].fillna("stasiun"), showlegend=False))
+                fm.update_layout(mapbox=dict(style=basemap, zoom=12.2,
+                                             center=dict(lat=float(pts["lat"].mean()), lon=float(pts["lon"].mean()))),
+                                 title=f"Pasangan asal→tujuan teratas pattern_{comp + 1} (K={kk})",
+                                 margin=dict(l=0, r=0, t=40, b=0), height=420)
+                st.plotly_chart(fm, use_container_width=True)
+                st.caption("Garis = pasangan asal→tujuan dengan bobot H tertinggi untuk komponen ini; makin tebal makin besar bobot. "
+                           "Bobot ini komponen NMF dari trip referensi Jan–Mar 2025, bukan jumlah trip. Stasiun yang dibuka "
+                           "setelah periode referensi tidak punya pasangan dan tidak muncul.")
+
 # ------------------------------------------------------------------ TAB 3
 with tab3:
     try:
