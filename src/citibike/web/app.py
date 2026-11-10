@@ -173,6 +173,16 @@ if reg.get("live_label") == "MODEL_DEMO_ONLY":
     st.warning("Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo "
                "integrasi pipeline. Ranking/forecast BUKAN saran operasional tervalidasi.")
 
+with st.expander("Untuk siapa dashboard ini & cara pakai", expanded=True):
+    st.markdown(
+        "| Sebagai | Saya ingin | Agar | Buka bagian |\n"
+        "|---|---|---|---|\n"
+        "| Petugas penyeimbangan sepeda | tahu stasiun mana yang hampir kosong atau penuh | truk bisa dijadwalkan ke stasiun yang tepat | 1 · Pantau sekarang: peta, filter, Prioritas |\n"
+        "| Pengguna sepeda | cek apakah stasiun dekat saya masih punya sepeda atau dock | tidak perlu datang ke stasiun yang kosong | 1 · Pantau sekarang: cari stasiun |\n"
+        "| Analis / dosen | melihat pola perjalanan dan seberapa akurat modelnya | menilai dasar dan batas hasil | 2 · Pola mobilitas, 3 · Akurasi model |\n\n"
+        "**Cara pakai:** (1) pilih tampilan peta di bawah; (2) cari stasiun atau pilih filter; (3) lihat detail stasiun "
+        "di bawah peta. Persona di atas adalah perkiraan pengguna untuk merancang dashboard, bukan hasil survei.")
+
 # Carto GL style memakai API key dari env CARTO_API_KEY (disimpan di infra/.env di server, tidak di repo).
 # Tanpa key, pilihan Carto tidak ditampilkan karena tile-nya diberi watermark "API KEY REQUIRED".
 CARTO_KEY = os.environ.get("CARTO_API_KEY", "").strip()
@@ -180,13 +190,11 @@ BASEMAPS = {"OpenStreetMap": "open-street-map"}
 if CARTO_KEY:
     BASEMAPS["Carto Positron (terang)"] = f"https://basemaps.cartocdn.com/gl/positron-gl-style/style.json?key={CARTO_KEY}"
     BASEMAPS["Carto Darkmatter (gelap)"] = f"https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key={CARTO_KEY}"
-basemap = BASEMAPS[st.sidebar.selectbox("Basemap peta", list(BASEMAPS), index=1 if CARTO_KEY else 0)]
-if st.sidebar.checkbox("Peta hitam putih (tile abu-abu)", value=False):
-    # tile basemap saja yang diubah; titik data tetap berwarna (SVG terpisah dari canvas peta)
-    st.markdown("<style>.mapboxgl-canvas{filter:grayscale(100%) contrast(1.05);}</style>", unsafe_allow_html=True)
-st.sidebar.caption("Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto © CARTO. Tile dimuat oleh browser penonton.")
+basemap = BASEMAPS[st.radio("Tampilan peta (berlaku untuk semua peta di dashboard)", list(BASEMAPS),
+                            index=1 if CARTO_KEY else 0, horizontal=True, key="basemap")]
+st.caption("Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto © CARTO. Tile dimuat oleh browser penonton.")
 
-tab1, tab2, tab3 = st.tabs(["Overview & Monitoring", "Historical Mobility", "Model Evaluation"])
+tab1, tab2, tab3 = st.tabs(["1 · Pantau sekarang", "2 · Pola mobilitas", "3 · Akurasi model"])
 
 # ------------------------------------------------------------------ TAB 1
 @st.fragment(run_every=REFRESH_S)
@@ -236,6 +244,13 @@ def overview_live():
         lt["hover_fc"] = np.where(has_fc, "Prediksi jam target: " + lt["predicted_departures"].round(2).astype(str) + " berangkat / "
                                   + lt["predicted_arrivals"].round(2).astype(str) + " tiba",
                                   np.where(lt["mapped"], "forecast tidak tersedia", "stasiun live-only: model belum mengenali (forecast tidak tersedia)"))
+        names_sorted = sorted(lt["station_name"].dropna().unique())
+        fcol1, fcol2 = st.columns([2, 3])
+        pick = fcol1.selectbox("Cari stasiun", ["— semua stasiun —"] + list(names_sorted), key="pick_station",
+                               help="Pilih satu stasiun untuk melihat detailnya di bawah peta dan menyorotnya di peta.")
+        view = fcol2.radio("Tampilkan di peta", ["Semua", "Hampir kosong (≤ 3 sepeda)", "Hampir penuh (≤ 3 dock)"],
+                           horizontal=True, key="filter_status")
+        sel = lt[lt["station_name"] == pick].head(1) if not pick.startswith("—") else lt.iloc[0:0]
         m = lt.dropna(subset=["lat", "lon"]).copy()
         m["bikes"] = m["num_bikes_available"].fillna(0)
         m["bikes_off"] = m["num_bikes_disabled"].fillna(0).astype(int)
@@ -243,6 +258,10 @@ def overview_live():
         m["slot_lain"] = (m["capacity"].fillna(0) - m["bikes"] - m["num_docks_available"].fillna(0)
                           - m["bikes_off"] - m["docks_off"]).clip(lower=0).astype(int)
         m["status_txt"] = np.where(m["fresh"], "fresh", "stale/unknown")
+        if view.startswith("Hampir kosong"):
+            m = m[m["bikes"] <= 3]
+        elif view.startswith("Hampir penuh"):
+            m = m[m["num_docks_available"].fillna(0) <= 3]
         fig = px.scatter_mapbox(m, lat="lat", lon="lon", color="bikes", size=m["capacity"].fillna(5).clip(lower=5),
                              color_continuous_scale="Viridis", zoom=12.3, height=520, mapbox_style=basemap,
                              hover_name="station_name",
@@ -256,6 +275,10 @@ def overview_live():
                                      "status_txt": "Freshness", "hover_fc": "Forecast"})
         fig.update_layout(title="Peta stasiun Jersey City — sepeda tersedia saat ini (warna) dan kapasitas (ukuran)",
                           margin=dict(l=0, r=0, t=40, b=0))
+        if len(sel) and pd.notna(sel.iloc[0]["lat"]) and pd.notna(sel.iloc[0]["lon"]):
+            fig.add_trace(go.Scattermapbox(lat=[sel.iloc[0]["lat"]], lon=[sel.iloc[0]["lon"]], mode="markers",
+                                           marker=dict(size=28, color="#111111", opacity=0.35),
+                                           hoverinfo="skip", showlegend=False))
         st.plotly_chart(fig, use_container_width=True)
         st.caption("Sumber: GBFS station_status ⨝ station_information (JC District), via Kafka → Spark Streaming → PostgreSQL. "
                    "Pertanyaan: stasiun mana yang sedang kosong/penuh sekarang?")
@@ -276,6 +299,36 @@ def overview_live():
                                            "fresh": bool(r.fresh)}} for r in m.itertuples()]}
         st.download_button("Unduh status stasiun saat ini (GeoJSON)", json.dumps(gj, ensure_ascii=False, default=str),
                            file_name=f"jc_station_status_{now.strftime('%Y%m%dT%H%MZ')}.geojson", mime="application/geo+json")
+
+        if len(sel):
+            r = sel.iloc[0]
+
+            def _i(v):
+                return int(v) if pd.notna(v) else 0
+            cap = None if pd.isna(r["capacity"]) else int(r["capacity"])
+            b, d = _i(r["num_bikes_available"]), _i(r["num_docks_available"])
+            bo, do_ = _i(r["num_bikes_disabled"]), _i(r["num_docks_disabled"])
+            st.subheader(f"Detail stasiun: {r['station_name']}")
+            kc = st.columns(6)
+            kc[0].metric("Kapasitas", cap if cap is not None else "—", help="ukuran titik di peta")
+            kc[1].metric("Sepeda tersedia", b, help="termasuk e-bike")
+            kc[2].metric("E-bike", _i(r["num_ebikes_available"]), help="bagian dari sepeda tersedia")
+            kc[3].metric("Dock tersedia", d, help="slot kosong untuk mengembalikan sepeda")
+            kc[4].metric("Rusak/nonaktif", f"{bo} sepeda · {do_} dock")
+            if pd.notna(r["predicted_departures"]) and pd.notna(r["predicted_arrivals"]):
+                kc[5].metric("Prediksi jam berikut", f"↑ {r['predicted_departures']:.1f} · ↓ {r['predicted_arrivals']:.1f}",
+                             help="↑ berangkat · ↓ tiba, untuk jam target forecast")
+            else:
+                kc[5].metric("Prediksi jam berikut", "—", help="stasiun ini tidak punya forecast")
+            if cap is not None:
+                tot = b + d + bo + do_
+                if tot > cap:
+                    st.warning(f"Angka feed tidak konsisten: {b} sepeda + {d} dock + {bo + do_} rusak = {tot}, lebih dari "
+                               f"kapasitas {cap} (selisih +{tot - cap}). Dashboard hanya menampilkan angka dari feed; "
+                               "sumber selisihnya belum diketahui.")
+                else:
+                    st.caption(f"Cek angka: {b} sepeda + {d} dock + {bo + do_} rusak/nonaktif = {tot} dari kapasitas {cap}; "
+                               f"{cap - tot} slot tidak dilaporkan feed.")
 
         st.subheader("Prioritas pemeriksaan stasiun (eksploratif)")
         pr = lt[has_fc & lt["fresh"] & lt["is_installed"].fillna(False)].copy()
