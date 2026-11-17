@@ -184,3 +184,8 @@ The frozen Jan–Mar validation block is one season only, so f1/f2 selection cou
 - Hasil fold ini dilaporkan terpisah dari 12 fold seleksi; seleksi model tidak diulang.
 - Alasan: menyediakan evaluasi out-of-sample yang belum pernah dilihat untuk klaim paper (konferensi).
 - Dampak: `config_sha256` dan `frozen_manifest_sha256` berubah untuk run baru; artefak lama tetap merujuk hash lama.
+
+### Addendum ADR-016 (2026-11-17): cuaca Oktober
+- Chunk Open-Meteo historis 2026-10-02..2026-11-01 (744 jam, tanpa gap, tanpa nilai kosong) ditambahkan ke manifest cuaca di HDFS lewat `make weather-append` (`src/citibike/ingest/weather_append.py`). Chunk lama tidak diambil ulang. Run manifest: `20261117T030858Z_weather_append_jc_full`.
+- `configs/external_features.json` `fetch_end_utc_date` tetap 2026-10-01 (catatan: rentang efektif sekarang sampai 2026-11-01 melalui manifest).
+- Hasil holdout (satu fold, 31 hari, n=57.288 station-hour): lihat `evidence/runs/20261117T032233Z_walkforward_holdout_jc_full/walkforward_holdout.json`.
