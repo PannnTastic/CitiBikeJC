@@ -189,3 +189,13 @@ The frozen Jan–Mar validation block is one season only, so f1/f2 selection cou
 - Chunk Open-Meteo historis 2026-10-02..2026-11-01 (744 jam, tanpa gap, tanpa nilai kosong) ditambahkan ke manifest cuaca di HDFS lewat `make weather-append` (`src/citibike/ingest/weather_append.py`). Chunk lama tidak diambil ulang. Run manifest: `20261117T030858Z_weather_append_jc_full`.
 - `configs/external_features.json` `fetch_end_utc_date` tetap 2026-10-01 (catatan: rentang efektif sekarang sampai 2026-11-01 melalui manifest).
 - Hasil holdout (satu fold, 31 hari, n=57.288 station-hour): lihat `evidence/runs/20261117T032233Z_walkforward_holdout_jc_full/walkforward_holdout.json`.
+
+## ADR-017 — Eksperimen f3b: fitur jaringan (pre-registered 2026-11-17, sebelum ada hasil)
+
+- Hipotesis: perluasan jaringan (53 → 77 stasiun, Agu–Des 2025) mengubah level trip. Model dengan jumlah stasiun aktif dan umur stasiun dapat menangkapnya.
+- Kandidat baru: `gbt_f2recipe_net` = `gbt_f2recipe` + `n_stations_month` + `station_age_months` (kedua kolom sudah ada di gold/features_f3, tanpa build baru).
+- Protokol: 12 fold walk-forward yang sama (2025-10..2026-09), fit ulang tiap bulan, pemilihan lewat `summarize` dengan aturan ADR-015 (MAE pooled terendah).
+- Keputusan (ditetapkan sekarang): `gbt_f2recipe_net` diadopsi hanya jika (a) MAE pooled lebih rendah dari `gbt_f2recipe` untuk keberangkatan DAN kedatangan, dan (b) selang bootstrap 95% dari selisih berpasangan seluruhnya di bawah nol. Jika tidak, resep `gbt_f2recipe` dipertahankan.
+- Holdout Oktober 2026 dilaporkan terpisah dan tidak dipakai untuk memilih.
+- Fitur tetangga (jarak 400 m, stasiun baru di sekitar, baseline tetangga) ditunda: sumber koordinat stasiun untuk perhitungan jarak belum diverifikasi, dan akan menjadi ADR-018 terpisah.
+- Catatan: `summarize` akan menulis ulang manifest seleksi; ACTIVE_f3 tidak berubah sampai `final` dijalankan secara sadar.

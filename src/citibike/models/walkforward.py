@@ -55,6 +55,9 @@ def candidates():
         "seasonal_naive_lag": {"algo": "baseline", "pred": lambda t, p: f"lag_{p}_sh"},
         "f1_reference_baseline": {"algo": "baseline", "pred": lambda t, p: f"baseline_{t}"},
         "gbt_f2recipe": {"algo": "gbt", "cols": lambda t, p: CAL + [f"baseline_{t}", f"ref_{t}_station_f"] + WX, "train_start": F1_PROFILE_TRAIN_START},
+        # ADR-017 (pre-registered 2026-11-17): recipe pemenang + jaringan (jumlah stasiun aktif bulan itu, umur stasiun)
+        "gbt_f2recipe_net": {"algo": "gbt", "cols": lambda t, p: CAL + [f"baseline_{t}", f"ref_{t}_station_f"] + WX
+                             + ["n_stations_month", "station_age_months"], "train_start": F1_PROFILE_TRAIN_START},
         "gbt_f3core": {"algo": "gbt", "cols": lambda t, p: f3core(p)},
         "gbt_f3wx": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX},
         "gbt_f3wxhol": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX + HOL},
@@ -224,7 +227,8 @@ def main(argv=None):
             tab = {(r["model_name"], r["local_date"]): (r["ae"], r["n"]) for r in daily if r["target"] == t}
             days = sorted({d for (_, d) in tab})
             pairs = [(selected[t], "seasonal_naive_lag"), (selected[t], "f1_reference_baseline"), (selected[t], "gbt_f2recipe"),
-                     ("gbt_f3wx", "gbt_f3core"), ("gbt_f3wxhol", "gbt_f3wx"), ("gbt_f3core", "gbt_f2recipe")]
+                     ("gbt_f3wx", "gbt_f3core"), ("gbt_f3wxhol", "gbt_f3wx"), ("gbt_f3core", "gbt_f2recipe"),
+                     ("gbt_f2recipe_net", "gbt_f2recipe")]
             boot[t] = {}
             for a, b in dict.fromkeys(pairs):
                 if a == b:
