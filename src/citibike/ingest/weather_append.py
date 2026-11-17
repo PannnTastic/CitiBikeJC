@@ -26,7 +26,8 @@ from citibike.features.external import load_external_config, merge_hourly, open_
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
-    ap.add_argument("--start", default="2026-10-01")
+    # the frozen manifest already holds 2026-10-01 (end date inclusive), so the appended chunk starts 2026-10-02
+    ap.add_argument("--start", default="2026-10-02")
     ap.add_argument("--end", default="2026-11-01")
     args = ap.parse_args(argv)
     cfg = load_config()
