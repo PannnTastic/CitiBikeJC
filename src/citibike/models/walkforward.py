@@ -241,30 +241,51 @@ def main(argv=None):
         per_peak = agg("is_peak")
         per_cohort = agg("volume_cohort")
         nfeat = {(t, n): (len(v["cols"](t, p)) if v["algo"] != "baseline" else 0) for t, (p, _) in TARGETS.items() for n, v in cands.items()}
+        # paired day bootstrap over all fold days (defined before selection: the ADR-017 check needs it)
+        boot, rng = {}, np.random.default_rng(seed)
+        daily = preds.groupBy("target", "model_name", "local_date").agg(F.sum(F.abs(e)).alias("ae"), F.count(F.lit(1)).alias("n")).collect()
+        tabs = {t: {(r["model_name"], r["local_date"]): (r["ae"], r["n"]) for r in daily if r["target"] == t} for t in TARGETS}
+
+        def paired(t, a, b):
+            tab = tabs[t]
+            days = sorted({d for (_, d) in tab})
+            aa = np.array([tab[(a, d)][0] for d in days]); bb = np.array([tab[(b, d)][0] for d in days])
+            n = np.array([tab[(a, d)][1] for d in days])
+            obs = (aa.sum() - bb.sum()) / n.sum()
+            idx = rng.integers(0, len(days), size=(2000, len(days)))
+            diffs = (aa[idx].sum(1) - bb[idx].sum(1)) / n[idx].sum(1)
+            return {"mae_diff": float(obs), "ci95": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))],
+                    "n_days": len(days), "relative_improvement_vs_b": float(-obs / (bb.sum() / n.sum()))}
+
+        # ADR-017 (pre-registered): gbt_f2recipe_net is adopted only if, for BOTH targets, its pooled MAE is lower than
+        # gbt_f2recipe AND the 95% paired-bootstrap CI of (net - recipe) lies entirely below zero. Otherwise gbt_f2recipe is kept.
+        ADOPT, REF = "gbt_f2recipe_net", "gbt_f2recipe"
+        adr017 = {}
+        for t in TARGETS:
+            mae_t = {r["model_name"]: r["mae"] for r in pooled if r["target"] == t}
+            d_net = paired(t, ADOPT, REF)
+            adr017[t] = {"mae_net": mae_t[ADOPT], "mae_recipe": mae_t[REF], "mae_lower": mae_t[ADOPT] < mae_t[REF],
+                         "bootstrap_net_minus_recipe": d_net, "ci_entirely_below_zero": d_net["ci95"][1] < 0}
+        net_adopted = all(c["mae_lower"] and c["ci_entirely_below_zero"] for c in adr017.values())
         selected = {}
         for t in TARGETS:
             ml = [r for r in pooled if r["target"] == t and cands[r["model_name"]]["algo"] != "baseline"]
-            selected[t] = sorted(ml, key=lambda r: (round(r["mae"], 6), nfeat[(t, r["model_name"])]))[0]["model_name"]
-        # paired day bootstrap over all fold days
-        boot, rng = {}, np.random.default_rng(seed)
-        daily = preds.groupBy("target", "model_name", "local_date").agg(F.sum(F.abs(e)).alias("ae"), F.count(F.lit(1)).alias("n")).collect()
+            pick = sorted(ml, key=lambda r: (round(r["mae"], 6), nfeat[(t, r["model_name"])]))[0]["model_name"]
+            if pick == ADOPT and not net_adopted:
+                pick = REF
+            selected[t] = pick
         for t in TARGETS:
-            tab = {(r["model_name"], r["local_date"]): (r["ae"], r["n"]) for r in daily if r["target"] == t}
-            days = sorted({d for (_, d) in tab})
             pairs = [(selected[t], "seasonal_naive_lag"), (selected[t], "f1_reference_baseline"), (selected[t], "gbt_f2recipe"),
                      ("gbt_f3wx", "gbt_f3core"), ("gbt_f3wxhol", "gbt_f3wx"), ("gbt_f3core", "gbt_f2recipe"),
-                     ("gbt_f2recipe_net", "gbt_f2recipe")]
+                     (ADOPT, REF)]
             boot[t] = {}
             for a, b in dict.fromkeys(pairs):
                 if a == b:
                     continue
-                aa = np.array([tab[(a, d)][0] for d in days]); bb = np.array([tab[(b, d)][0] for d in days])
-                n = np.array([tab[(a, d)][1] for d in days])
-                obs = (aa.sum() - bb.sum()) / n.sum()
-                idx = rng.integers(0, len(days), size=(2000, len(days)))
-                diffs = (aa[idx].sum(1) - bb[idx].sum(1)) / n[idx].sum(1)
-                boot[t][f"{a} - {b}"] = {"mae_diff": float(obs), "ci95": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))],
-                                         "n_days": len(days), "relative_improvement_vs_b": float(-obs / (bb.sum() / n.sum()))}
+                if (a, b) == (ADOPT, REF):
+                    boot[t][f"{a} - {b}"] = adr017[t]["bootstrap_net_minus_recipe"]
+                    continue
+                boot[t][f"{a} - {b}"] = paired(t, a, b)
         timer.mark("metrics")
         manifest = {"frozen_at_utc": datetime.utcnow().isoformat() + "Z", "run_id": rid, "mode": args.mode, "feature_version": "f3",
                     "protocol": "monthly walk-forward, expanding window from " + TRAIN_START + "; station encoder per fold",
@@ -273,13 +294,15 @@ def main(argv=None):
                     "candidates": {k: {"algo": v["algo"], "features": {t: (v["cols"](t, p) if v["algo"] != "baseline" else [v["pred"](t, p)])
                                                                        for t, (p, _) in TARGETS.items()},
                                        "train_start": v.get("train_start", TRAIN_START)} for k, v in cands.items()},
-                    "selection_rule": "lowest pooled walk-forward MAE per target among ML candidates; tie-break fewer features",
+                    "selection_rule": "lowest pooled walk-forward MAE per target among ML candidates; tie-break fewer features; "
+                                      "gbt_f2recipe_net only if the ADR-017 adoption rule holds for both targets, else gbt_f2recipe",
+                    "adr017_adoption": {"adopted": net_adopted, "candidate": ADOPT, "reference": REF, "per_target": adr017},
                     "selected": selected, "pooled": pooled, "per_fold": per_fold, "per_season": per_season, "per_peak": per_peak,
                     "per_volume_cohort": per_cohort, "paired_day_bootstrap": boot, "fit_log": fit_log}
         hdfs_write_text(spark, manifest_path, json.dumps(manifest, indent=2, default=str))
         report = {**manifest, "predictions": hdfs_du(spark, ppath), "timing_s": timer.marks, "spark": spark_env(spark)}
         save_evidence(spark, report, ns.hdfs("manifests/models", f"walkforward_report_{rid}.json"), f"evidence/runs/{rid}/walkforward_report.json")
-        print("WALKFORWARD " + json.dumps({"selected": selected,
+        print("WALKFORWARD " + json.dumps({"selected": selected, "adr017_net_adopted": net_adopted,
                                            "pooled_mae": {f"{r['target']}|{r['model_name']}": round(r["mae"], 4) for r in pooled},
                                            "per_season_mae": {f"{r['target']}|{r['model_name']}|{r['season']}": round(r["mae"], 4) for r in per_season},
                                            "timing": timer.marks}, default=str))
