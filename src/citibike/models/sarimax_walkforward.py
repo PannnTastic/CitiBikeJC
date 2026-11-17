@@ -83,7 +83,7 @@ def main(argv=None):
     preds = spark.read.parquet(ppath)
     done = {(r["fold_month"], r["target"]) for r in
             preds.filter(F.col("model_name") == SARIMAX_NAME).select("fold_month", "target").distinct().collect()}
-    cols = ["canonical_station_id", F.col("hour_start_utc").cast("long").alias("ts"), "dep", "arr", "dep_label_ok", "arr_label_ok"] + WX
+    cols = ["canonical_station_id", F.col("hour_start_utc").cast("long").alias("ts"), "departures", "arrivals", "dep_label_ok", "arr_label_ok"] + WX
     fe = spark.read.parquet(ns.hdfs("gold/features_f3")).select(*cols).toPandas()
     wx = fe.drop_duplicates("ts").set_index("ts")[WX].sort_index()
     timer.mark("load")
@@ -121,7 +121,7 @@ def main(argv=None):
                 if args.limit_stations:
                     stations = stations[:args.limit_stations]
                 for s in stations:
-                    hs = hist[hist["canonical_station_id"] == s].set_index("ts")[p]
+                    hs = hist[hist["canonical_station_id"] == s].set_index("ts")[t]
                     y = hs.reindex(win_ts).to_numpy(dtype=float)
                     test_ts = np.sort(rows[rows["canonical_station_id"] == s]["ts"].to_numpy())
                     tasks.append((s, y, Xw, Xf, ((test_ts - start) // 3600).astype(int)))
