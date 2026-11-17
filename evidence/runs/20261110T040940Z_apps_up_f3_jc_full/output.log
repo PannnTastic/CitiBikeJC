@@ -1,0 +1,10 @@
+ Container citibike-jc-full-forecaster-f3-1 Running 
+ Container citibike-jc-full-web-f3-1 Recreate 
+ Container citibike-jc-full-web-f3-1 Recreated 
+ Container citibike-jc-full-web-f3-1 Starting 
+ Container citibike-jc-full-web-f3-1 Started 
+NAME                               IMAGE                      COMMAND                  SERVICE         CREATED                  STATUS                  PORTS
+citibike-jc-full-collector-1       citibike/app:py3.12        "python -m citibike.…"   collector       9 days ago               Up 9 days               
+citibike-jc-full-forecaster-f3-1   citibike/spark:3.5.9-j17   "/opt/project/script…"   forecaster-f3   7 days ago               Up 7 days               
+citibike-jc-full-streaming-1       citibike/spark:3.5.9-j17   "/opt/project/script…"   streaming       9 days ago               Up 9 days               
+citibike-jc-full-web-f3-1          citibike/app:py3.12        "streamlit run /opt/…"   web-f3          Less than a second ago   Up Less than a second   127.0.0.1:18504->8501/tcp

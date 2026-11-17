@@ -1,0 +1,882 @@
+{
+  "frozen_at_utc": "2026-11-02T13:21:03.421135Z",
+  "run_id": "20261102T124736Z_validate_f2_jc_full",
+  "mode": "jc_full",
+  "metric_label": "POST_HOC_F2_TEST_PERIOD_REOPENED",
+  "primary_metric": "MAE (per target)",
+  "secondary_metric": "RMSE",
+  "selection_rule": "lowest validation MAE among ML candidates per target; tie-break fewer features, then shorter fit time; baseline kept as reference",
+  "postprocessing": "clamp predictions at 0 for all models (validation/test/inference)",
+  "seed": 42,
+  "max_bins": 79,
+  "k_candidates": [
+    4,
+    8,
+    12
+  ],
+  "grid": {
+    "rf": [
+      {
+        "numTrees": 80,
+        "maxDepth": 10,
+        "subsamplingRate": 0.8,
+        "featureSubsetStrategy": "onethird"
+      },
+      {
+        "numTrees": 80,
+        "maxDepth": 14,
+        "subsamplingRate": 0.8,
+        "featureSubsetStrategy": "onethird"
+      }
+    ],
+    "gbt": [
+      {
+        "maxIter": 60,
+        "maxDepth": 5,
+        "stepSize": 0.1,
+        "subsamplingRate": 0.8
+      },
+      {
+        "maxIter": 100,
+        "maxDepth": 6,
+        "stepSize": 0.05,
+        "subsamplingRate": 0.8
+      }
+    ]
+  },
+  "label_rules": {
+    "departures": "departure_label_status == complete",
+    "arrivals": "arrival_label_status == complete"
+  },
+  "feature_version": "f2",
+  "results": {
+    "departures": [
+      {
+        "name": "baseline",
+        "algo": "baseline",
+        "features": "reference_profile",
+        "params": {},
+        "n_features": 0,
+        "fit_seconds": 0.0,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7040545990066766,
+          "rmse": 1.1335727616467146,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.8013555501626005
+        }
+      },
+      {
+        "name": "rf_base_c0",
+        "algo": "rf",
+        "features": "base",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 7,
+        "fit_seconds": 41.59,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7128341274149109,
+          "rmse": 1.2723344266768772,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9335159666904115
+        }
+      },
+      {
+        "name": "rf_base_hol_c0",
+        "algo": "rf",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 9,
+        "fit_seconds": 42.0,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7210979690248994,
+          "rmse": 1.2604106048728552,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9422959728950832
+        }
+      },
+      {
+        "name": "rf_base_wx_c0",
+        "algo": "rf",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 16,
+        "fit_seconds": 46.43,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.489013240801415,
+          "rmse": 0.8720481841748172,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.6046071013319915
+        }
+      },
+      {
+        "name": "rf_base_wxhol_c0",
+        "algo": "rf",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 18,
+        "fit_seconds": 47.36,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.49662302572001604,
+          "rmse": 0.8764083869787186,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.6150553316525035
+        }
+      },
+      {
+        "name": "rf_base_c1",
+        "algo": "rf",
+        "features": "base",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 7,
+        "fit_seconds": 118.02,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7070593075122277,
+          "rmse": 1.289164114441622,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9306532904307911
+        }
+      },
+      {
+        "name": "rf_base_hol_c1",
+        "algo": "rf",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 9,
+        "fit_seconds": 118.65,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7115329088805417,
+          "rmse": 1.2828307451737901,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9376429143844512
+        }
+      },
+      {
+        "name": "rf_base_wx_c1",
+        "algo": "rf",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 16,
+        "fit_seconds": 130.01,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.4846368284279121,
+          "rmse": 0.8752911027264354,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.607459981630026
+        }
+      },
+      {
+        "name": "rf_base_wxhol_c1",
+        "algo": "rf",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 18,
+        "fit_seconds": 127.66,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.49177241777806824,
+          "rmse": 0.8820954623594537,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.6184096499655007
+        }
+      },
+      {
+        "name": "gbt_base_c0",
+        "algo": "gbt",
+        "features": "base",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 7,
+        "fit_seconds": 17.38,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7122730278370134,
+          "rmse": 1.2949636428313156,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9314636421966795
+        }
+      },
+      {
+        "name": "gbt_base_hol_c0",
+        "algo": "gbt",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 9,
+        "fit_seconds": 17.72,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7185170571612465,
+          "rmse": 1.3012728888713718,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9412452099140624
+        }
+      },
+      {
+        "name": "gbt_base_wx_c0",
+        "algo": "gbt",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 16,
+        "fit_seconds": 17.83,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.4832520371213155,
+          "rmse": 0.9293229430184586,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.5931790579463819
+        }
+      },
+      {
+        "name": "gbt_base_wxhol_c0",
+        "algo": "gbt",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 18,
+        "fit_seconds": 17.7,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.48452421071517743,
+          "rmse": 0.9166695228436004,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.5968647424327684
+        }
+      },
+      {
+        "name": "gbt_base_c1",
+        "algo": "gbt",
+        "features": "base",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 7,
+        "fit_seconds": 39.14,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7101944762520722,
+          "rmse": 1.2997486793744977,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9307866103881532
+        }
+      },
+      {
+        "name": "gbt_base_hol_c1",
+        "algo": "gbt",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 9,
+        "fit_seconds": 38.96,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7165756906289336,
+          "rmse": 1.3054844498170837,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.9403056952087733
+        }
+      },
+      {
+        "name": "gbt_base_wx_c1",
+        "algo": "gbt",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 16,
+        "fit_seconds": 39.64,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.47149032110490213,
+          "rmse": 0.9052468510875196,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.5768141995334781
+        }
+      },
+      {
+        "name": "gbt_base_wxhol_c1",
+        "algo": "gbt",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 18,
+        "fit_seconds": 39.79,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.4746011553670417,
+          "rmse": 0.9061485189719193,
+          "n": 164084.0,
+          "mean_actual": 0.41657931303478707,
+          "mean_pred": 0.5852823604523492
+        }
+      }
+    ],
+    "arrivals": [
+      {
+        "name": "baseline",
+        "algo": "baseline",
+        "features": "reference_profile",
+        "params": {},
+        "n_features": 0,
+        "fit_seconds": 0.0,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.6976051312030778,
+          "rmse": 1.1663892084379281,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.7930187491610425
+        }
+      },
+      {
+        "name": "rf_base_c0",
+        "algo": "rf",
+        "features": "base",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 7,
+        "fit_seconds": 45.92,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7059831090035054,
+          "rmse": 1.2789497813313357,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.9222852851823007
+        }
+      },
+      {
+        "name": "rf_base_hol_c0",
+        "algo": "rf",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 9,
+        "fit_seconds": 50.03,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7123496994809775,
+          "rmse": 1.2668226366290396,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.9296971653471181
+        }
+      },
+      {
+        "name": "rf_base_wx_c0",
+        "algo": "rf",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 16,
+        "fit_seconds": 57.45,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.4831698877996458,
+          "rmse": 0.8937372307892816,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.5938662641264575
+        }
+      },
+      {
+        "name": "rf_base_wxhol_c0",
+        "algo": "rf",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 10,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 18,
+        "fit_seconds": 55.02,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.48811262494568936,
+          "rmse": 0.8955784968224172,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.6007545827770312
+        }
+      },
+      {
+        "name": "rf_base_c1",
+        "algo": "rf",
+        "features": "base",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 7,
+        "fit_seconds": 133.72,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7010792828957022,
+          "rmse": 1.2958559674388797,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.9196616790733778
+        }
+      },
+      {
+        "name": "rf_base_hol_c1",
+        "algo": "rf",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 9,
+        "fit_seconds": 130.73,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7056111606134382,
+          "rmse": 1.2921900140807867,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.9267954598582081
+        }
+      },
+      {
+        "name": "rf_base_wx_c1",
+        "algo": "rf",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 16,
+        "fit_seconds": 140.95,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.481891464388428,
+          "rmse": 0.8937809410541417,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.6006885119103391
+        }
+      },
+      {
+        "name": "rf_base_wxhol_c1",
+        "algo": "rf",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "numTrees": 80,
+          "maxDepth": 14,
+          "subsamplingRate": 0.8,
+          "featureSubsetStrategy": "onethird"
+        },
+        "n_features": 18,
+        "fit_seconds": 139.37,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.48608198771451505,
+          "rmse": 0.899498727759635,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.6080166307815764
+        }
+      },
+      {
+        "name": "gbt_base_c0",
+        "algo": "gbt",
+        "features": "base",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 7,
+        "fit_seconds": 17.8,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.704299762601027,
+          "rmse": 1.3031461274411695,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.9208334852957092
+        }
+      },
+      {
+        "name": "gbt_base_hol_c0",
+        "algo": "gbt",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 9,
+        "fit_seconds": 17.42,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7102806562241228,
+          "rmse": 1.3064265200279095,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.9293514253660573
+        }
+      },
+      {
+        "name": "gbt_base_wx_c0",
+        "algo": "gbt",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 16,
+        "fit_seconds": 18.1,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.4641316957702717,
+          "rmse": 0.9030116430518129,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.5688151957959965
+        }
+      },
+      {
+        "name": "gbt_base_wxhol_c0",
+        "algo": "gbt",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "maxIter": 60,
+          "maxDepth": 5,
+          "stepSize": 0.1,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 18,
+        "fit_seconds": 17.99,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.46527720781845155,
+          "rmse": 0.9047954325519815,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.5754646537659244
+        }
+      },
+      {
+        "name": "gbt_base_c1",
+        "algo": "gbt",
+        "features": "base",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 7,
+        "fit_seconds": 40.84,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.702459431987959,
+          "rmse": 1.305099641430742,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.9196859141788852
+        }
+      },
+      {
+        "name": "gbt_base_hol_c1",
+        "algo": "gbt",
+        "features": "base_hol",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 9,
+        "fit_seconds": 40.28,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.7088082018229869,
+          "rmse": 1.3106030141470832,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.928904997896057
+        }
+      },
+      {
+        "name": "gbt_base_wx_c1",
+        "algo": "gbt",
+        "features": "base_wx",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 16,
+        "fit_seconds": 41.57,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.45996814767120053,
+          "rmse": 0.8970770993033507,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.5641676419718621
+        }
+      },
+      {
+        "name": "gbt_base_wxhol_c1",
+        "algo": "gbt",
+        "features": "base_wxhol",
+        "k": null,
+        "params": {
+          "maxIter": 100,
+          "maxDepth": 6,
+          "stepSize": 0.05,
+          "subsamplingRate": 0.8
+        },
+        "n_features": 18,
+        "fit_seconds": 42.51,
+        "train_rows": 394592,
+        "validation": {
+          "mae": 0.4662141936776356,
+          "rmse": 0.9081199323833367,
+          "n": 164084.0,
+          "mean_actual": 0.4070476097608542,
+          "mean_pred": 0.5758043632090796
+        }
+      }
+    ]
+  },
+  "selected": {
+    "departures": "gbt_base_wx_c1",
+    "arrivals": "gbt_base_wx_c1"
+  },
+  "ablation_family_best": {
+    "departures": {
+      "rf_base": "rf_base_c1",
+      "rf_base_hol": "rf_base_hol_c1",
+      "rf_base_wx": "rf_base_wx_c1",
+      "rf_base_wxhol": "rf_base_wxhol_c1",
+      "gbt_base": "gbt_base_c1",
+      "gbt_base_hol": "gbt_base_hol_c1",
+      "gbt_base_wx": "gbt_base_wx_c1",
+      "gbt_base_wxhol": "gbt_base_wxhol_c1"
+    },
+    "arrivals": {
+      "rf_base": "rf_base_c1",
+      "rf_base_hol": "rf_base_hol_c1",
+      "rf_base_wx": "rf_base_wx_c1",
+      "rf_base_wxhol": "rf_base_wxhol_c1",
+      "gbt_base": "gbt_base_c1",
+      "gbt_base_hol": "gbt_base_hol_c1",
+      "gbt_base_wx": "gbt_base_wx_c1",
+      "gbt_base_wxhol": "gbt_base_wxhol_c0"
+    }
+  },
+  "test_evaluated": false,
+  "feature_sets": {
+    "base": [
+      "station_idx",
+      "local_hour",
+      "dow0",
+      "is_weekend",
+      "hour_of_week",
+      "baseline_<target>",
+      "ref_<target>_station_f"
+    ],
+    "base_hol": [
+      "station_idx",
+      "local_hour",
+      "dow0",
+      "is_weekend",
+      "hour_of_week",
+      "baseline_<target>",
+      "ref_<target>_station_f",
+      "hol_is_holiday",
+      "hol_adjacent"
+    ],
+    "base_wx": [
+      "station_idx",
+      "local_hour",
+      "dow0",
+      "is_weekend",
+      "hour_of_week",
+      "baseline_<target>",
+      "ref_<target>_station_f",
+      "wx_temp_c",
+      "wx_apparent_temp_c",
+      "wx_precip_mm",
+      "wx_precip_prev3h_mm",
+      "wx_snowfall_cm",
+      "wx_wind_kmh",
+      "wx_humidity_pct",
+      "wx_cloud_pct",
+      "wx_daylight"
+    ],
+    "base_wxhol": [
+      "station_idx",
+      "local_hour",
+      "dow0",
+      "is_weekend",
+      "hour_of_week",
+      "baseline_<target>",
+      "ref_<target>_station_f",
+      "wx_temp_c",
+      "wx_apparent_temp_c",
+      "wx_precip_mm",
+      "wx_precip_prev3h_mm",
+      "wx_snowfall_cm",
+      "wx_wind_kmh",
+      "wx_humidity_pct",
+      "wx_cloud_pct",
+      "wx_daylight",
+      "hol_is_holiday",
+      "hol_adjacent"
+    ]
+  },
+  "protocol_note": "f2 selection uses validation only (same rule as f1). The test months were already opened for f1, so f2 test numbers are post-hoc, not a fresh holdout; a fresh check needs months after 2026-09 (published later)."
+}

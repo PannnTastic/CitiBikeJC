@@ -1,0 +1,12 @@
+ Container citibike-infra-spark-client-run-0a579eb796fb Creating 
+ Container citibike-infra-spark-client-run-0a579eb796fb Created 
+2026-11-02T12:45:51.654+0000 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-11-02T12:45:53.433+0000 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[validate] departures baseline: MAE=0.7041 RMSE=1.1336 n=164084 fit=0.0s
+2026-11-02T12:46:06.242+0000 WARN DAGScheduler: Broadcasting large task binary with size 1140.3 KiB
+2026-11-02T12:46:09.192+0000 WARN DAGScheduler: Broadcasting large task binary with size 2.0 MiB
+2026-11-02T12:46:13.056+0000 WARN DAGScheduler: Broadcasting large task binary with size 3.7 MiB
+2026-11-02T12:46:17.927+0000 WARN DAGScheduler: Broadcasting large task binary with size 6.5 MiB
+2026-11-02T12:46:24.305+0000 WARN DAGScheduler: Broadcasting large task binary with size 1585.7 KiB
+2026-11-02T12:46:24.981+0000 WARN DAGScheduler: Broadcasting large task binary with size 11.2 MiB
+

@@ -1,0 +1,365 @@
+{
+  "run_id": "20261117T024102Z_features_f2_jc_full",
+  "mode": "jc_full",
+  "step": "f2_features_weather_holidays",
+  "feature_version": "f2",
+  "weather_manifest_run_id": "20261102T124502Z_weather_jc_full",
+  "weather_files_verified": [
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2024-12-31_2025-05-31.json",
+      "sha256_ok": true
+    },
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2025-06-01_2025-11-30.json",
+      "sha256_ok": true
+    },
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2025-12-01_2026-05-31.json",
+      "sha256_ok": true
+    },
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2026-06-01_2026-10-01.json",
+      "sha256_ok": true
+    }
+  ],
+  "target_hours": 16055,
+  "target_hours_missing_weather": 725,
+  "missing_examples": [
+    "2026-10-01T23:00:00",
+    "2026-10-02T00:00:00",
+    "2026-10-02T01:00:00",
+    "2026-10-02T02:00:00",
+    "2026-10-02T03:00:00",
+    "2026-10-02T04:00:00",
+    "2026-10-02T05:00:00",
+    "2026-10-02T06:00:00",
+    "2026-10-02T07:00:00",
+    "2026-10-02T08:00:00"
+  ],
+  "rows": {
+    "f1": 1284400,
+    "f2": 1284400
+  },
+  "null_counts_used_splits": {
+    "weather": 0,
+    "holiday": 0
+  },
+  "per_split": {
+    "reference": {
+      "wet_hour_share": 0.0514,
+      "mean_temp_c": 3.06,
+      "holiday_dates": 3
+    },
+    "test": {
+      "wet_hour_share": 0.0412,
+      "mean_temp_c": 20.68,
+      "holiday_dates": 5
+    },
+    "validation": {
+      "wet_hour_share": 0.0667,
+      "mean_temp_c": 1.84,
+      "holiday_dates": 3
+    },
+    "train": {
+      "wet_hour_share": 0.043,
+      "mean_temp_c": 16.39,
+      "holiday_dates": 8
+    }
+  },
+  "holidays_in_data": [
+    [
+      "2025-01-01",
+      "New Year's Day",
+      "reference"
+    ],
+    [
+      "2025-01-20",
+      "Martin Luther King Jr. Day",
+      "reference"
+    ],
+    [
+      "2025-02-17",
+      "Washington's Birthday",
+      "reference"
+    ],
+    [
+      "2025-05-26",
+      "Memorial Day",
+      "train"
+    ],
+    [
+      "2025-06-19",
+      "Juneteenth",
+      "train"
+    ],
+    [
+      "2025-07-04",
+      "Independence Day",
+      "train"
+    ],
+    [
+      "2025-09-01",
+      "Labor Day",
+      "train"
+    ],
+    [
+      "2025-10-13",
+      "Columbus Day",
+      "train"
+    ],
+    [
+      "2025-11-11",
+      "Veterans Day",
+      "train"
+    ],
+    [
+      "2025-11-27",
+      "Thanksgiving Day",
+      "train"
+    ],
+    [
+      "2025-12-25",
+      "Christmas Day",
+      "train"
+    ],
+    [
+      "2026-01-01",
+      "New Year's Day",
+      "validation"
+    ],
+    [
+      "2026-01-19",
+      "Martin Luther King Jr. Day",
+      "validation"
+    ],
+    [
+      "2026-02-16",
+      "Washington's Birthday",
+      "validation"
+    ],
+    [
+      "2026-05-25",
+      "Memorial Day",
+      "test"
+    ],
+    [
+      "2026-06-19",
+      "Juneteenth",
+      "test"
+    ],
+    [
+      "2026-07-03",
+      "Independence Day (observed)",
+      "test"
+    ],
+    [
+      "2026-07-04",
+      "Independence Day",
+      "test"
+    ],
+    [
+      "2026-09-07",
+      "Labor Day",
+      "test"
+    ]
+  ],
+  "descriptive_reference_train": {
+    "scope": "reference+train rows with complete departure labels (no validation/test)",
+    "by_wet_hour_precip_ge_0_1mm": {
+      "0": {
+        "mean_departures_per_station_hour": 1.1053,
+        "station_hours": 485786
+      },
+      "1": {
+        "mean_departures_per_station_hour": 0.5075,
+        "station_hours": 23233
+      }
+    },
+    "by_temperature_bin_c": {
+      "0-10": {
+        "mean_departures_per_station_hour": 0.7471,
+        "station_hours": 142604
+      },
+      "10-20": {
+        "mean_departures_per_station_hour": 1.0456,
+        "station_hours": 156078
+      },
+      "20-28": {
+        "mean_departures_per_station_hour": 1.6248,
+        "station_hours": 114044
+      },
+      "<0": {
+        "mean_departures_per_station_hour": 0.4399,
+        "station_hours": 65774
+      },
+      ">=28": {
+        "mean_departures_per_station_hour": 2.1211,
+        "station_hours": 30519
+      }
+    },
+    "weekday_07_09_by_holiday": {
+      "1": {
+        "mean_departures_per_station_hour": 0.7143,
+        "station_hours": 1953
+      },
+      "0": {
+        "mean_departures_per_station_hour": 1.8542,
+        "station_hours": 43599
+      }
+    }
+  },
+  "checks": {
+    "rows_equal_f1": true,
+    "no_null_weather_in_used_splits": true,
+    "no_null_holiday_in_used_splits": true,
+    "weather_raw_sha256_reverified": true
+  },
+  "all_checks_pass": true,
+  "feature_contract": {
+    "feature_version": "f2",
+    "mode": "jc_full",
+    "target_unit": "station x local hour (UTC key)",
+    "base_features": [
+      "station_idx",
+      "local_hour",
+      "local_dow",
+      "is_weekend",
+      "hour_of_week",
+      "local_month",
+      "baseline_<target>",
+      "ref_<target>_station_f"
+    ],
+    "nmf_features": {
+      "4": [
+        "nmf4_out_0",
+        "nmf4_out_1",
+        "nmf4_out_2",
+        "nmf4_out_3",
+        "nmf4_in_0",
+        "nmf4_in_1",
+        "nmf4_in_2",
+        "nmf4_in_3"
+      ],
+      "8": [
+        "nmf8_out_0",
+        "nmf8_out_1",
+        "nmf8_out_2",
+        "nmf8_out_3",
+        "nmf8_out_4",
+        "nmf8_out_5",
+        "nmf8_out_6",
+        "nmf8_out_7",
+        "nmf8_in_0",
+        "nmf8_in_1",
+        "nmf8_in_2",
+        "nmf8_in_3",
+        "nmf8_in_4",
+        "nmf8_in_5",
+        "nmf8_in_6",
+        "nmf8_in_7"
+      ],
+      "12": [
+        "nmf12_out_0",
+        "nmf12_out_1",
+        "nmf12_out_2",
+        "nmf12_out_3",
+        "nmf12_out_4",
+        "nmf12_out_5",
+        "nmf12_out_6",
+        "nmf12_out_7",
+        "nmf12_out_8",
+        "nmf12_out_9",
+        "nmf12_out_10",
+        "nmf12_out_11",
+        "nmf12_in_0",
+        "nmf12_in_1",
+        "nmf12_in_2",
+        "nmf12_in_3",
+        "nmf12_in_4",
+        "nmf12_in_5",
+        "nmf12_in_6",
+        "nmf12_in_7",
+        "nmf12_in_8",
+        "nmf12_in_9",
+        "nmf12_in_10",
+        "nmf12_in_11"
+      ]
+    },
+    "availability_at_inference": "all features computable from station id + target-hour local calendar + frozen reference artifacts; no labels after issue time; f2 adds: holidays = calendar of target local date; weather = Open-Meteo forecast for the target hour fetched at issue time",
+    "fit_intervals": {
+      "reference_profiles": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "nmf_and_edge_selection": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "station_encoder": [
+        "2025-01-01",
+        "2026-01-01"
+      ]
+    },
+    "categorical": {
+      "station_idx": 78
+    },
+    "cold_start": "unseen station -> station_idx = n_fit_stations (shared bucket); baseline falls back station_how->station->global_how->global; NMF affinity 0 when station has no selected reference edge",
+    "dst": "hour_of_week from local calendar of the UTC hour; repeated fall-back hours excluded via coverage_status",
+    "label_rules": {
+      "departures": "departure_label_status == complete",
+      "arrivals": "arrival_label_status == complete"
+    },
+    "parent_feature_version": "f1",
+    "features_path": "gold/features_f2",
+    "weather_features": [
+      "wx_temp_c",
+      "wx_apparent_temp_c",
+      "wx_precip_mm",
+      "wx_precip_prev3h_mm",
+      "wx_snowfall_cm",
+      "wx_wind_kmh",
+      "wx_humidity_pct",
+      "wx_cloud_pct",
+      "wx_daylight"
+    ],
+    "holiday_features": [
+      "hol_is_holiday",
+      "hol_adjacent"
+    ],
+    "weather_source": {
+      "provider": "Open-Meteo",
+      "endpoint": "https://historical-forecast-api.open-meteo.com/v1/forecast",
+      "license": "CC BY 4.0 - attribution: Weather data by Open-Meteo.com",
+      "manifest_run_id": "20261102T124502Z_weather_jc_full",
+      "hour_mapping": "target hour [h,h+1) UTC: accumulated vars (precipitation, rain, snowfall) = value stamped h+1 (Open-Meteo: sum of preceding hour); instantaneous vars = mean of values stamped h and h+1; precip_prev3h = sum of precipitation stamped h-2..h (hours [h-3,h))."
+    },
+    "holiday_rule": {
+      "calendar": "US federal public holidays, 5 U.S.C. 6103, with the federal observed-day rule (Saturday -> Friday, Sunday -> Monday)",
+      "flag_rule": "hol_is_holiday = local date is the actual holiday date OR its observed date; hol_adjacent = local date is the day before or after a flagged date and not itself flagged",
+      "not_included": "NJ-only state holidays (Lincoln's Birthday, Good Friday, Election Day), school calendars, events"
+    }
+  },
+  "outputs": {
+    "features_f2": {
+      "path": "/citibike/jersey_city_only/jc_full/gold/features_f2",
+      "exists": true,
+      "bytes": 132530591,
+      "files": 22,
+      "dirs": 23
+    }
+  },
+  "timing_s": {
+    "weather_read": 1.77,
+    "external_tables": 3.53,
+    "features_f2": 15.51
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "local[2]",
+    "app_id": "local-1794883264546",
+    "default_parallelism": 2,
+    "shuffle_partitions": "16",
+    "executor_memory": null,
+    "captured_at_utc": "2026-11-17T02:41:23.354570Z"
+  }
+}

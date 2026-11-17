@@ -1,0 +1,14 @@
+{
+  "run_id": "20261102T090501Z_forecast_jc_full",
+  "mode": "jc_full",
+  "model_version": "jc_full-f1-refit20260401-20261031T122928",
+  "live_label": "EVALUATED_MODEL_FROZEN_TEST",
+  "generated_at_utc": "2026-11-02T09:05:01.323006+00:00",
+  "target_start_utc": "2026-11-02T10:00:00+00:00",
+  "target_local": "2026-11-02T05:00:00-05:00",
+  "hour_of_week": 29,
+  "stations_forecast": 80,
+  "inserted": 80,
+  "sum_pred_departures": 17.94224008009151,
+  "sum_pred_arrivals": 15.778283762953816
+}

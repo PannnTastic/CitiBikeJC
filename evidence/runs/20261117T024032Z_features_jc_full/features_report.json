@@ -1,0 +1,1832 @@
+{
+  "run_id": "20261117T024032Z_features_jc_full",
+  "mode": "jc_full",
+  "step": "phase06_07_features_nmf",
+  "config_sha256": "5ff65a7a67b3c45dbcc54abfcb47417a4171e326f25f752864edbc85a830b983",
+  "split_bounds_utc": {
+    "reference": [
+      "2025-01-01 05:00:00",
+      "2025-04-01 04:00:00"
+    ],
+    "train": [
+      "2025-04-01 04:00:00",
+      "2026-01-01 05:00:00"
+    ],
+    "validation": [
+      "2026-01-01 05:00:00",
+      "2026-04-01 04:00:00"
+    ],
+    "test": [
+      "2026-04-01 04:00:00",
+      "2026-10-01 04:00:00"
+    ],
+    "supervised_refit": [
+      "2025-04-01 04:00:00",
+      "2026-04-01 04:00:00"
+    ]
+  },
+  "split_counts_station_hours": {
+    "outside": 59520,
+    "test": 351360,
+    "train": 528080,
+    "reference": 172720,
+    "validation": 172720
+  },
+  "label_ok_by_split": {
+    "outside": {
+      "dep_ok": 57288,
+      "arr_ok": 57288
+    },
+    "test": {
+      "dep_ok": 336720,
+      "arr_ok": 336720
+    },
+    "train": {
+      "dep_ok": 394592,
+      "arr_ok": 394592
+    },
+    "reference": {
+      "dep_ok": 114427,
+      "arr_ok": 114427
+    },
+    "validation": {
+      "dep_ok": 164084,
+      "arr_ok": 164084
+    }
+  },
+  "n_fit_stations": 77,
+  "n_reference_stations": 53,
+  "volume_cohort_thresholds_ref_dep_mean": [
+    0.5034738304770727,
+    0.9087540528022232
+  ],
+  "nmf": {
+    "matrix_shape": [
+      168,
+      1007
+    ],
+    "matrix_bytes": 1353408,
+    "total_reference_internal_trips": 80974,
+    "selected_edges": 1007,
+    "selected_edge_trip_coverage": 0.9001407859312865,
+    "dropped_volume_share": 0.09985921406871345,
+    "edge_selection_rule": "top reference edges until >= 90% of reference internal trips or 3000 edges",
+    "slot_denominator_rule": "mean count per weekly slot = reference trips in slot / number of reference hours in slot",
+    "slots_with_zero_exposure": 0,
+    "k_candidates_used": [
+      4,
+      8,
+      12
+    ],
+    "k_candidates_dropped_dimension": [],
+    "per_k": {
+      "4": {
+        "k": 4,
+        "seed": 42,
+        "n_iter": 60,
+        "reconstruction_err": 27.31467054515005,
+        "relative_frobenius_err": 0.5210413798121575,
+        "params": {
+          "init": "nndsvda",
+          "solver": "cd",
+          "beta_loss": "frobenius",
+          "max_iter": 1000,
+          "tol": 0.0001
+        },
+        "warnings": [],
+        "all_seed_runs": {
+          "42": {
+            "rel_err": 0.5210413798121575,
+            "n_iter": 60,
+            "warnings": []
+          },
+          "43": {
+            "rel_err": 0.5210413798121558,
+            "n_iter": 60,
+            "warnings": []
+          },
+          "44": {
+            "rel_err": 0.5210413798121674,
+            "n_iter": 60,
+            "warnings": []
+          }
+        },
+        "seed_stability_mean_max_cosine_H": {
+          "43": 0.9999999999999996,
+          "44": 0.9999999999999994
+        },
+        "component_top_edges": {
+          "0": [
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.0439
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.03793
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.02879
+            },
+            {
+              "origin": "JC013",
+              "destination": "JC115",
+              "weight": 0.02615
+            },
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.0247
+            },
+            {
+              "origin": "JC078",
+              "destination": "JC115",
+              "weight": 0.02416
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.0238
+            },
+            {
+              "origin": "JC022",
+              "destination": "JC103",
+              "weight": 0.02184
+            },
+            {
+              "origin": "JC095",
+              "destination": "JC109",
+              "weight": 0.01999
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC082",
+              "weight": 0.01842
+            }
+          ],
+          "1": [
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.02906
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.02859
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.02439
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.02388
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.02272
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.02162
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC110",
+              "weight": 0.02064
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC072",
+              "weight": 0.01805
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC095",
+              "weight": 0.01795
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC023",
+              "weight": 0.01623
+            }
+          ],
+          "2": [
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.04496
+            },
+            {
+              "origin": "JC072",
+              "destination": "JC116",
+              "weight": 0.03993
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.03968
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.03101
+            },
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.02977
+            },
+            {
+              "origin": "JC053",
+              "destination": "JC109",
+              "weight": 0.02473
+            },
+            {
+              "origin": "JC035",
+              "destination": "JC115",
+              "weight": 0.02246
+            },
+            {
+              "origin": "JC081",
+              "destination": "JC115",
+              "weight": 0.02167
+            },
+            {
+              "origin": "JC076",
+              "destination": "JC115",
+              "weight": 0.02077
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.0205
+            }
+          ],
+          "3": [
+            {
+              "origin": "JC103",
+              "destination": "JC065",
+              "weight": 0.01205
+            },
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.01043
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.00759
+            },
+            {
+              "origin": "JC065",
+              "destination": "JC103",
+              "weight": 0.00699
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.00685
+            },
+            {
+              "origin": "JC008",
+              "destination": "JC066",
+              "weight": 0.0065
+            },
+            {
+              "origin": "JC082",
+              "destination": "JC009",
+              "weight": 0.00594
+            },
+            {
+              "origin": "JC080",
+              "destination": "JC103",
+              "weight": 0.00586
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.00538
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.00532
+            }
+          ]
+        },
+        "component_peak_hour_of_week": {
+          "0": [
+            56,
+            80,
+            104,
+            32,
+            128
+          ],
+          "1": [
+            66,
+            90,
+            42,
+            114,
+            65
+          ],
+          "2": [
+            55,
+            79,
+            103,
+            127,
+            31
+          ],
+          "3": [
+            134,
+            157,
+            155,
+            137,
+            156
+          ]
+        },
+        "component_labels": {
+          "0": "pattern_1 (neutral label)",
+          "1": "pattern_2 (neutral label)",
+          "2": "pattern_3 (neutral label)",
+          "3": "pattern_4 (neutral label)"
+        },
+        "hdfs": {
+          "W": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k4_W.json",
+          "H": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k4_H.json",
+          "edges": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k4_edges.json"
+        }
+      },
+      "8": {
+        "k": 8,
+        "seed": 42,
+        "n_iter": 124,
+        "reconstruction_err": 24.509368896703986,
+        "relative_frobenius_err": 0.4675288090022859,
+        "params": {
+          "init": "nndsvda",
+          "solver": "cd",
+          "beta_loss": "frobenius",
+          "max_iter": 1000,
+          "tol": 0.0001
+        },
+        "warnings": [],
+        "all_seed_runs": {
+          "42": {
+            "rel_err": 0.4675288090022859,
+            "n_iter": 124,
+            "warnings": []
+          },
+          "43": {
+            "rel_err": 0.4675288083639036,
+            "n_iter": 124,
+            "warnings": []
+          },
+          "44": {
+            "rel_err": 0.4675288102494137,
+            "n_iter": 124,
+            "warnings": []
+          }
+        },
+        "seed_stability_mean_max_cosine_H": {
+          "43": 0.9999999999964513,
+          "44": 0.9999999999865226
+        },
+        "component_top_edges": {
+          "0": [
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.04617
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.03771
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.0291
+            },
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.02658
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.02528
+            },
+            {
+              "origin": "JC013",
+              "destination": "JC115",
+              "weight": 0.02471
+            },
+            {
+              "origin": "JC078",
+              "destination": "JC115",
+              "weight": 0.02453
+            },
+            {
+              "origin": "JC022",
+              "destination": "JC103",
+              "weight": 0.02279
+            },
+            {
+              "origin": "JC095",
+              "destination": "JC109",
+              "weight": 0.02079
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC082",
+              "weight": 0.01902
+            }
+          ],
+          "1": [
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.03085
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.03076
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC110",
+              "weight": 0.02946
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.02567
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.02533
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.02522
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC072",
+              "weight": 0.02368
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.02236
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC095",
+              "weight": 0.02076
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC027",
+              "weight": 0.01961
+            }
+          ],
+          "2": [
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.05071
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.03719
+            },
+            {
+              "origin": "JC072",
+              "destination": "JC116",
+              "weight": 0.03402
+            },
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.03244
+            },
+            {
+              "origin": "JC053",
+              "destination": "JC109",
+              "weight": 0.02861
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.02763
+            },
+            {
+              "origin": "JC035",
+              "destination": "JC115",
+              "weight": 0.02411
+            },
+            {
+              "origin": "JC081",
+              "destination": "JC115",
+              "weight": 0.02407
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.02285
+            },
+            {
+              "origin": "JC077",
+              "destination": "JC109",
+              "weight": 0.02187
+            }
+          ],
+          "3": [
+            {
+              "origin": "JC103",
+              "destination": "JC065",
+              "weight": 0.01687
+            },
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.0136
+            },
+            {
+              "origin": "JC008",
+              "destination": "JC066",
+              "weight": 0.01011
+            },
+            {
+              "origin": "JC082",
+              "destination": "JC009",
+              "weight": 0.00788
+            },
+            {
+              "origin": "JC065",
+              "destination": "JC103",
+              "weight": 0.00775
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC003",
+              "weight": 0.00737
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.0068
+            },
+            {
+              "origin": "JC038",
+              "destination": "JC072",
+              "weight": 0.00574
+            },
+            {
+              "origin": "JC104",
+              "destination": "JC104",
+              "weight": 0.00536
+            },
+            {
+              "origin": "JC095",
+              "destination": "JC109",
+              "weight": 0.0053
+            }
+          ],
+          "4": [
+            {
+              "origin": "JC072",
+              "destination": "JC116",
+              "weight": 0.06787
+            },
+            {
+              "origin": "JC013",
+              "destination": "JC115",
+              "weight": 0.06602
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.04677
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.04531
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.04046
+            },
+            {
+              "origin": "JC020",
+              "destination": "JC115",
+              "weight": 0.02776
+            },
+            {
+              "origin": "JC065",
+              "destination": "JC103",
+              "weight": 0.0252
+            },
+            {
+              "origin": "JC006",
+              "destination": "JC008",
+              "weight": 0.02436
+            },
+            {
+              "origin": "JC078",
+              "destination": "JC115",
+              "weight": 0.02255
+            },
+            {
+              "origin": "JC027",
+              "destination": "JC115",
+              "weight": 0.02239
+            }
+          ],
+          "5": [
+            {
+              "origin": "JC066",
+              "destination": "JC009",
+              "weight": 0.01938
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.01937
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.01807
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.01653
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC020",
+              "weight": 0.01471
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC081",
+              "weight": 0.01289
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC072",
+              "weight": 0.01287
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.01269
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC093",
+              "weight": 0.01177
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC084",
+              "weight": 0.01151
+            }
+          ],
+          "6": [
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.02477
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.02345
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC035",
+              "weight": 0.02294
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.02068
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC099",
+              "weight": 0.02045
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.01981
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.01741
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.0171
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC023",
+              "weight": 0.01558
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC081",
+              "weight": 0.0149
+            }
+          ],
+          "7": [
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.02357
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.01977
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.01498
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC095",
+              "weight": 0.0143
+            },
+            {
+              "origin": "JC003",
+              "destination": "JC052",
+              "weight": 0.01242
+            },
+            {
+              "origin": "JC103",
+              "destination": "JC080",
+              "weight": 0.01034
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.01017
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC076",
+              "weight": 0.00974
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC077",
+              "weight": 0.00929
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC013",
+              "weight": 0.00894
+            }
+          ]
+        },
+        "component_peak_hour_of_week": {
+          "0": [
+            56,
+            80,
+            104,
+            32,
+            128
+          ],
+          "1": [
+            66,
+            42,
+            90,
+            114,
+            137
+          ],
+          "2": [
+            55,
+            79,
+            103,
+            127,
+            31
+          ],
+          "3": [
+            155,
+            156,
+            132,
+            134,
+            133
+          ],
+          "4": [
+            54,
+            78,
+            30,
+            126,
+            102
+          ],
+          "5": [
+            40,
+            64,
+            112,
+            136,
+            135
+          ],
+          "6": [
+            65,
+            89,
+            41,
+            113,
+            64
+          ],
+          "7": [
+            67,
+            43,
+            68,
+            91,
+            139
+          ]
+        },
+        "component_labels": {
+          "0": "pattern_1 (neutral label)",
+          "1": "pattern_2 (neutral label)",
+          "2": "pattern_3 (neutral label)",
+          "3": "pattern_4 (neutral label)",
+          "4": "pattern_5 (neutral label)",
+          "5": "pattern_6 (neutral label)",
+          "6": "pattern_7 (neutral label)",
+          "7": "pattern_8 (neutral label)"
+        },
+        "hdfs": {
+          "W": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k8_W.json",
+          "H": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k8_H.json",
+          "edges": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k8_edges.json"
+        }
+      },
+      "12": {
+        "k": 12,
+        "seed": 42,
+        "n_iter": 118,
+        "reconstruction_err": 23.017237421821875,
+        "relative_frobenius_err": 0.4390656341948647,
+        "params": {
+          "init": "nndsvda",
+          "solver": "cd",
+          "beta_loss": "frobenius",
+          "max_iter": 1000,
+          "tol": 0.0001
+        },
+        "warnings": [],
+        "all_seed_runs": {
+          "42": {
+            "rel_err": 0.4390656341948647,
+            "n_iter": 118,
+            "warnings": []
+          },
+          "43": {
+            "rel_err": 0.43906563371462637,
+            "n_iter": 118,
+            "warnings": []
+          },
+          "44": {
+            "rel_err": 0.439065633627813,
+            "n_iter": 118,
+            "warnings": []
+          }
+        },
+        "seed_stability_mean_max_cosine_H": {
+          "43": 0.9999999999984227,
+          "44": 0.9999999999969386
+        },
+        "component_top_edges": {
+          "0": [
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.05103
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.03746
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.03187
+            },
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.02896
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.02699
+            },
+            {
+              "origin": "JC078",
+              "destination": "JC115",
+              "weight": 0.02543
+            },
+            {
+              "origin": "JC013",
+              "destination": "JC115",
+              "weight": 0.02505
+            },
+            {
+              "origin": "JC022",
+              "destination": "JC103",
+              "weight": 0.02367
+            },
+            {
+              "origin": "JC095",
+              "destination": "JC109",
+              "weight": 0.02127
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC082",
+              "weight": 0.0191
+            }
+          ],
+          "1": [
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.03196
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.03145
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC110",
+              "weight": 0.0311
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.02704
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.02628
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.02546
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC072",
+              "weight": 0.02452
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.02335
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC095",
+              "weight": 0.02101
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC027",
+              "weight": 0.0205
+            }
+          ],
+          "2": [
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.05221
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.03868
+            },
+            {
+              "origin": "JC072",
+              "destination": "JC116",
+              "weight": 0.03438
+            },
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.03408
+            },
+            {
+              "origin": "JC053",
+              "destination": "JC109",
+              "weight": 0.02962
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.02788
+            },
+            {
+              "origin": "JC035",
+              "destination": "JC115",
+              "weight": 0.02506
+            },
+            {
+              "origin": "JC081",
+              "destination": "JC115",
+              "weight": 0.02506
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.02411
+            },
+            {
+              "origin": "JC077",
+              "destination": "JC109",
+              "weight": 0.02284
+            }
+          ],
+          "3": [
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.01865
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.01247
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC052",
+              "weight": 0.00979
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.00913
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.00885
+            },
+            {
+              "origin": "JC076",
+              "destination": "JC115",
+              "weight": 0.00719
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC082",
+              "weight": 0.00704
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC116",
+              "weight": 0.00665
+            },
+            {
+              "origin": "JC074",
+              "destination": "JC009",
+              "weight": 0.00644
+            },
+            {
+              "origin": "JC008",
+              "destination": "JC066",
+              "weight": 0.00633
+            }
+          ],
+          "4": [
+            {
+              "origin": "JC013",
+              "destination": "JC115",
+              "weight": 0.0706
+            },
+            {
+              "origin": "JC072",
+              "destination": "JC116",
+              "weight": 0.06987
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.05474
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.0459
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.04219
+            },
+            {
+              "origin": "JC006",
+              "destination": "JC008",
+              "weight": 0.02644
+            },
+            {
+              "origin": "JC027",
+              "destination": "JC115",
+              "weight": 0.02555
+            },
+            {
+              "origin": "JC065",
+              "destination": "JC103",
+              "weight": 0.02394
+            },
+            {
+              "origin": "JC020",
+              "destination": "JC115",
+              "weight": 0.02291
+            },
+            {
+              "origin": "JC078",
+              "destination": "JC115",
+              "weight": 0.01953
+            }
+          ],
+          "5": [
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.0281
+            },
+            {
+              "origin": "JC066",
+              "destination": "JC009",
+              "weight": 0.02772
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC081",
+              "weight": 0.02098
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC084",
+              "weight": 0.01928
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.01877
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.01716
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC072",
+              "weight": 0.01689
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.01602
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC020",
+              "weight": 0.01567
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC076",
+              "weight": 0.01349
+            }
+          ],
+          "6": [
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.02785
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC035",
+              "weight": 0.02516
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.02476
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.02339
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC099",
+              "weight": 0.02269
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.02231
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.01917
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.01917
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC023",
+              "weight": 0.01708
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC081",
+              "weight": 0.01544
+            }
+          ],
+          "7": [
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.02542
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.02137
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.01729
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC095",
+              "weight": 0.01686
+            },
+            {
+              "origin": "JC003",
+              "destination": "JC052",
+              "weight": 0.0136
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.01173
+            },
+            {
+              "origin": "JC103",
+              "destination": "JC080",
+              "weight": 0.0113
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC076",
+              "weight": 0.01114
+            },
+            {
+              "origin": "JC103",
+              "destination": "JC022",
+              "weight": 0.01025
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC013",
+              "weight": 0.00922
+            }
+          ],
+          "8": [
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.02686
+            },
+            {
+              "origin": "JC084",
+              "destination": "JC115",
+              "weight": 0.0221
+            },
+            {
+              "origin": "JC008",
+              "destination": "JC066",
+              "weight": 0.0183
+            },
+            {
+              "origin": "JC076",
+              "destination": "JC115",
+              "weight": 0.01519
+            },
+            {
+              "origin": "JC053",
+              "destination": "JC109",
+              "weight": 0.0151
+            },
+            {
+              "origin": "JC035",
+              "destination": "JC115",
+              "weight": 0.01472
+            },
+            {
+              "origin": "JC077",
+              "destination": "JC116",
+              "weight": 0.01458
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC082",
+              "weight": 0.01416
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC003",
+              "weight": 0.01391
+            },
+            {
+              "origin": "JC027",
+              "destination": "JC082",
+              "weight": 0.01383
+            }
+          ],
+          "9": [
+            {
+              "origin": "JC103",
+              "destination": "JC065",
+              "weight": 0.03666
+            },
+            {
+              "origin": "JC065",
+              "destination": "JC103",
+              "weight": 0.0152
+            },
+            {
+              "origin": "JC038",
+              "destination": "JC072",
+              "weight": 0.01268
+            },
+            {
+              "origin": "JC082",
+              "destination": "JC009",
+              "weight": 0.01202
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.00981
+            },
+            {
+              "origin": "JC023",
+              "destination": "JC032",
+              "weight": 0.00963
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC003",
+              "weight": 0.00899
+            },
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.00865
+            },
+            {
+              "origin": "JC008",
+              "destination": "JC066",
+              "weight": 0.00816
+            },
+            {
+              "origin": "JC035",
+              "destination": "JC003",
+              "weight": 0.00786
+            }
+          ],
+          "10": [
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.02878
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC093",
+              "weight": 0.02009
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC024",
+              "weight": 0.01983
+            },
+            {
+              "origin": "JC080",
+              "destination": "JC103",
+              "weight": 0.01711
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.01543
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.01472
+            },
+            {
+              "origin": "JC027",
+              "destination": "JC098",
+              "weight": 0.01445
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC008",
+              "weight": 0.01225
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC077",
+              "weight": 0.01196
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC020",
+              "weight": 0.01129
+            }
+          ],
+          "11": [
+            {
+              "origin": "JC020",
+              "destination": "JC115",
+              "weight": 0.05339
+            },
+            {
+              "origin": "JC095",
+              "destination": "JC109",
+              "weight": 0.05154
+            },
+            {
+              "origin": "JC098",
+              "destination": "JC116",
+              "weight": 0.05053
+            },
+            {
+              "origin": "JC078",
+              "destination": "JC115",
+              "weight": 0.04958
+            },
+            {
+              "origin": "JC065",
+              "destination": "JC103",
+              "weight": 0.04214
+            },
+            {
+              "origin": "JC072",
+              "destination": "JC116",
+              "weight": 0.04211
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC116",
+              "weight": 0.04024
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.03296
+            },
+            {
+              "origin": "JC075",
+              "destination": "JC006",
+              "weight": 0.02434
+            },
+            {
+              "origin": "JC013",
+              "destination": "JC006",
+              "weight": 0.02153
+            }
+          ]
+        },
+        "component_peak_hour_of_week": {
+          "0": [
+            56,
+            80,
+            104,
+            32,
+            128
+          ],
+          "1": [
+            66,
+            90,
+            42,
+            114,
+            137
+          ],
+          "2": [
+            55,
+            79,
+            103,
+            127,
+            31
+          ],
+          "3": [
+            155,
+            156,
+            157,
+            13,
+            154
+          ],
+          "4": [
+            54,
+            78,
+            30,
+            126,
+            102
+          ],
+          "5": [
+            64,
+            40,
+            112,
+            88,
+            136
+          ],
+          "6": [
+            65,
+            89,
+            41,
+            113,
+            136
+          ],
+          "7": [
+            67,
+            43,
+            91,
+            68,
+            139
+          ],
+          "8": [
+            81,
+            129,
+            105,
+            57,
+            56
+          ],
+          "9": [
+            137,
+            59,
+            107,
+            133,
+            60
+          ],
+          "10": [
+            135,
+            63,
+            111,
+            87,
+            39
+          ],
+          "11": [
+            53,
+            125,
+            77,
+            101,
+            29
+          ]
+        },
+        "component_labels": {
+          "0": "pattern_1 (neutral label)",
+          "1": "pattern_2 (neutral label)",
+          "2": "pattern_3 (neutral label)",
+          "3": "pattern_4 (neutral label)",
+          "4": "pattern_5 (neutral label)",
+          "5": "pattern_6 (neutral label)",
+          "6": "pattern_7 (neutral label)",
+          "7": "pattern_8 (neutral label)",
+          "8": "pattern_9 (neutral label)",
+          "9": "pattern_10 (neutral label)",
+          "10": "pattern_11 (neutral label)",
+          "11": "pattern_12 (neutral label)"
+        },
+        "hdfs": {
+          "W": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k12_W.json",
+          "H": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k12_H.json",
+          "edges": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1/k12_edges.json"
+        }
+      }
+    },
+    "stations_without_selected_edge": [
+      "JC117",
+      "JC118",
+      "JC119",
+      "JC120",
+      "JC121",
+      "JC122",
+      "JC123",
+      "JC124",
+      "JC125",
+      "JC127",
+      "JC130",
+      "JC131",
+      "JC132",
+      "JC133",
+      "JC134",
+      "JC135",
+      "JC137",
+      "JC138",
+      "JC139",
+      "JC140",
+      "JC142",
+      "JC143",
+      "JC144",
+      "JC145",
+      "JC147",
+      "JC148",
+      "JC149"
+    ],
+    "version": "nmf-jc_full-f1"
+  },
+  "checks": {
+    "splits_non_overlapping_and_ordered": true,
+    "profiles_fit_on_reference_only": true,
+    "nmf_input_reference_only_nonnegative": true,
+    "nmf_k_within_dimensions": true,
+    "feature_rows_equal_station_hour_rows": true,
+    "no_null_baseline": true,
+    "no_null_nmf_features": true,
+    "test_rows_not_used_for_fit": true
+  },
+  "all_checks_pass": true,
+  "feature_contract": {
+    "feature_version": "f1",
+    "mode": "jc_full",
+    "target_unit": "station x local hour (UTC key)",
+    "base_features": [
+      "station_idx",
+      "local_hour",
+      "local_dow",
+      "is_weekend",
+      "hour_of_week",
+      "local_month",
+      "baseline_<target>",
+      "ref_<target>_station_f"
+    ],
+    "nmf_features": {
+      "4": [
+        "nmf4_out_0",
+        "nmf4_out_1",
+        "nmf4_out_2",
+        "nmf4_out_3",
+        "nmf4_in_0",
+        "nmf4_in_1",
+        "nmf4_in_2",
+        "nmf4_in_3"
+      ],
+      "8": [
+        "nmf8_out_0",
+        "nmf8_out_1",
+        "nmf8_out_2",
+        "nmf8_out_3",
+        "nmf8_out_4",
+        "nmf8_out_5",
+        "nmf8_out_6",
+        "nmf8_out_7",
+        "nmf8_in_0",
+        "nmf8_in_1",
+        "nmf8_in_2",
+        "nmf8_in_3",
+        "nmf8_in_4",
+        "nmf8_in_5",
+        "nmf8_in_6",
+        "nmf8_in_7"
+      ],
+      "12": [
+        "nmf12_out_0",
+        "nmf12_out_1",
+        "nmf12_out_2",
+        "nmf12_out_3",
+        "nmf12_out_4",
+        "nmf12_out_5",
+        "nmf12_out_6",
+        "nmf12_out_7",
+        "nmf12_out_8",
+        "nmf12_out_9",
+        "nmf12_out_10",
+        "nmf12_out_11",
+        "nmf12_in_0",
+        "nmf12_in_1",
+        "nmf12_in_2",
+        "nmf12_in_3",
+        "nmf12_in_4",
+        "nmf12_in_5",
+        "nmf12_in_6",
+        "nmf12_in_7",
+        "nmf12_in_8",
+        "nmf12_in_9",
+        "nmf12_in_10",
+        "nmf12_in_11"
+      ]
+    },
+    "availability_at_inference": "all features computable from station id + target-hour local calendar + frozen reference artifacts; no labels after issue time",
+    "fit_intervals": {
+      "reference_profiles": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "nmf_and_edge_selection": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "station_encoder": [
+        "2025-01-01",
+        "2026-01-01"
+      ]
+    },
+    "categorical": {
+      "station_idx": 78
+    },
+    "cold_start": "unseen station -> station_idx = n_fit_stations (shared bucket); baseline falls back station_how->station->global_how->global; NMF affinity 0 when station has no selected reference edge",
+    "dst": "hour_of_week from local calendar of the UTC hour; repeated fall-back hours excluded via coverage_status",
+    "label_rules": {
+      "departures": "departure_label_status == complete",
+      "arrivals": "arrival_label_status == complete"
+    }
+  },
+  "outputs": {
+    "features": {
+      "path": "/citibike/jersey_city_only/jc_full/gold/features",
+      "exists": true,
+      "bytes": 119959448,
+      "files": 22,
+      "dirs": 23
+    },
+    "nmf": {
+      "path": "/citibike/jersey_city_only/jc_full/models/nmf-jc_full-f1",
+      "exists": true,
+      "bytes": 533467,
+      "files": 10,
+      "dirs": 1
+    }
+  },
+  "timing_s": {
+    "profiles": 4.82,
+    "nmf": 8.41,
+    "features": 26.11
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "spark://spark-master:7077",
+    "app_id": "app-20261117024034-0499",
+    "default_parallelism": 3,
+    "shuffle_partitions": "16",
+    "executor_memory": "2g",
+    "captured_at_utc": "2026-11-17T02:41:01.730484Z"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "scope_id": "jersey_city_only",
+  "mode": "jc_full",
+  "run_id": "20261117T023804Z_ingest_jc_full",
+  "generated_at_utc": "2026-11-17T02:38:07.965500Z",
+  "frozen_manifest_sha256": "8d54f4e7f8f7d0887bfb47faaa78de04ec081a2730222bba55fce44b1de3c0c7",
+  "months": [
+    "2026-10"
+  ],
+  "n_archives": 1,
+  "compressed_bytes_total": 4599971,
+  "uncompressed_csv_bytes_total": 24401585,
+  "data_rows_parsed_total": 111446,
+  "statuses": {
+    "2026-10": "INGESTED_VERIFIED"
+  },
+  "archives": [
+    {
+      "schema_version": 1,
+      "scope_id": "jersey_city_only",
+      "mode": "jc_full",
+      "month": "2026-10",
+      "source": {
+        "url": "https://s3.amazonaws.com/tripdata/JC-202610-citibike-tripdata.zip",
+        "key": "JC-202610-citibike-tripdata.zip",
+        "etag": "32000f83d5b34f2106e84088273dae6d",
+        "s3_last_modified": "2026-11-05T17:07:35.000Z",
+        "size_bytes": 4599971
+      },
+      "download": {
+        "status": "DOWNLOADED",
+        "path": "/opt/project/data/raw/trips/JC-202610-citibike-tripdata.zip",
+        "bytes": 4599971,
+        "sha256": "668a9611988a08b157be9efabd1deccdabbe9c194159cfc3ba17d37b3973bc47",
+        "md5": "32000f83d5b34f2106e84088273dae6d",
+        "etag_check": "md5_match",
+        "attempts": 1,
+        "elapsed_s": 2.2,
+        "fetched_at_utc": "2026-11-17T02:38:07.453768Z"
+      },
+      "raw_zip": {
+        "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/trips/year=2026/month=10/JC-202610-citibike-tripdata.zip",
+        "bytes": 4599971,
+        "sha256": "668a9611988a08b157be9efabd1deccdabbe9c194159cfc3ba17d37b3973bc47",
+        "hdfs_modification_time_ms": 1794883087642,
+        "replication": 1
+      },
+      "zip_members_total": 1,
+      "zip_members_ignored": [],
+      "csv_members": [
+        {
+          "member": "JC-202610-citibike-tripdata.csv",
+          "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/trips_csv/year=2026/month=10/JC-202610-citibike-tripdata.csv",
+          "bytes": 24401585,
+          "sha256": "ef82d6c916158bab1fffc99d96b71e633720cc98d1f6dcb930abb9e522569524",
+          "data_rows": 111446,
+          "header": [
+            "ride_id",
+            "rideable_type",
+            "started_at",
+            "ended_at",
+            "start_station_name",
+            "start_station_id",
+            "end_station_name",
+            "end_station_id",
+            "start_lat",
+            "start_lng",
+            "end_lat",
+            "end_lng",
+            "member_casual"
+          ]
+        }
+      ],
+      "compressed_bytes": 4599971,
+      "uncompressed_csv_bytes": 24401585,
+      "data_rows_parsed": 111446,
+      "status": "INGESTED_VERIFIED",
+      "ingested_at_utc": "2026-11-17T02:38:07.953099Z",
+      "run_id": "20261117T023804Z_ingest_jc_full",
+      "config_sha256": "5ff65a7a67b3c45dbcc54abfcb47417a4171e326f25f752864edbc85a830b983"
+    }
+  ],
+  "note": "Raw rows include all endpoints in the JC- archives (JC, HB, other). JC scope is applied in Silver/Gold."
+}

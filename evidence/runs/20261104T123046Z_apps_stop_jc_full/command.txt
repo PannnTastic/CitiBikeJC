@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ set\ -a\ \&\&\ source\ infra/.env\ \&\&\ set\ +a\ \&\&\ CITIBIKE_MODE=jc_full\ WEB_PORT=18502\ docker\ compose\ -p\ citibike-jc-full\ -f\ infra/compose.apps.yaml\ --env-file\ infra/.env\ stop\ forecaster\ web 

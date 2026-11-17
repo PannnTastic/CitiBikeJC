@@ -1,0 +1,239 @@
+{
+  "run_id": "20261117T073114Z_walkforward_holdout_jc_full",
+  "holdout_months": [
+    "2026-10"
+  ],
+  "reference_model": "gbt_f2recipe",
+  "label": "HOLDOUT_FRESH_ADR016 (dinilai sekali; tidak dipakai seleksi)",
+  "pooled": [
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "mae": 0.7235142082758083,
+      "rmse": 1.3335661959502765,
+      "n": 57288,
+      "mean_actual": 1.0147849462365592,
+      "mean_pred": 1.0524691707258502
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "mae": 0.6912747705048565,
+      "rmse": 1.2378843189765865,
+      "n": 57288,
+      "mean_actual": 1.0050621421589163,
+      "mean_pred": 0.9487116158702931
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe_net",
+      "mae": 0.7118117629212274,
+      "rmse": 1.2362653239375734,
+      "n": 57288,
+      "mean_actual": 1.0147849462365592,
+      "mean_pred": 0.9713878207435718
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "mae": 0.7037639891930807,
+      "rmse": 1.2399088324988332,
+      "n": 57288,
+      "mean_actual": 1.0147849462365592,
+      "mean_pred": 0.956107434733216
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe_net",
+      "mae": 0.6968917317928518,
+      "rmse": 1.2317764829949007,
+      "n": 57288,
+      "mean_actual": 1.0050621421589163,
+      "mean_pred": 0.966829760878368
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "mae": 0.7229226532482955,
+      "rmse": 1.3372284732415338,
+      "n": 57288,
+      "mean_actual": 1.0147849462365592,
+      "mean_pred": 1.03554912621178
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "mae": 0.6944344509624442,
+      "rmse": 1.221761064430511,
+      "n": 57288,
+      "mean_actual": 1.0050621421589163,
+      "mean_pred": 1.0357278945412949
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "mae": 0.7228186559983086,
+      "rmse": 1.2553136802493772,
+      "n": 57288,
+      "mean_actual": 1.0050621421589163,
+      "mean_pred": 1.082660043489404
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "mae": 0.7301510701279637,
+      "rmse": 1.26448616342274,
+      "n": 57288,
+      "mean_actual": 1.0147849462365592,
+      "mean_pred": 1.0930702170331923
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "mae": 0.8811854313603602,
+      "rmse": 1.5066505853138412,
+      "n": 57288,
+      "mean_actual": 1.0050621421589163,
+      "mean_pred": 0.7945478306098482
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "mae": 0.7144369409448453,
+      "rmse": 1.3641747022149244,
+      "n": 57288,
+      "mean_actual": 1.0147849462365592,
+      "mean_pred": 0.9060614261687846
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "mae": 0.6970914202954305,
+      "rmse": 1.2298867121816177,
+      "n": 57288,
+      "mean_actual": 1.0050621421589163,
+      "mean_pred": 1.0350197011237217
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "mae": 0.8964934183284328,
+      "rmse": 1.5506160194098817,
+      "n": 57288,
+      "mean_actual": 1.0147849462365592,
+      "mean_pred": 0.8036061794430085
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "mae": 0.6893448659252368,
+      "rmse": 1.2592211874029922,
+      "n": 57288,
+      "mean_actual": 1.0050621421589163,
+      "mean_pred": 0.8789331536815227
+    }
+  ],
+  "paired_day_bootstrap": {
+    "departures": {
+      "f1_reference_baseline - gbt_f2recipe": {
+        "mae_diff": 0.19272942913540525,
+        "ci95": [
+          0.1810167172358805,
+          0.20532395668735592
+        ],
+        "n_days": 31
+      },
+      "gbt_f2recipe_net - gbt_f2recipe": {
+        "mae_diff": 0.008047773728156663,
+        "ci95": [
+          0.005116326908844283,
+          0.010319382465908493
+        ],
+        "n_days": 31
+      },
+      "gbt_f3core - gbt_f2recipe": {
+        "mae_diff": 0.010672951751777963,
+        "ci95": [
+          0.001879623214054639,
+          0.019736651975122144
+        ],
+        "n_days": 31
+      },
+      "gbt_f3wx - gbt_f2recipe": {
+        "mae_diff": 0.019750219082735745,
+        "ci95": [
+          0.010844417396458054,
+          0.028889469149841546
+        ],
+        "n_days": 31
+      },
+      "gbt_f3wxhol - gbt_f2recipe": {
+        "mae_diff": 0.019158664055220164,
+        "ci95": [
+          0.010048019327265368,
+          0.028363687939323402
+        ],
+        "n_days": 31
+      },
+      "seasonal_naive_lag - gbt_f2recipe": {
+        "mae_diff": 0.026387080934960214,
+        "ci95": [
+          -0.005005860884802074,
+          0.07248234059302963
+        ],
+        "n_days": 31
+      }
+    },
+    "arrivals": {
+      "f1_reference_baseline - gbt_f2recipe": {
+        "mae_diff": 0.18991066085555874,
+        "ci95": [
+          0.17621263177273538,
+          0.20263650372337771
+        ],
+        "n_days": 31
+      },
+      "gbt_f2recipe_net - gbt_f2recipe": {
+        "mae_diff": 0.005616961288000342,
+        "ci95": [
+          0.003849447378209361,
+          0.00734670015907178
+        ],
+        "n_days": 31
+      },
+      "gbt_f3core - gbt_f2recipe": {
+        "mae_diff": -0.001929904579621569,
+        "ci95": [
+          -0.011984506937163852,
+          0.0090170632271001
+        ],
+        "n_days": 31
+      },
+      "gbt_f3wx - gbt_f2recipe": {
+        "mae_diff": 0.005816649790566382,
+        "ci95": [
+          -0.0019839793193343045,
+          0.013447316575251332
+        ],
+        "n_days": 31
+      },
+      "gbt_f3wxhol - gbt_f2recipe": {
+        "mae_diff": 0.0031596804575793253,
+        "ci95": [
+          -0.004480536827599507,
+          0.010406589650717247
+        ],
+        "n_days": 31
+      },
+      "seasonal_naive_lag - gbt_f2recipe": {
+        "mae_diff": 0.031543885493524264,
+        "ci95": [
+          -0.0010006619395086815,
+          0.07878507623177482
+        ],
+        "n_days": 31
+      }
+    }
+  },
+  "timing_s": {}
+}

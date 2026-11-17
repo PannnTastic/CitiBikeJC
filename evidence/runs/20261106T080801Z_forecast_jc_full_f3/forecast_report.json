@@ -1,0 +1,30 @@
+{
+  "run_id": "20261106T080801Z_forecast_jc_full_f3",
+  "mode": "jc_full",
+  "variant": "f3",
+  "model_version": "jc_full-f3-walkforward-thru202609-20261102T174029",
+  "live_label": "F3_WALKFORWARD_SELECTED_FRESH_TEST_PENDING",
+  "generated_at_utc": "2026-11-06T08:08:01.349309+00:00",
+  "target_start_utc": "2026-11-06T09:00:00+00:00",
+  "target_local": "2026-11-06T04:00:00-05:00",
+  "hour_of_week": 124,
+  "stations_forecast": 80,
+  "inserted": 80,
+  "external_inputs": {
+    "wx_precip_mm": 0.0,
+    "wx_snowfall_cm": 0.0,
+    "wx_temp_c": 19.7,
+    "wx_apparent_temp_c": 21.200000000000003,
+    "wx_wind_kmh": 11.850000000000001,
+    "wx_humidity_pct": 94.5,
+    "wx_cloud_pct": 100.0,
+    "wx_daylight": 0.0,
+    "wx_precip_prev3h_mm": 0.4,
+    "hol_is_holiday": 0,
+    "hol_adjacent": 0,
+    "hol_name": null
+  },
+  "stations_in_unseen_bucket": [],
+  "sum_pred_departures": 7.086458739781141,
+  "sum_pred_arrivals": 10.255368320414652
+}

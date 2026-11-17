@@ -1,0 +1,253 @@
+{
+  "run_id": "20261117T030803Z_weather_append_jc_full",
+  "mode": "jc_full",
+  "step": "f2_weather_ingest",
+  "provider": "Open-Meteo",
+  "endpoint": "https://historical-forecast-api.open-meteo.com/v1/forecast",
+  "license": "CC BY 4.0 - attribution: Weather data by Open-Meteo.com",
+  "requested_point": [
+    40.718,
+    -74.0622
+  ],
+  "hourly_variables": [
+    "temperature_2m",
+    "apparent_temperature",
+    "precipitation",
+    "rain",
+    "snowfall",
+    "wind_speed_10m",
+    "relative_humidity_2m",
+    "cloud_cover",
+    "is_day"
+  ],
+  "files": [
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2024-12-31_2025-05-31.json",
+      "bytes": 204619,
+      "sha256": "41ac91cf57741b6f98925b5b7c8acf3fa2663db224709d0b854a4808a1c1e23f",
+      "readback_verified": true,
+      "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=40.718&longitude=-74.0622&start_date=2024-12-31&end_date=2025-05-31&hourly=temperature_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Csnowfall%2Cwind_speed_10m%2Crelative_humidity_2m%2Ccloud_cover%2Cis_day&timezone=GMT",
+      "fetched_at_utc": "2026-11-02T12:45:04.138375Z",
+      "attempts": 1,
+      "chunk_utc_dates": [
+        "2024-12-31",
+        "2025-05-31"
+      ],
+      "hours": 3648,
+      "null_counts": {
+        "temperature_2m": 0,
+        "apparent_temperature": 0,
+        "precipitation": 0,
+        "rain": 0,
+        "snowfall": 0,
+        "wind_speed_10m": 0,
+        "relative_humidity_2m": 0,
+        "cloud_cover": 0,
+        "is_day": 0
+      },
+      "grid_point": [
+        40.723938,
+        -74.06192
+      ],
+      "elevation_m": 3.0,
+      "hourly_units": {
+        "time": "iso8601",
+        "temperature_2m": "°C",
+        "apparent_temperature": "°C",
+        "precipitation": "mm",
+        "rain": "mm",
+        "snowfall": "cm",
+        "wind_speed_10m": "km/h",
+        "relative_humidity_2m": "%",
+        "cloud_cover": "%",
+        "is_day": ""
+      }
+    },
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2025-06-01_2025-11-30.json",
+      "bytes": 246424,
+      "sha256": "2dc1217399c03aff5814b805096a1b746bf000a0d78231cd46059a069a9a1bfe",
+      "readback_verified": true,
+      "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=40.718&longitude=-74.0622&start_date=2025-06-01&end_date=2025-11-30&hourly=temperature_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Csnowfall%2Cwind_speed_10m%2Crelative_humidity_2m%2Ccloud_cover%2Cis_day&timezone=GMT",
+      "fetched_at_utc": "2026-11-02T12:45:05.769295Z",
+      "attempts": 1,
+      "chunk_utc_dates": [
+        "2025-06-01",
+        "2025-11-30"
+      ],
+      "hours": 4392,
+      "null_counts": {
+        "temperature_2m": 0,
+        "apparent_temperature": 0,
+        "precipitation": 0,
+        "rain": 0,
+        "snowfall": 0,
+        "wind_speed_10m": 0,
+        "relative_humidity_2m": 0,
+        "cloud_cover": 0,
+        "is_day": 0
+      },
+      "grid_point": [
+        40.723938,
+        -74.06192
+      ],
+      "elevation_m": 3.0,
+      "hourly_units": {
+        "time": "iso8601",
+        "temperature_2m": "°C",
+        "apparent_temperature": "°C",
+        "precipitation": "mm",
+        "rain": "mm",
+        "snowfall": "cm",
+        "wind_speed_10m": "km/h",
+        "relative_humidity_2m": "%",
+        "cloud_cover": "%",
+        "is_day": ""
+      }
+    },
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2025-12-01_2026-05-31.json",
+      "bytes": 244912,
+      "sha256": "21fa1b1a56d47477487bee5d73bc7d23b26a3f7f93fdd315385b5d6cc058ab56",
+      "readback_verified": true,
+      "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=40.718&longitude=-74.0622&start_date=2025-12-01&end_date=2026-05-31&hourly=temperature_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Csnowfall%2Cwind_speed_10m%2Crelative_humidity_2m%2Ccloud_cover%2Cis_day&timezone=GMT",
+      "fetched_at_utc": "2026-11-02T12:45:07.333714Z",
+      "attempts": 1,
+      "chunk_utc_dates": [
+        "2025-12-01",
+        "2026-05-31"
+      ],
+      "hours": 4368,
+      "null_counts": {
+        "temperature_2m": 0,
+        "apparent_temperature": 0,
+        "precipitation": 0,
+        "rain": 0,
+        "snowfall": 0,
+        "wind_speed_10m": 0,
+        "relative_humidity_2m": 0,
+        "cloud_cover": 0,
+        "is_day": 0
+      },
+      "grid_point": [
+        40.723938,
+        -74.06192
+      ],
+      "elevation_m": 3.0,
+      "hourly_units": {
+        "time": "iso8601",
+        "temperature_2m": "°C",
+        "apparent_temperature": "°C",
+        "precipitation": "mm",
+        "rain": "mm",
+        "snowfall": "cm",
+        "wind_speed_10m": "km/h",
+        "relative_humidity_2m": "%",
+        "cloud_cover": "%",
+        "is_day": ""
+      }
+    },
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261102T124502Z_weather_jc_full/chunk_2026-06-01_2026-10-01.json",
+      "bytes": 166698,
+      "sha256": "9f7e295a7bc03d52abee4b43ecb479add24850e2807ec0f2c7cdc1598baf997f",
+      "readback_verified": true,
+      "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=40.718&longitude=-74.0622&start_date=2026-06-01&end_date=2026-10-01&hourly=temperature_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Csnowfall%2Cwind_speed_10m%2Crelative_humidity_2m%2Ccloud_cover%2Cis_day&timezone=GMT",
+      "fetched_at_utc": "2026-11-02T12:45:08.318261Z",
+      "attempts": 1,
+      "chunk_utc_dates": [
+        "2026-06-01",
+        "2026-10-01"
+      ],
+      "hours": 2952,
+      "null_counts": {
+        "temperature_2m": 0,
+        "apparent_temperature": 0,
+        "precipitation": 0,
+        "rain": 0,
+        "snowfall": 0,
+        "wind_speed_10m": 0,
+        "relative_humidity_2m": 0,
+        "cloud_cover": 0,
+        "is_day": 0
+      },
+      "grid_point": [
+        40.723938,
+        -74.06192
+      ],
+      "elevation_m": 3.0,
+      "hourly_units": {
+        "time": "iso8601",
+        "temperature_2m": "°C",
+        "apparent_temperature": "°C",
+        "precipitation": "mm",
+        "rain": "mm",
+        "snowfall": "cm",
+        "wind_speed_10m": "km/h",
+        "relative_humidity_2m": "%",
+        "cloud_cover": "%",
+        "is_day": ""
+      }
+    },
+    {
+      "hdfs_path": "/citibike/jersey_city_only/jc_full/bronze/weather/source=open_meteo_historical_forecast/fetch=20261117T030803Z_weather_append_jc_full/chunk_2026-10-01_2026-11-01.json",
+      "bytes": 43108,
+      "sha256": "3b7f759a9d3322d6050229ee26cb0ee17eccccb23f73050b5df2ee880d735beb",
+      "readback_verified": true,
+      "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=40.718&longitude=-74.0622&start_date=2026-10-01&end_date=2026-11-01&hourly=temperature_2m%2Capparent_temperature%2Cprecipitation%2Crain%2Csnowfall%2Cwind_speed_10m%2Crelative_humidity_2m%2Ccloud_cover%2Cis_day&timezone=GMT",
+      "fetched_at_utc": "2026-11-17T03:08:05.075884Z",
+      "attempts": 1,
+      "chunk_utc_dates": [
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "hours": 768,
+      "null_counts": {
+        "temperature_2m": 0,
+        "apparent_temperature": 0,
+        "precipitation": 0,
+        "rain": 0,
+        "snowfall": 0,
+        "wind_speed_10m": 0,
+        "relative_humidity_2m": 0,
+        "cloud_cover": 0,
+        "is_day": 0
+      },
+      "grid_point": [
+        40.723938,
+        -74.06192
+      ],
+      "elevation_m": 3.0,
+      "hourly_units": {
+        "time": "iso8601",
+        "temperature_2m": "°C",
+        "apparent_temperature": "°C",
+        "precipitation": "mm",
+        "rain": "mm",
+        "snowfall": "cm",
+        "wind_speed_10m": "km/h",
+        "relative_humidity_2m": "%",
+        "cloud_cover": "%",
+        "is_day": ""
+      }
+    }
+  ],
+  "series": {
+    "first_utc": "2024-12-31T00:00:00.000000Z",
+    "last_utc": "2026-11-01T23:00:00.000000Z",
+    "hours": 16128,
+    "gaps": [
+      "boundary:2026-10-01T23:00:00.000000Z"
+    ],
+    "n_gaps": 1
+  },
+  "created_at_utc": "2026-11-17T03:08:05.100826Z",
+  "appended_from_run_id": "20261102T124502Z_weather_jc_full",
+  "appended_chunk": {
+    "utc_dates": [
+      "2026-10-01",
+      "2026-11-01"
+    ],
+    "reason": "ADR-016 holdout month 2026-10: range missing from the frozen manifest"
+  }
+}

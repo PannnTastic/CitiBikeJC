@@ -1,0 +1,17 @@
+{
+  "run_id": "20261102T152044Z_export_f2_jc_full",
+  "mode": "jc_full",
+  "step": "export_variant_f2",
+  "schema": "citibike_jc_full",
+  "model_version": "jc_full-f2-refit20260401-20261102T144738",
+  "row_counts": {
+    "test_predictions": 330687,
+    "model_metrics": 410
+  },
+  "pg_model_metrics_rows": 410,
+  "check_rows_match": true,
+  "timing_s": {
+    "collected": 5.9,
+    "loaded": 8.56
+  }
+}

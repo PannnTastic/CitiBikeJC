@@ -1,0 +1,6 @@
+ Container citibike-infra-spark-client-run-d3652fd8838c Creating 
+ Container citibike-infra-spark-client-run-d3652fd8838c Created 
+skip 001_core.sql (applied)
+skip 002_prediction_granularity.sql (applied)
+applied 003_model_variant.sql
+schema citibike_jc_full: tables=['active_model', 'boundary_cohorts', 'dim_station', 'export_runs', 'forecast', 'forecast_runs', 'hist_heatmap', 'hist_station_heatmap', 'model_metrics', 'model_variant', 'nmf_patterns', 'nmf_top_edges', 'od_hour_profile', 'schema_migrations', 'station_latest', 'station_window', 'stream_batches', 'test_predictions', 'top_od']

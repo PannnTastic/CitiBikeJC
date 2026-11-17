@@ -1,0 +1,663 @@
+{
+  "run_id": "20261102T152142Z_features_f3_jc_full",
+  "mode": "jc_full",
+  "step": "f3_features_walkforward",
+  "rows": {
+    "f2": 1224880,
+    "f3": 1224880
+  },
+  "per_month_departure_rows": {
+    "2025-01": {
+      "rows": 39432,
+      "lag_available_share": 0.0,
+      "n_stations_month": 53.0,
+      "mean_departures": 0.6701,
+      "mean_lag_dep_sh": null
+    },
+    "2025-02": {
+      "rows": 35616,
+      "lag_available_share": 0.0,
+      "n_stations_month": 53.0,
+      "mean_departures": 0.7309,
+      "mean_lag_dep_sh": null
+    },
+    "2025-03": {
+      "rows": 39379,
+      "lag_available_share": 1.0,
+      "n_stations_month": 53.0,
+      "mean_departures": 0.9943,
+      "mean_lag_dep_sh": 0.6556
+    },
+    "2025-04": {
+      "rows": 38160,
+      "lag_available_share": 1.0,
+      "n_stations_month": 53.0,
+      "mean_departures": 1.1516,
+      "mean_lag_dep_sh": 0.7005
+    },
+    "2025-05": {
+      "rows": 39432,
+      "lag_available_share": 1.0,
+      "n_stations_month": 53.0,
+      "mean_departures": 1.2899,
+      "mean_lag_dep_sh": 0.8043
+    },
+    "2025-06": {
+      "rows": 38160,
+      "lag_available_share": 1.0,
+      "n_stations_month": 53.0,
+      "mean_departures": 1.3961,
+      "mean_lag_dep_sh": 0.9563
+    },
+    "2025-07": {
+      "rows": 39432,
+      "lag_available_share": 1.0,
+      "n_stations_month": 53.0,
+      "mean_departures": 1.5241,
+      "mean_lag_dep_sh": 1.1493
+    },
+    "2025-08": {
+      "rows": 42408,
+      "lag_available_share": 1.0,
+      "n_stations_month": 57.0,
+      "mean_departures": 1.4656,
+      "mean_lag_dep_sh": 1.2784
+    },
+    "2025-09": {
+      "rows": 46080,
+      "lag_available_share": 1.0,
+      "n_stations_month": 64.0,
+      "mean_departures": 1.3894,
+      "mean_lag_dep_sh": 1.3984
+    },
+    "2025-10": {
+      "rows": 47616,
+      "lag_available_share": 1.0,
+      "n_stations_month": 64.0,
+      "mean_departures": 1.1755,
+      "mean_lag_dep_sh": 1.4113
+    },
+    "2025-11": {
+      "rows": 46016,
+      "lag_available_share": 1.0,
+      "n_stations_month": 64.0,
+      "mean_departures": 0.8989,
+      "mean_lag_dep_sh": 1.3401
+    },
+    "2025-12": {
+      "rows": 57288,
+      "lag_available_share": 1.0,
+      "n_stations_month": 77.0,
+      "mean_departures": 0.4435,
+      "mean_lag_dep_sh": 1.301
+    },
+    "2026-01": {
+      "rows": 56544,
+      "lag_available_share": 1.0,
+      "n_stations_month": 76.0,
+      "mean_departures": 0.3757,
+      "mean_lag_dep_sh": 1.1738
+    },
+    "2026-02": {
+      "rows": 51072,
+      "lag_available_share": 1.0,
+      "n_stations_month": 76.0,
+      "mean_departures": 0.2645,
+      "mean_lag_dep_sh": 0.7322
+    },
+    "2026-03": {
+      "rows": 56468,
+      "lag_available_share": 1.0,
+      "n_stations_month": 76.0,
+      "mean_departures": 0.595,
+      "mean_lag_dep_sh": 0.5228
+    },
+    "2026-04": {
+      "rows": 55440,
+      "lag_available_share": 1.0,
+      "n_stations_month": 77.0,
+      "mean_departures": 0.814,
+      "mean_lag_dep_sh": 0.3696
+    },
+    "2026-05": {
+      "rows": 57288,
+      "lag_available_share": 1.0,
+      "n_stations_month": 77.0,
+      "mean_departures": 0.9266,
+      "mean_lag_dep_sh": 0.4122
+    },
+    "2026-06": {
+      "rows": 54720,
+      "lag_available_share": 1.0,
+      "n_stations_month": 76.0,
+      "mean_departures": 1.1241,
+      "mean_lag_dep_sh": 0.5659
+    },
+    "2026-07": {
+      "rows": 56544,
+      "lag_available_share": 1.0,
+      "n_stations_month": 76.0,
+      "mean_departures": 1.0781,
+      "mean_lag_dep_sh": 0.7867
+    },
+    "2026-08": {
+      "rows": 57288,
+      "lag_available_share": 1.0,
+      "n_stations_month": 77.0,
+      "mean_departures": 1.0927,
+      "mean_lag_dep_sh": 0.9516
+    },
+    "2026-09": {
+      "rows": 53592,
+      "lag_available_share": 1.0,
+      "n_stations_month": 77.0,
+      "mean_departures": 1.0348,
+      "mean_lag_dep_sh": 1.0411
+    }
+  },
+  "lag_spot_check": [
+    {
+      "station": "JC140",
+      "hour_of_week": 92,
+      "month": "2026-04",
+      "source_months": [
+        "2026-02",
+        "2026-01",
+        "2025-12"
+      ],
+      "feature": 0.0,
+      "recomputed": 0.0,
+      "ok": true
+    },
+    {
+      "station": "JC123",
+      "hour_of_week": 136,
+      "month": "2026-08",
+      "source_months": [
+        "2026-06",
+        "2026-05",
+        "2026-04"
+      ],
+      "feature": 0.23076923076923078,
+      "recomputed": 0.23076923076923078,
+      "ok": true
+    },
+    {
+      "station": "JC066",
+      "hour_of_week": 42,
+      "month": "2026-05",
+      "source_months": [
+        "2026-03",
+        "2026-02",
+        "2026-01"
+      ],
+      "feature": 2.5384615384615383,
+      "recomputed": 2.5384615384615383,
+      "ok": true
+    },
+    {
+      "station": "JC003",
+      "hour_of_week": 142,
+      "month": "2026-05",
+      "source_months": [
+        "2026-03",
+        "2026-02",
+        "2026-01"
+      ],
+      "feature": 1.0769230769230769,
+      "recomputed": 1.0769230769230769,
+      "ok": true
+    },
+    {
+      "station": "JC074",
+      "hour_of_week": 63,
+      "month": "2026-09",
+      "source_months": [
+        "2026-07",
+        "2026-06",
+        "2026-05"
+      ],
+      "feature": 0.7692307692307693,
+      "recomputed": 0.7692307692307693,
+      "ok": true
+    },
+    {
+      "station": "JC109",
+      "hour_of_week": 133,
+      "month": "2025-07",
+      "source_months": [
+        "2025-05",
+        "2025-04",
+        "2025-03"
+      ],
+      "feature": 3.6153846153846154,
+      "recomputed": 3.6153846153846154,
+      "ok": true
+    },
+    {
+      "station": "JC131",
+      "hour_of_week": 64,
+      "month": "2025-11",
+      "source_months": [
+        "2025-09",
+        "2025-08",
+        "2025-07"
+      ],
+      "feature": 0.0,
+      "recomputed": 0.0,
+      "ok": true
+    },
+    {
+      "station": "JC116",
+      "hour_of_week": 17,
+      "month": "2026-09",
+      "source_months": [
+        "2026-07",
+        "2026-06",
+        "2026-05"
+      ],
+      "feature": 5.923076923076923,
+      "recomputed": 5.923076923076923,
+      "ok": true
+    },
+    {
+      "station": "JC024",
+      "hour_of_week": 14,
+      "month": "2025-03",
+      "source_months": [
+        "2025-01",
+        "2024-12",
+        "2024-11"
+      ],
+      "feature": 0.0,
+      "recomputed": 0.0,
+      "ok": true
+    },
+    {
+      "station": "JC055",
+      "hour_of_week": 72,
+      "month": "2025-08",
+      "source_months": [
+        "2025-06",
+        "2025-05",
+        "2025-04"
+      ],
+      "feature": 0.38461538461538464,
+      "recomputed": 0.38461538461538464,
+      "ok": true
+    },
+    {
+      "station": "JC019",
+      "hour_of_week": 114,
+      "month": "2026-09",
+      "source_months": [
+        "2026-07",
+        "2026-06",
+        "2026-05"
+      ],
+      "feature": 2.6923076923076925,
+      "recomputed": 2.6923076923076925,
+      "ok": true
+    },
+    {
+      "station": "JC093",
+      "hour_of_week": 142,
+      "month": "2025-09",
+      "source_months": [
+        "2025-07",
+        "2025-06",
+        "2025-05"
+      ],
+      "feature": 0.15384615384615385,
+      "recomputed": 0.15384615384615385,
+      "ok": true
+    },
+    {
+      "station": "JC109",
+      "hour_of_week": 139,
+      "month": "2025-10",
+      "source_months": [
+        "2025-08",
+        "2025-07",
+        "2025-06"
+      ],
+      "feature": 5.384615384615385,
+      "recomputed": 5.384615384615385,
+      "ok": true
+    },
+    {
+      "station": "JC102",
+      "hour_of_week": 93,
+      "month": "2025-11",
+      "source_months": [
+        "2025-09",
+        "2025-08",
+        "2025-07"
+      ],
+      "feature": 0.9230769230769231,
+      "recomputed": 0.9230769230769231,
+      "ok": true
+    },
+    {
+      "station": "JC022",
+      "hour_of_week": 1,
+      "month": "2025-11",
+      "source_months": [
+        "2025-09",
+        "2025-08",
+        "2025-07"
+      ],
+      "feature": 0.0,
+      "recomputed": 0.0,
+      "ok": true
+    },
+    {
+      "station": "JC024",
+      "hour_of_week": 61,
+      "month": "2025-05",
+      "source_months": [
+        "2025-03",
+        "2025-02",
+        "2025-01"
+      ],
+      "feature": 0.4166666666666667,
+      "recomputed": 0.4166666666666667,
+      "ok": true
+    },
+    {
+      "station": "JC034",
+      "hour_of_week": 141,
+      "month": "2025-07",
+      "source_months": [
+        "2025-05",
+        "2025-04",
+        "2025-03"
+      ],
+      "feature": 0.3076923076923077,
+      "recomputed": 0.3076923076923077,
+      "ok": true
+    },
+    {
+      "station": "JC116",
+      "hour_of_week": 37,
+      "month": "2025-03",
+      "source_months": [
+        "2025-01",
+        "2024-12",
+        "2024-11"
+      ],
+      "feature": 1.0,
+      "recomputed": 1.0,
+      "ok": true
+    },
+    {
+      "station": "JC008",
+      "hour_of_week": 148,
+      "month": "2026-08",
+      "source_months": [
+        "2026-06",
+        "2026-05",
+        "2026-04"
+      ],
+      "feature": 0.0,
+      "recomputed": 0.0,
+      "ok": true
+    },
+    {
+      "station": "JC055",
+      "hour_of_week": 48,
+      "month": "2025-03",
+      "source_months": [
+        "2025-01",
+        "2024-12",
+        "2024-11"
+      ],
+      "feature": 0.0,
+      "recomputed": 0.0,
+      "ok": true
+    },
+    {
+      "station": "JC023",
+      "hour_of_week": 15,
+      "month": "2025-04",
+      "source_months": [
+        "2025-02",
+        "2025-01",
+        "2024-12"
+      ],
+      "feature": 1.0,
+      "recomputed": 1.0,
+      "ok": true
+    },
+    {
+      "station": "JC024",
+      "hour_of_week": 98,
+      "month": "2026-01",
+      "source_months": [
+        "2025-11",
+        "2025-10",
+        "2025-09"
+      ],
+      "feature": 0.15384615384615385,
+      "recomputed": 0.15384615384615385,
+      "ok": true
+    },
+    {
+      "station": "JC080",
+      "hour_of_week": 7,
+      "month": "2025-06",
+      "source_months": [
+        "2025-04",
+        "2025-03",
+        "2025-02"
+      ],
+      "feature": 0.46153846153846156,
+      "recomputed": 0.46153846153846156,
+      "ok": true
+    },
+    {
+      "station": "JC130",
+      "hour_of_week": 111,
+      "month": "2026-09",
+      "source_months": [
+        "2026-07",
+        "2026-06",
+        "2026-05"
+      ],
+      "feature": 0.07692307692307693,
+      "recomputed": 0.07692307692307693,
+      "ok": true
+    },
+    {
+      "station": "JC020",
+      "hour_of_week": 78,
+      "month": "2025-07",
+      "source_months": [
+        "2025-05",
+        "2025-04",
+        "2025-03"
+      ],
+      "feature": 1.1538461538461537,
+      "recomputed": 1.1538461538461537,
+      "ok": true
+    }
+  ],
+  "checks": {
+    "rows_equal_f2": true,
+    "lag_spot_check_25_rows": true,
+    "no_null_lag_when_available": true
+  },
+  "all_checks_pass": true,
+  "feature_contract": {
+    "feature_version": "f3",
+    "mode": "jc_full",
+    "target_unit": "station x local hour (UTC key)",
+    "base_features": [
+      "station_idx",
+      "local_hour",
+      "local_dow",
+      "is_weekend",
+      "hour_of_week",
+      "local_month",
+      "baseline_<target>",
+      "ref_<target>_station_f"
+    ],
+    "nmf_features": {
+      "4": [
+        "nmf4_out_0",
+        "nmf4_out_1",
+        "nmf4_out_2",
+        "nmf4_out_3",
+        "nmf4_in_0",
+        "nmf4_in_1",
+        "nmf4_in_2",
+        "nmf4_in_3"
+      ],
+      "8": [
+        "nmf8_out_0",
+        "nmf8_out_1",
+        "nmf8_out_2",
+        "nmf8_out_3",
+        "nmf8_out_4",
+        "nmf8_out_5",
+        "nmf8_out_6",
+        "nmf8_out_7",
+        "nmf8_in_0",
+        "nmf8_in_1",
+        "nmf8_in_2",
+        "nmf8_in_3",
+        "nmf8_in_4",
+        "nmf8_in_5",
+        "nmf8_in_6",
+        "nmf8_in_7"
+      ],
+      "12": [
+        "nmf12_out_0",
+        "nmf12_out_1",
+        "nmf12_out_2",
+        "nmf12_out_3",
+        "nmf12_out_4",
+        "nmf12_out_5",
+        "nmf12_out_6",
+        "nmf12_out_7",
+        "nmf12_out_8",
+        "nmf12_out_9",
+        "nmf12_out_10",
+        "nmf12_out_11",
+        "nmf12_in_0",
+        "nmf12_in_1",
+        "nmf12_in_2",
+        "nmf12_in_3",
+        "nmf12_in_4",
+        "nmf12_in_5",
+        "nmf12_in_6",
+        "nmf12_in_7",
+        "nmf12_in_8",
+        "nmf12_in_9",
+        "nmf12_in_10",
+        "nmf12_in_11"
+      ]
+    },
+    "availability_at_inference": "all features computable from station id + target-hour local calendar + frozen reference artifacts; no labels after issue time; f2 adds: holidays = calendar of target local date; weather = Open-Meteo forecast for the target hour fetched at issue time; f3 adds lag profiles from months m-4..m-2 (published archives), station age, active-station count, day-of-year season",
+    "fit_intervals": {
+      "reference_profiles": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "nmf_and_edge_selection": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "station_encoder": [
+        "2025-01-01",
+        "2026-01-01"
+      ]
+    },
+    "categorical": {
+      "station_idx": 78
+    },
+    "cold_start": "unseen station -> station_idx = n_fit_stations (shared bucket); baseline falls back station_how->station->global_how->global; NMF affinity 0 when station has no selected reference edge",
+    "dst": "hour_of_week from local calendar of the UTC hour; repeated fall-back hours excluded via coverage_status",
+    "label_rules": {
+      "departures": "departure_label_status == complete",
+      "arrivals": "arrival_label_status == complete"
+    },
+    "parent_feature_version": "f2",
+    "features_path": "gold/features_f3",
+    "weather_features": [
+      "wx_temp_c",
+      "wx_apparent_temp_c",
+      "wx_precip_mm",
+      "wx_precip_prev3h_mm",
+      "wx_snowfall_cm",
+      "wx_wind_kmh",
+      "wx_humidity_pct",
+      "wx_cloud_pct",
+      "wx_daylight"
+    ],
+    "holiday_features": [
+      "hol_is_holiday",
+      "hol_adjacent"
+    ],
+    "weather_source": {
+      "provider": "Open-Meteo",
+      "endpoint": "https://historical-forecast-api.open-meteo.com/v1/forecast",
+      "license": "CC BY 4.0 - attribution: Weather data by Open-Meteo.com",
+      "manifest_run_id": "20261102T124502Z_weather_jc_full",
+      "hour_mapping": "target hour [h,h+1) UTC: accumulated vars (precipitation, rain, snowfall) = value stamped h+1 (Open-Meteo: sum of preceding hour); instantaneous vars = mean of values stamped h and h+1; precip_prev3h = sum of precipitation stamped h-2..h (hours [h-3,h))."
+    },
+    "holiday_rule": {
+      "calendar": "US federal public holidays, 5 U.S.C. 6103, with the federal observed-day rule (Saturday -> Friday, Sunday -> Monday)",
+      "flag_rule": "hol_is_holiday = local date is the actual holiday date OR its observed date; hol_adjacent = local date is the day before or after a flagged date and not itself flagged",
+      "not_included": "NJ-only state holidays (Lincoln's Birthday, Good Friday, Election Day), school calendars, events"
+    },
+    "f3_features": {
+      "departures": [
+        "lag_dep_sh",
+        "lag_dep_st",
+        "lag_dep_gh",
+        "lag_dep_sh_support",
+        "station_age_months",
+        "n_stations_month",
+        "season_sin",
+        "season_cos"
+      ],
+      "arrivals": [
+        "lag_arr_sh",
+        "lag_arr_st",
+        "lag_arr_gh",
+        "lag_arr_sh_support",
+        "station_age_months",
+        "n_stations_month",
+        "season_sin",
+        "season_cos"
+      ]
+    },
+    "lag_months": [
+      2,
+      3,
+      4
+    ]
+  },
+  "outputs": {
+    "features_f3": {
+      "path": "/citibike/jersey_city_only/jc_full/gold/features_f3",
+      "exists": true,
+      "bytes": 107414789,
+      "files": 21,
+      "dirs": 22
+    }
+  },
+  "timing_s": {
+    "features_f3": 30.83
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "local[2]",
+    "app_id": "local-1793632903621",
+    "default_parallelism": 2,
+    "shuffle_partitions": "16",
+    "executor_memory": null,
+    "captured_at_utc": "2026-11-02T15:22:17.975838Z"
+  }
+}

@@ -1,0 +1,3125 @@
+{
+  "frozen_at_utc": "2026-11-02T17:37:57.442590Z",
+  "run_id": "20261102T173744Z_walkforward_summary_f3_jc_full",
+  "mode": "jc_full",
+  "feature_version": "f3",
+  "protocol": "monthly walk-forward, expanding window from 2025-03; station encoder per fold",
+  "metric_label": "WALKFORWARD_F3 (2026-04..09 folds post-hoc: those months were the opened f1 test)",
+  "fold_months": [
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "gbt_params": {
+    "maxIter": 100,
+    "maxDepth": 6,
+    "stepSize": 0.05,
+    "subsamplingRate": 0.8
+  },
+  "seed": 42,
+  "max_bins": 79,
+  "candidates": {
+    "seasonal_naive_lag": {
+      "algo": "baseline",
+      "features": {
+        "departures": [
+          "lag_dep_sh"
+        ],
+        "arrivals": [
+          "lag_arr_sh"
+        ]
+      },
+      "train_start": "2025-03"
+    },
+    "f1_reference_baseline": {
+      "algo": "baseline",
+      "features": {
+        "departures": [
+          "baseline_departures"
+        ],
+        "arrivals": [
+          "baseline_arrivals"
+        ]
+      },
+      "train_start": "2025-03"
+    },
+    "gbt_f2recipe": {
+      "algo": "gbt",
+      "features": {
+        "departures": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "baseline_departures",
+          "ref_departures_station_f",
+          "wx_temp_c",
+          "wx_apparent_temp_c",
+          "wx_precip_mm",
+          "wx_precip_prev3h_mm",
+          "wx_snowfall_cm",
+          "wx_wind_kmh",
+          "wx_humidity_pct",
+          "wx_cloud_pct",
+          "wx_daylight"
+        ],
+        "arrivals": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "baseline_arrivals",
+          "ref_arrivals_station_f",
+          "wx_temp_c",
+          "wx_apparent_temp_c",
+          "wx_precip_mm",
+          "wx_precip_prev3h_mm",
+          "wx_snowfall_cm",
+          "wx_wind_kmh",
+          "wx_humidity_pct",
+          "wx_cloud_pct",
+          "wx_daylight"
+        ]
+      },
+      "train_start": "2025-04"
+    },
+    "gbt_f3core": {
+      "algo": "gbt",
+      "features": {
+        "departures": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "lag_dep_sh",
+          "lag_dep_st",
+          "lag_dep_gh",
+          "lag_dep_sh_support",
+          "station_age_months",
+          "n_stations_month",
+          "season_sin",
+          "season_cos"
+        ],
+        "arrivals": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "lag_arr_sh",
+          "lag_arr_st",
+          "lag_arr_gh",
+          "lag_arr_sh_support",
+          "station_age_months",
+          "n_stations_month",
+          "season_sin",
+          "season_cos"
+        ]
+      },
+      "train_start": "2025-03"
+    },
+    "gbt_f3wx": {
+      "algo": "gbt",
+      "features": {
+        "departures": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "lag_dep_sh",
+          "lag_dep_st",
+          "lag_dep_gh",
+          "lag_dep_sh_support",
+          "station_age_months",
+          "n_stations_month",
+          "season_sin",
+          "season_cos",
+          "wx_temp_c",
+          "wx_apparent_temp_c",
+          "wx_precip_mm",
+          "wx_precip_prev3h_mm",
+          "wx_snowfall_cm",
+          "wx_wind_kmh",
+          "wx_humidity_pct",
+          "wx_cloud_pct",
+          "wx_daylight"
+        ],
+        "arrivals": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "lag_arr_sh",
+          "lag_arr_st",
+          "lag_arr_gh",
+          "lag_arr_sh_support",
+          "station_age_months",
+          "n_stations_month",
+          "season_sin",
+          "season_cos",
+          "wx_temp_c",
+          "wx_apparent_temp_c",
+          "wx_precip_mm",
+          "wx_precip_prev3h_mm",
+          "wx_snowfall_cm",
+          "wx_wind_kmh",
+          "wx_humidity_pct",
+          "wx_cloud_pct",
+          "wx_daylight"
+        ]
+      },
+      "train_start": "2025-03"
+    },
+    "gbt_f3wxhol": {
+      "algo": "gbt",
+      "features": {
+        "departures": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "lag_dep_sh",
+          "lag_dep_st",
+          "lag_dep_gh",
+          "lag_dep_sh_support",
+          "station_age_months",
+          "n_stations_month",
+          "season_sin",
+          "season_cos",
+          "wx_temp_c",
+          "wx_apparent_temp_c",
+          "wx_precip_mm",
+          "wx_precip_prev3h_mm",
+          "wx_snowfall_cm",
+          "wx_wind_kmh",
+          "wx_humidity_pct",
+          "wx_cloud_pct",
+          "wx_daylight",
+          "hol_is_holiday",
+          "hol_adjacent"
+        ],
+        "arrivals": [
+          "station_idx_f",
+          "local_hour",
+          "dow0",
+          "is_weekend",
+          "hour_of_week",
+          "lag_arr_sh",
+          "lag_arr_st",
+          "lag_arr_gh",
+          "lag_arr_sh_support",
+          "station_age_months",
+          "n_stations_month",
+          "season_sin",
+          "season_cos",
+          "wx_temp_c",
+          "wx_apparent_temp_c",
+          "wx_precip_mm",
+          "wx_precip_prev3h_mm",
+          "wx_snowfall_cm",
+          "wx_wind_kmh",
+          "wx_humidity_pct",
+          "wx_cloud_pct",
+          "wx_daylight",
+          "hol_is_holiday",
+          "hol_adjacent"
+        ]
+      },
+      "train_start": "2025-03"
+    }
+  },
+  "selection_rule": "lowest pooled walk-forward MAE per target among ML candidates; tie-break fewer features",
+  "selected": {
+    "departures": "gbt_f2recipe",
+    "arrivals": "gbt_f2recipe"
+  },
+  "pooled": [
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "mae": 0.7038109588835264,
+      "rmse": 1.261744782237647,
+      "n": 649876,
+      "mean_actual": 0.8152832232610528,
+      "mean_pred": 0.9274301703120948
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "mae": 0.6569604953872801,
+      "rmse": 1.1755944452199418,
+      "n": 651724,
+      "mean_actual": 0.8059408584001817,
+      "mean_pred": 0.892379904758147
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "mae": 0.6682109459964601,
+      "rmse": 1.1912009541513098,
+      "n": 649876,
+      "mean_actual": 0.8152832232610528,
+      "mean_pred": 0.9038967108564232
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "mae": 0.7272701244290248,
+      "rmse": 1.3045699138618083,
+      "n": 649876,
+      "mean_actual": 0.8152832232610528,
+      "mean_pred": 0.935890706084046
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "mae": 0.6905779269870563,
+      "rmse": 1.2485593858008865,
+      "n": 651724,
+      "mean_actual": 0.8059408584001817,
+      "mean_pred": 0.9115953079057559
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "mae": 0.7023426506851534,
+      "rmse": 1.2604046503105857,
+      "n": 649876,
+      "mean_actual": 0.8152832232610528,
+      "mean_pred": 0.9261044940090948
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "mae": 0.6855957404149258,
+      "rmse": 1.241546724148702,
+      "n": 651724,
+      "mean_actual": 0.8059408584001817,
+      "mean_pred": 0.9063005658737332
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "mae": 0.7214123268766828,
+      "rmse": 1.3192935867983604,
+      "n": 651724,
+      "mean_actual": 0.8059408584001817,
+      "mean_pred": 0.9229224541430029
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "mae": 0.7692890376381244,
+      "rmse": 1.4253980867008058,
+      "n": 651724,
+      "mean_actual": 0.8059408584001817,
+      "mean_pred": 0.8604235187210452
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "mae": 0.777714441573385,
+      "rmse": 1.4386762234363282,
+      "n": 649876,
+      "mean_actual": 0.8152832232610528,
+      "mean_pred": 0.871777481778107
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "mae": 0.8218581165771077,
+      "rmse": 1.4028052225589127,
+      "n": 651724,
+      "mean_actual": 0.8059408584001817,
+      "mean_pred": 0.7929832056888195
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "mae": 0.8314992470763808,
+      "rmse": 1.420758732205178,
+      "n": 649876,
+      "mean_actual": 0.8152832232610528,
+      "mean_pred": 0.801450786534681
+    }
+  ],
+  "per_fold": [
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-08",
+      "mae": 0.8154028637931948,
+      "rmse": 1.3636971511885105,
+      "n": 57288,
+      "mean_actual": 1.0856025694735372,
+      "mean_pred": 1.2915948170564966
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-03",
+      "mae": 0.5947469146504584,
+      "rmse": 1.022855503653305,
+      "n": 56468,
+      "mean_actual": 0.5950449812283063,
+      "mean_pred": 0.680350000873644
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-08",
+      "mae": 0.7550845390234672,
+      "rmse": 1.2921752628671537,
+      "n": 57288,
+      "mean_actual": 1.0926546571707862,
+      "mean_pred": 1.1037704735310068
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-07",
+      "mae": 0.7625587999880349,
+      "rmse": 1.3158978786067643,
+      "n": 56544,
+      "mean_actual": 1.0781338426711942,
+      "mean_pred": 1.10657675238388
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-05",
+      "mae": 0.7029673741090556,
+      "rmse": 1.199440534724072,
+      "n": 57288,
+      "mean_actual": 0.9266163943583299,
+      "mean_pred": 0.9589127915989312
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-07",
+      "mae": 0.7988906693592119,
+      "rmse": 1.3448665876958747,
+      "n": 56544,
+      "mean_actual": 1.0671689303904923,
+      "mean_pred": 1.2763250811985414
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-04",
+      "mae": 0.6623026577996046,
+      "rmse": 1.294988834874891,
+      "n": 55440,
+      "mean_actual": 0.813961038961039,
+      "mean_pred": 0.5866996211431946
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-09",
+      "mae": 0.7261240683709794,
+      "rmse": 1.2535610220741897,
+      "n": 55440,
+      "mean_actual": 1.0313311688311688,
+      "mean_pred": 1.097819848009017
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-08",
+      "mae": 0.8290290084152807,
+      "rmse": 1.4158235326806843,
+      "n": 57288,
+      "mean_actual": 1.0926546571707862,
+      "mean_pred": 1.3194633638573716
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-08",
+      "mae": 0.7527123987281197,
+      "rmse": 1.2709840430938462,
+      "n": 57288,
+      "mean_actual": 1.0856025694735372,
+      "mean_pred": 1.0946653762797964
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-08",
+      "mae": 0.8153028713301628,
+      "rmse": 1.3938146255707409,
+      "n": 57288,
+      "mean_actual": 1.0926546571707862,
+      "mean_pred": 1.315916753667995
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-03",
+      "mae": 0.5909551453984241,
+      "rmse": 1.026505224814092,
+      "n": 56468,
+      "mean_actual": 0.5950449812283063,
+      "mean_pred": 0.6670572833514813
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-05",
+      "mae": 0.6780199704093681,
+      "rmse": 1.1610472774447436,
+      "n": 57288,
+      "mean_actual": 0.9181853093143416,
+      "mean_pred": 0.9802507048556457
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-07",
+      "mae": 0.7466639625343513,
+      "rmse": 1.282202677815438,
+      "n": 56544,
+      "mean_actual": 1.0671689303904923,
+      "mean_pred": 1.095637746413738
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-07",
+      "mae": 0.8045739908678277,
+      "rmse": 1.4155816477394307,
+      "n": 56544,
+      "mean_actual": 1.0781338426711942,
+      "mean_pred": 1.2406406119125952
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-09",
+      "mae": 0.7732645156010106,
+      "rmse": 1.315540476827802,
+      "n": 55440,
+      "mean_actual": 1.0313311688311688,
+      "mean_pred": 1.1609859850667117
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-05",
+      "mae": 0.6927947867487111,
+      "rmse": 1.2715291112906353,
+      "n": 57288,
+      "mean_actual": 0.9181853093143416,
+      "mean_pred": 0.8432124422009543
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-07",
+      "mae": 0.8028450238150392,
+      "rmse": 1.353826964723742,
+      "n": 56544,
+      "mean_actual": 1.0671689303904923,
+      "mean_pred": 1.2863673198431342
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-05",
+      "mae": 0.694506166510204,
+      "rmse": 1.1995700465130088,
+      "n": 57288,
+      "mean_actual": 0.9181853093143416,
+      "mean_pred": 0.9570106571097223
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-07",
+      "mae": 0.8004091716921502,
+      "rmse": 1.4082164681953766,
+      "n": 56544,
+      "mean_actual": 1.0781338426711942,
+      "mean_pred": 1.2282722513323219
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-08",
+      "mae": 0.8054480350968002,
+      "rmse": 1.3363201690838613,
+      "n": 57288,
+      "mean_actual": 1.0856025694735372,
+      "mean_pred": 1.3057416274131752
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-05",
+      "mae": 0.690334983876991,
+      "rmse": 1.177837987575008,
+      "n": 57288,
+      "mean_actual": 0.9266163943583299,
+      "mean_pred": 0.9855030632927128
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-07",
+      "mae": 0.8398008120500855,
+      "rmse": 1.451199606229702,
+      "n": 56544,
+      "mean_actual": 1.0781338426711942,
+      "mean_pred": 1.3126717931771035
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-08",
+      "mae": 0.7979108676976797,
+      "rmse": 1.3177202340882475,
+      "n": 57288,
+      "mean_actual": 1.0856025694735372,
+      "mean_pred": 1.2756294507164314
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-05",
+      "mae": 0.6896153602853105,
+      "rmse": 1.191866851864835,
+      "n": 57288,
+      "mean_actual": 0.9181853093143416,
+      "mean_pred": 0.9546363316281964
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-08",
+      "mae": 0.8162649001326117,
+      "rmse": 1.39744385725665,
+      "n": 57288,
+      "mean_actual": 1.0926546571707862,
+      "mean_pred": 1.3208964999863189
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-05",
+      "mae": 0.7000255529652195,
+      "rmse": 1.2011955577316134,
+      "n": 57288,
+      "mean_actual": 0.9266163943583299,
+      "mean_pred": 0.9558734838650866
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-09",
+      "mae": 0.7205493009324189,
+      "rmse": 1.2721101819205658,
+      "n": 55440,
+      "mean_actual": 1.0313311688311688,
+      "mean_pred": 1.0188587534095987
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-06",
+      "mae": 0.7773287722948791,
+      "rmse": 1.330397523349943,
+      "n": 54720,
+      "mean_actual": 1.1109831871345028,
+      "mean_pred": 1.095782613063101
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-03",
+      "mae": 0.6123038402608613,
+      "rmse": 1.058044764239731,
+      "n": 56468,
+      "mean_actual": 0.5950449812283063,
+      "mean_pred": 0.683905476497575
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-06",
+      "mae": 0.7786120501344017,
+      "rmse": 1.3237337893344325,
+      "n": 54720,
+      "mean_actual": 1.1240862573099415,
+      "mean_pred": 1.1419154663380702
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-04",
+      "mae": 0.6320417567715135,
+      "rmse": 1.282501811679489,
+      "n": 55440,
+      "mean_actual": 0.8029220779220779,
+      "mean_pred": 0.5540991413754869
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-06",
+      "mae": 0.7391394034412094,
+      "rmse": 1.262167565663682,
+      "n": 54720,
+      "mean_actual": 1.1109831871345028,
+      "mean_pred": 1.1051836100184906
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-01",
+      "mae": 0.4353118531942587,
+      "rmse": 0.9220127844856366,
+      "n": 56544,
+      "mean_actual": 0.3757427843803056,
+      "mean_pred": 0.3378375850118685
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-06",
+      "mae": 0.7743563784122183,
+      "rmse": 1.3179496663121684,
+      "n": 54720,
+      "mean_actual": 1.1240862573099415,
+      "mean_pred": 1.1292079055201532
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2025-12",
+      "mae": 0.8235741611926264,
+      "rmse": 1.4450263471103244,
+      "n": 57288,
+      "mean_actual": 0.4434785644463064,
+      "mean_pred": 0.7955878212954043
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2025-12",
+      "mae": 0.8635943753269426,
+      "rmse": 1.561673552337865,
+      "n": 57288,
+      "mean_actual": 0.4344365312107248,
+      "mean_pred": 0.8549581175931829
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-04",
+      "mae": 0.6394951881575789,
+      "rmse": 1.2721358000325098,
+      "n": 55440,
+      "mean_actual": 0.813961038961039,
+      "mean_pred": 0.5550224506993807
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-04",
+      "mae": 0.6482636751193225,
+      "rmse": 1.1828047981692003,
+      "n": 55440,
+      "mean_actual": 0.813961038961039,
+      "mean_pred": 0.8877834125374495
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2025-12",
+      "mae": 0.7867002076892761,
+      "rmse": 1.3417993136999438,
+      "n": 57288,
+      "mean_actual": 0.4344365312107248,
+      "mean_pred": 0.892997866003613
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-01",
+      "mae": 0.46925377783013555,
+      "rmse": 0.9784401393136529,
+      "n": 56544,
+      "mean_actual": 0.364636389360498,
+      "mean_pred": 0.3408216632222741
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-04",
+      "mae": 0.635136874922519,
+      "rmse": 1.2636905469188455,
+      "n": 55440,
+      "mean_actual": 0.813961038961039,
+      "mean_pred": 0.555057441278935
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-09",
+      "mae": 0.7160676597231772,
+      "rmse": 1.2392959747077643,
+      "n": 55440,
+      "mean_actual": 1.0313311688311688,
+      "mean_pred": 1.0845273358220575
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-04",
+      "mae": 0.6444830802618615,
+      "rmse": 1.3097042346986005,
+      "n": 55440,
+      "mean_actual": 0.8029220779220779,
+      "mean_pred": 0.5661790726055973
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-01",
+      "mae": 0.42516833315250696,
+      "rmse": 0.864725357844454,
+      "n": 56544,
+      "mean_actual": 0.364636389360498,
+      "mean_pred": 0.4858805477783846
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2025-12",
+      "mae": 0.8398069014498275,
+      "rmse": 1.47914074232784,
+      "n": 57288,
+      "mean_actual": 0.4434785644463064,
+      "mean_pred": 0.8372519374822049
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-03",
+      "mae": 0.5388351682062997,
+      "rmse": 1.0122256300728045,
+      "n": 56468,
+      "mean_actual": 0.5950449812283063,
+      "mean_pred": 0.6770699815941328
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-01",
+      "mae": 0.44058352736172657,
+      "rmse": 0.8702306145483377,
+      "n": 56544,
+      "mean_actual": 0.3757427843803056,
+      "mean_pred": 0.4972865266860586
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-04",
+      "mae": 0.6295176986329574,
+      "rmse": 1.2796563539253938,
+      "n": 55440,
+      "mean_actual": 0.8029220779220779,
+      "mean_pred": 0.5581733552623077
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-03",
+      "mae": 0.5273186185977795,
+      "rmse": 0.9661543874385875,
+      "n": 56468,
+      "mean_actual": 0.5852164057519303,
+      "mean_pred": 0.6750827896528536
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-06",
+      "mae": 0.7587926287602611,
+      "rmse": 1.2943940312898827,
+      "n": 54720,
+      "mean_actual": 1.1240862573099415,
+      "mean_pred": 1.1147937957193894
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-06",
+      "mae": 0.774597497111987,
+      "rmse": 1.31885934266246,
+      "n": 54720,
+      "mean_actual": 1.1109831871345028,
+      "mean_pred": 1.0985326788575536
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-01",
+      "mae": 0.42739625382061397,
+      "rmse": 0.907303817575594,
+      "n": 56544,
+      "mean_actual": 0.364636389360498,
+      "mean_pred": 0.3322125351438992
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-04",
+      "mae": 0.6429389751255445,
+      "rmse": 1.209293884281841,
+      "n": 55440,
+      "mean_actual": 0.8029220779220779,
+      "mean_pred": 0.875713999757183
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-05",
+      "mae": 0.7047984027461424,
+      "rmse": 1.2513119045955547,
+      "n": 57288,
+      "mean_actual": 0.9266163943583299,
+      "mean_pred": 0.8636963887923123
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-01",
+      "mae": 0.44144558939565226,
+      "rmse": 0.9291026092421679,
+      "n": 56544,
+      "mean_actual": 0.364636389360498,
+      "mean_pred": 0.340847929811117
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2025-10",
+      "mae": 0.9188741892798913,
+      "rmse": 1.4643844088290139,
+      "n": 47616,
+      "mean_actual": 1.1755082325268817,
+      "mean_pred": 1.5216274019291902
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-03",
+      "mae": 0.5115035611490133,
+      "rmse": 1.0732594604145238,
+      "n": 56468,
+      "mean_actual": 0.5852164057519303,
+      "mean_pred": 0.5255679463034008
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2025-10",
+      "mae": 0.9165852119596596,
+      "rmse": 1.457885085130824,
+      "n": 47616,
+      "mean_actual": 1.1755082325268817,
+      "mean_pred": 1.506174821612799
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-06",
+      "mae": 0.774722176468015,
+      "rmse": 1.3403113280661942,
+      "n": 54720,
+      "mean_actual": 1.1240862573099415,
+      "mean_pred": 1.1090541550678754
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2025-10",
+      "mae": 0.9306142629763945,
+      "rmse": 1.4863696231204924,
+      "n": 47616,
+      "mean_actual": 1.15809811827957,
+      "mean_pred": 1.5205013076134035
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2025-12",
+      "mae": 0.8795321303829432,
+      "rmse": 1.6058617904860935,
+      "n": 57288,
+      "mean_actual": 0.4344365312107248,
+      "mean_pred": 0.8904359813806407
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-09",
+      "mae": 0.7259050184813914,
+      "rmse": 1.2812857198604883,
+      "n": 53592,
+      "mean_actual": 1.0347813106433796,
+      "mean_pred": 1.0241991383304616
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2025-10",
+      "mae": 0.8872208849360297,
+      "rmse": 1.4023296241285623,
+      "n": 47616,
+      "mean_actual": 1.15809811827957,
+      "mean_pred": 1.46181036487247
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-02",
+      "mae": 0.39519606051045203,
+      "rmse": 0.8498237895516765,
+      "n": 51072,
+      "mean_actual": 0.26446976817042606,
+      "mean_pred": 0.3865164420999519
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-01",
+      "mae": 0.4333192549428677,
+      "rmse": 0.9078207488351626,
+      "n": 56544,
+      "mean_actual": 0.3757427843803056,
+      "mean_pred": 0.3454074864735877
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-03",
+      "mae": 0.49998793202383773,
+      "rmse": 1.0150522955871994,
+      "n": 56468,
+      "mean_actual": 0.5852164057519303,
+      "mean_pred": 0.5428111247634779
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-09",
+      "mae": 0.7332820097887257,
+      "rmse": 1.2725102763249634,
+      "n": 53592,
+      "mean_actual": 1.0347813106433796,
+      "mean_pred": 1.0947082917999464
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2025-12",
+      "mae": 0.8131745883982017,
+      "rmse": 1.3647321636693912,
+      "n": 57288,
+      "mean_actual": 0.4434785644463064,
+      "mean_pred": 0.923050961692899
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2025-10",
+      "mae": 0.7780360329480022,
+      "rmse": 1.3265531879078685,
+      "n": 47616,
+      "mean_actual": 1.15809811827957,
+      "mean_pred": 1.0746777156377454
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-03",
+      "mae": 0.5026728508539156,
+      "rmse": 1.0172826806946733,
+      "n": 56468,
+      "mean_actual": 0.5852164057519303,
+      "mean_pred": 0.5507111088405535
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-02",
+      "mae": 0.4137744327410999,
+      "rmse": 0.8762788174808571,
+      "n": 51072,
+      "mean_actual": 0.26446976817042606,
+      "mean_pred": 0.4056228086663358
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-09",
+      "mae": 0.7414418700169296,
+      "rmse": 1.278085711753524,
+      "n": 53592,
+      "mean_actual": 1.0347813106433796,
+      "mean_pred": 1.1071834026055039
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-09",
+      "mae": 0.7849582361760455,
+      "rmse": 1.3414735705956269,
+      "n": 53592,
+      "mean_actual": 1.0347813106433796,
+      "mean_pred": 1.1602555708205322
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2025-11",
+      "mae": 0.7099304515469792,
+      "rmse": 1.2096433631983785,
+      "n": 46016,
+      "mean_actual": 0.8868654381084841,
+      "mean_pred": 0.9783601423825031
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-01",
+      "mae": 0.448571113279624,
+      "rmse": 0.9596245651319726,
+      "n": 56544,
+      "mean_actual": 0.3757427843803056,
+      "mean_pred": 0.3361865773446473
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-07",
+      "mae": 0.844747047503749,
+      "rmse": 1.4213583725155687,
+      "n": 56544,
+      "mean_actual": 1.0671689303904923,
+      "mean_pred": 1.3545261993715747
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2025-10",
+      "mae": 0.7841832802160195,
+      "rmse": 1.352299255377476,
+      "n": 47616,
+      "mean_actual": 1.1755082325268817,
+      "mean_pred": 1.0924949759741804
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2025-11",
+      "mae": 0.7876580801349792,
+      "rmse": 1.28781532988116,
+      "n": 46016,
+      "mean_actual": 0.8868654381084841,
+      "mean_pred": 1.1520957370344544
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2025-11",
+      "mae": 0.7175935937946627,
+      "rmse": 1.2220419333626116,
+      "n": 46016,
+      "mean_actual": 0.8989481919332406,
+      "mean_pred": 1.0013097990407718
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2025-11",
+      "mae": 0.8084091592249255,
+      "rmse": 1.354374359836627,
+      "n": 46016,
+      "mean_actual": 0.8989481919332406,
+      "mean_pred": 1.1672219328018425
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2025-10",
+      "mae": 0.8710330972381786,
+      "rmse": 1.3814896755603068,
+      "n": 47616,
+      "mean_actual": 1.15809811827957,
+      "mean_pred": 1.436774487047645
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-06",
+      "mae": 0.7780218458982484,
+      "rmse": 1.337654765080626,
+      "n": 54720,
+      "mean_actual": 1.1109831871345028,
+      "mean_pred": 1.0980801546173116
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2025-10",
+      "mae": 0.9363866590900731,
+      "rmse": 1.498024141674815,
+      "n": 47616,
+      "mean_actual": 1.1755082325268817,
+      "mean_pred": 1.5241031279925135
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "fold_month": "2026-02",
+      "mae": 0.3707992496767577,
+      "rmse": 0.7753634830106075,
+      "n": 51072,
+      "mean_actual": 0.25700971177944865,
+      "mean_pred": 0.34584766349772955
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-01",
+      "mae": 0.9514362659088145,
+      "rmse": 1.5835115581358181,
+      "n": 56544,
+      "mean_actual": 0.3757427843803056,
+      "mean_pred": 1.1738233493906203
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-06",
+      "mae": 0.9711583286651042,
+      "rmse": 1.6695889462662634,
+      "n": 54720,
+      "mean_actual": 1.1240862573099415,
+      "mean_pred": 0.8039594544031764
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2025-11",
+      "mae": 0.7977424617418469,
+      "rmse": 1.3260309264577097,
+      "n": 46016,
+      "mean_actual": 0.8868654381084841,
+      "mean_pred": 1.1589048998745983
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-01",
+      "mae": 0.7046074073024141,
+      "rmse": 1.180599250640032,
+      "n": 56544,
+      "mean_actual": 0.364636389360498,
+      "mean_pred": 0.7958439325602634
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-07",
+      "mae": 0.9538546080729176,
+      "rmse": 1.6579765245644442,
+      "n": 56544,
+      "mean_actual": 1.0781338426711942,
+      "mean_pred": 0.8069310422574881
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-05",
+      "mae": 0.8636946779635023,
+      "rmse": 1.4470443714221235,
+      "n": 57288,
+      "mean_actual": 0.9266163943583299,
+      "mean_pred": 0.7946038648069301
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-03",
+      "mae": 0.697403321005272,
+      "rmse": 1.130726765452311,
+      "n": 56468,
+      "mean_actual": 0.5852164057519303,
+      "mean_pred": 0.7899840537159319
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-07",
+      "mae": 0.9389470023934708,
+      "rmse": 1.59935027055317,
+      "n": 56544,
+      "mean_actual": 1.0671689303904923,
+      "mean_pred": 0.7977600585533976
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2025-11",
+      "mae": 0.801101568878509,
+      "rmse": 1.3409971586438891,
+      "n": 46016,
+      "mean_actual": 0.8868654381084841,
+      "mean_pred": 1.0888229644684757
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-08",
+      "mae": 0.946104987188322,
+      "rmse": 1.6009215213497068,
+      "n": 57288,
+      "mean_actual": 1.0856025694735372,
+      "mean_pred": 0.7823897546964549
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-01",
+      "mae": 0.7105268462641514,
+      "rmse": 1.1432233344740663,
+      "n": 56544,
+      "mean_actual": 0.3757427843803056,
+      "mean_pred": 0.8043460732139485
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-01",
+      "mae": 0.9425976298919805,
+      "rmse": 1.576789236518947,
+      "n": 56544,
+      "mean_actual": 0.364636389360498,
+      "mean_pred": 1.1574706145565128
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-09",
+      "mae": 0.9182634189709237,
+      "rmse": 1.573447295629455,
+      "n": 55440,
+      "mean_actual": 1.0313311688311688,
+      "mean_pred": 0.7974297714863191
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2026-02",
+      "mae": 0.37465085554541944,
+      "rmse": 0.7781565147017324,
+      "n": 51072,
+      "mean_actual": 0.25700971177944865,
+      "mean_pred": 0.35081824479160517
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-08",
+      "mae": 0.7401636779357267,
+      "rmse": 1.3155485560907014,
+      "n": 57288,
+      "mean_actual": 1.0856025694735372,
+      "mean_pred": 0.9408755462006675
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-04",
+      "mae": 0.7959559570408239,
+      "rmse": 1.3302555699830954,
+      "n": 55440,
+      "mean_actual": 0.813961038961039,
+      "mean_pred": 0.8049057947642412
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-02",
+      "mae": 0.3853865685449347,
+      "rmse": 0.7497599382225284,
+      "n": 51072,
+      "mean_actual": 0.26446976817042606,
+      "mean_pred": 0.44493026351475945
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2025-12",
+      "mae": 0.9301057570770253,
+      "rmse": 1.592294361696727,
+      "n": 57288,
+      "mean_actual": 0.4434785644463064,
+      "mean_pred": 0.972401139897995
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "fold_month": "2026-02",
+      "mae": 0.37858924201202804,
+      "rmse": 0.7758816858634947,
+      "n": 51072,
+      "mean_actual": 0.25700971177944865,
+      "mean_pred": 0.4368492805553373
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-02",
+      "mae": 0.40869249413360004,
+      "rmse": 0.818498757660636,
+      "n": 51072,
+      "mean_actual": 0.25700971177944865,
+      "mean_pred": 0.3159935852641217
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-05",
+      "mae": 0.8466474732070719,
+      "rmse": 1.4078579391346604,
+      "n": 57288,
+      "mean_actual": 0.9181853093143416,
+      "mean_pred": 0.7862024615675897
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "fold_month": "2025-11",
+      "mae": 0.8100955842106599,
+      "rmse": 1.3811872165650123,
+      "n": 46016,
+      "mean_actual": 0.8989481919332406,
+      "mean_pred": 1.1689671427624515
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2025-12",
+      "mae": 1.0262682653553425,
+      "rmse": 1.702700037432897,
+      "n": 57288,
+      "mean_actual": 0.4434785644463064,
+      "mean_pred": 1.3010436520200896
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2025-12",
+      "mae": 1.0127016077976936,
+      "rmse": 1.6702882982056444,
+      "n": 57288,
+      "mean_actual": 0.4344365312107248,
+      "mean_pred": 1.2842243526136692
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2025-11",
+      "mae": 0.8038451512914402,
+      "rmse": 1.4033984789745555,
+      "n": 46016,
+      "mean_actual": 0.8989481919332406,
+      "mean_pred": 1.0743541436015074
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "fold_month": "2026-02",
+      "mae": 0.41708287055044097,
+      "rmse": 0.8474326075186687,
+      "n": 51072,
+      "mean_actual": 0.26446976817042606,
+      "mean_pred": 0.3560003958684693
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "fold_month": "2025-12",
+      "mae": 1.001187174216506,
+      "rmse": 1.8243100784794186,
+      "n": 57288,
+      "mean_actual": 0.4344365312107248,
+      "mean_pred": 1.0328425823953495
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-08",
+      "mae": 0.9535569273662351,
+      "rmse": 1.6441940911065582,
+      "n": 57288,
+      "mean_actual": 1.0926546571707862,
+      "mean_pred": 0.7909083566226872
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-08",
+      "mae": 0.7434480899877848,
+      "rmse": 1.3338863826364473,
+      "n": 57288,
+      "mean_actual": 1.0926546571707862,
+      "mean_pred": 0.951553982472254
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-03",
+      "mae": 0.7079204797874129,
+      "rmse": 1.1383368931064588,
+      "n": 56468,
+      "mean_actual": 0.5950449812283063,
+      "mean_pred": 0.7981351182232146
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-06",
+      "mae": 0.9499299817587018,
+      "rmse": 1.6096402762965183,
+      "n": 54720,
+      "mean_actual": 1.1109831871345028,
+      "mean_pred": 0.7947701780201779
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-04",
+      "mae": 0.6563416747355089,
+      "rmse": 1.4226497651021186,
+      "n": 55440,
+      "mean_actual": 0.813961038961039,
+      "mean_pred": 0.3695790456030021
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2025-11",
+      "mae": 0.87642560569255,
+      "rmse": 1.4740504498729532,
+      "n": 46016,
+      "mean_actual": 0.8868654381084841,
+      "mean_pred": 1.32560859677614
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-04",
+      "mae": 0.7872271683591995,
+      "rmse": 1.3464496045186614,
+      "n": 55440,
+      "mean_actual": 0.8029220779220779,
+      "mean_pred": 0.7963399720474743
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-09",
+      "mae": 0.7497428499195139,
+      "rmse": 1.3101914873118634,
+      "n": 53592,
+      "mean_actual": 1.0347813106433796,
+      "mean_pred": 1.041127736236629
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2025-12",
+      "mae": 0.7009915171052975,
+      "rmse": 1.1435686193782701,
+      "n": 57288,
+      "mean_actual": 0.4344365312107248,
+      "mean_pred": 0.7975388334867543
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-07",
+      "mae": 0.7424373977747639,
+      "rmse": 1.4114060220348816,
+      "n": 56544,
+      "mean_actual": 1.0671689303904923,
+      "mean_pred": 0.7765980747463117
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-03",
+      "mae": 0.5055445030165068,
+      "rmse": 1.0007620789857465,
+      "n": 56468,
+      "mean_actual": 0.5950449812283063,
+      "mean_pred": 0.5228009674598741
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2025-10",
+      "mae": 0.9192517776870033,
+      "rmse": 1.6314395465234928,
+      "n": 47616,
+      "mean_actual": 1.1755082325268817,
+      "mean_pred": 0.8076682480972965
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-02",
+      "mae": 0.6926145671917354,
+      "rmse": 1.1174495003974914,
+      "n": 51072,
+      "mean_actual": 0.26446976817042606,
+      "mean_pred": 0.8016052998363906
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-04",
+      "mae": 0.6497460519178302,
+      "rmse": 1.4282638967035879,
+      "n": 55440,
+      "mean_actual": 0.8029220779220779,
+      "mean_pred": 0.3601026099450173
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2025-10",
+      "mae": 0.9471745217361076,
+      "rmse": 1.4940673777182452,
+      "n": 47616,
+      "mean_actual": 1.15809811827957,
+      "mean_pred": 1.3948029077920678
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2025-12",
+      "mae": 0.7045954210629661,
+      "rmse": 1.115497350485329,
+      "n": 57288,
+      "mean_actual": 0.4434785644463064,
+      "mean_pred": 0.8062661264311741
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-02",
+      "mae": 0.5867063276896484,
+      "rmse": 1.1378822952888712,
+      "n": 51072,
+      "mean_actual": 0.26446976817042606,
+      "mean_pred": 0.732197150958877
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-05",
+      "mae": 0.7338954433605814,
+      "rmse": 1.5433242251531383,
+      "n": 57288,
+      "mean_actual": 0.9266163943583299,
+      "mean_pred": 0.4122133908583421
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-03",
+      "mae": 0.49862779533122525,
+      "rmse": 0.9845363702936542,
+      "n": 56468,
+      "mean_actual": 0.5852164057519303,
+      "mean_pred": 0.512784370163755
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2025-10",
+      "mae": 0.906881569447981,
+      "rmse": 1.5853608442035179,
+      "n": 47616,
+      "mean_actual": 1.15809811827957,
+      "mean_pred": 0.7990178483178636
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2025-11",
+      "mae": 0.7747266332301012,
+      "rmse": 1.3304031347931622,
+      "n": 46016,
+      "mean_actual": 0.8989481919332406,
+      "mean_pred": 0.793045964366176
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-02",
+      "mae": 0.6900757436421516,
+      "rmse": 1.18916599623351,
+      "n": 51072,
+      "mean_actual": 0.25700971177944865,
+      "mean_pred": 0.7932461930103034
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-07",
+      "mae": 0.7514418509828514,
+      "rmse": 1.4299898859850608,
+      "n": 56544,
+      "mean_actual": 1.0781338426711942,
+      "mean_pred": 0.7866692067481763
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2025-10",
+      "mae": 0.9552127505069178,
+      "rmse": 1.5087815170315722,
+      "n": 47616,
+      "mean_actual": 1.1755082325268817,
+      "mean_pred": 1.4112691232231647
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2025-11",
+      "mae": 0.8812560193003409,
+      "rmse": 1.4885701703328291,
+      "n": 46016,
+      "mean_actual": 0.8989481919332406,
+      "mean_pred": 1.340101182887281
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-05",
+      "mae": 0.7257597147240071,
+      "rmse": 1.5321403839554035,
+      "n": 57288,
+      "mean_actual": 0.9181853093143416,
+      "mean_pred": 0.40281737692603137
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-06",
+      "mae": 0.8148584855498086,
+      "rmse": 1.633354805344282,
+      "n": 54720,
+      "mean_actual": 1.1240862573099415,
+      "mean_pred": 0.5658719513325081
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-02",
+      "mae": 0.5825308391744042,
+      "rmse": 1.149490777569392,
+      "n": 51072,
+      "mean_actual": 0.25700971177944865,
+      "mean_pred": 0.7209417631762388
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-09",
+      "mae": 0.7395505243321129,
+      "rmse": 1.290147440416509,
+      "n": 55440,
+      "mean_actual": 1.0313311688311688,
+      "mean_pred": 1.0329858650160908
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2026-09",
+      "mae": 0.928319283821029,
+      "rmse": 1.6197155517528241,
+      "n": 53592,
+      "mean_actual": 1.0347813106433796,
+      "mean_pred": 0.8049583409252878
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "fold_month": "2025-11",
+      "mae": 0.7712698834943591,
+      "rmse": 1.3195885819844604,
+      "n": 46016,
+      "mean_actual": 0.8868654381084841,
+      "mean_pred": 0.7851744043257115
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "fold_month": "2026-06",
+      "mae": 0.7991528670275374,
+      "rmse": 1.6199865729568792,
+      "n": 54720,
+      "mean_actual": 1.1109831871345028,
+      "mean_pred": 0.5560625258040998
+    }
+  ],
+  "per_season": [
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "season": "JJA",
+      "mae": 0.798737460042855,
+      "rmse": 1.3783642053133838,
+      "n": 168552,
+      "mean_actual": 1.0979875646684703,
+      "mean_pred": 1.2317418840551528
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "season": "MAM",
+      "mae": 0.6446237029843882,
+      "rmse": 1.165994898075285,
+      "n": 169196,
+      "mean_actual": 0.7790432397929029,
+      "mean_pred": 0.7336141776339704
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "season": "MAM",
+      "mae": 0.6437902329847356,
+      "rmse": 1.1706767808358292,
+      "n": 169196,
+      "mean_actual": 0.7790432397929029,
+      "mean_pred": 0.7281372815357823
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "season": "MAM",
+      "mae": 0.6164599210616105,
+      "rmse": 1.2222589526984025,
+      "n": 169196,
+      "mean_actual": 0.7692912361994373,
+      "mean_pred": 0.6464259968670832
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "season": "MAM",
+      "mae": 0.6600045124990034,
+      "rmse": 1.205514713614396,
+      "n": 169196,
+      "mean_actual": 0.7790432397929029,
+      "mean_pred": 0.7129296210559302
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "season": "SON",
+      "mae": 0.7996883729145239,
+      "rmse": 1.3248874709714522,
+      "n": 149072,
+      "mean_actual": 1.027228453364817,
+      "mean_pred": 1.2329402072825009
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "season": "MAM",
+      "mae": 0.6100155724985709,
+      "rmse": 1.1711315813741128,
+      "n": 169196,
+      "mean_actual": 0.7692912361994373,
+      "mean_pred": 0.6893900435965812
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "season": "JJA",
+      "mae": 0.8131112755860934,
+      "rmse": 1.3750287164272423,
+      "n": 168552,
+      "mean_actual": 1.0876584080877119,
+      "mean_pred": 1.2498822877062234
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "season": "JJA",
+      "mae": 0.7462768946804627,
+      "rmse": 1.271911499748802,
+      "n": 168552,
+      "mean_actual": 1.0876584080877119,
+      "mean_pred": 1.0984062956817213
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "season": "MAM",
+      "mae": 0.6066364720073648,
+      "rmse": 1.16679479801019,
+      "n": 169196,
+      "mean_actual": 0.7692912361994373,
+      "mean_pred": 0.6872845432232589
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "season": "MAM",
+      "mae": 0.6259875705290542,
+      "rmse": 1.126984924058867,
+      "n": 169196,
+      "mean_actual": 0.7790432397929029,
+      "mean_pred": 0.8505461098468474
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "season": "SON",
+      "mae": 0.8321173881367225,
+      "rmse": 1.3800035509593225,
+      "n": 149072,
+      "mean_actual": 1.027228453364817,
+      "mean_pred": 1.2535454733846711
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "season": "JJA",
+      "mae": 0.7983949076859272,
+      "rmse": 1.3763823474892576,
+      "n": 168552,
+      "mean_actual": 1.0979875646684703,
+      "mean_pred": 1.2300256269963252
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "season": "JJA",
+      "mae": 0.7906709314566398,
+      "rmse": 1.3272562667760437,
+      "n": 168552,
+      "mean_actual": 1.0876584080877119,
+      "mean_pred": 1.2183687737375923
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "season": "JJA",
+      "mae": 0.7954459542526902,
+      "rmse": 1.3403071701526958,
+      "n": 168552,
+      "mean_actual": 1.0876584080877119,
+      "mean_pred": 1.2310794572076815
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "season": "JJA",
+      "mae": 0.8150120345471038,
+      "rmse": 1.4039282965449895,
+      "n": 168552,
+      "mean_actual": 1.0979875646684703,
+      "mean_pred": 1.2488761594486013
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "season": "SON",
+      "mae": 0.7356336310435987,
+      "rmse": 1.2710628302559073,
+      "n": 149072,
+      "mean_actual": 1.027228453364817,
+      "mean_pred": 1.0241869949333735
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "season": "JJA",
+      "mae": 0.7587957455495148,
+      "rmse": 1.300898015199172,
+      "n": 168552,
+      "mean_actual": 1.0979875646684703,
+      "mean_pred": 1.108290588519887
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "season": "MAM",
+      "mae": 0.6162295361636897,
+      "rmse": 1.1167547046822397,
+      "n": 169196,
+      "mean_actual": 0.7692912361994373,
+      "mean_pred": 0.8441497523134361
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "season": "DJF",
+      "mae": 0.536339382282514,
+      "rmse": 1.033590552973479,
+      "n": 164904,
+      "mean_actual": 0.355552321350604,
+      "mean_pred": 0.6121286196679214
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "season": "DJF",
+      "mae": 0.5627268891242007,
+      "rmse": 1.1253116712194524,
+      "n": 164904,
+      "mean_actual": 0.3648122544025615,
+      "mean_pred": 0.5290070443444193
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "season": "DJF",
+      "mae": 0.5635247040846307,
+      "rmse": 1.1201419094798437,
+      "n": 164904,
+      "mean_actual": 0.3648122544025615,
+      "mean_pred": 0.5178545796189876
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "season": "DJF",
+      "mae": 0.6352922883043055,
+      "rmse": 1.3007465074474964,
+      "n": 164904,
+      "mean_actual": 0.355552321350604,
+      "mean_pred": 0.5735417598852344
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "season": "SON",
+      "mae": 0.7876648681753572,
+      "rmse": 1.301052142670313,
+      "n": 149072,
+      "mean_actual": 1.027228453364817,
+      "mean_pred": 1.2178979748619037
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "season": "DJF",
+      "mae": 0.5529275434193504,
+      "rmse": 1.03961754281569,
+      "n": 164904,
+      "mean_actual": 0.3648122544025615,
+      "mean_pred": 0.6289828704981388
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "season": "DJF",
+      "mae": 0.5669407033237646,
+      "rmse": 1.1680487521830039,
+      "n": 164904,
+      "mean_actual": 0.355552321350604,
+      "mean_pred": 0.5303634475735395
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "season": "DJF",
+      "mae": 0.5674141468668606,
+      "rmse": 1.153595683771643,
+      "n": 164904,
+      "mean_actual": 0.355552321350604,
+      "mean_pred": 0.522538782454729
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "season": "DJF",
+      "mae": 0.606105127865084,
+      "rmse": 1.1912088143845256,
+      "n": 164904,
+      "mean_actual": 0.3648122544025615,
+      "mean_pred": 0.5633453557806182
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "season": "SON",
+      "mae": 0.8202862610561974,
+      "rmse": 1.372750063859313,
+      "n": 147224,
+      "mean_actual": 1.0378402977775363,
+      "mean_pred": 1.260536157990887
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "season": "SON",
+      "mae": 0.8398373052913044,
+      "rmse": 1.4129576667110464,
+      "n": 147224,
+      "mean_actual": 1.0378402977775363,
+      "mean_pred": 1.2510840037349475
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "season": "SON",
+      "mae": 0.8160485164929795,
+      "rmse": 1.3602197870191126,
+      "n": 147224,
+      "mean_actual": 1.0378402977775363,
+      "mean_pred": 1.2504517710418557
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "season": "SON",
+      "mae": 0.7421558960038946,
+      "rmse": 1.2867889565496446,
+      "n": 147224,
+      "mean_actual": 1.0378402977775363,
+      "mean_pred": 1.0391335156635844
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "season": "MAM",
+      "mae": 0.7895103467111397,
+      "rmse": 1.3119782069410362,
+      "n": 169196,
+      "mean_actual": 0.7790432397929029,
+      "mean_pred": 0.7991580021076379
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "season": "DJF",
+      "mae": 0.8644734765255934,
+      "rmse": 1.5059835446164418,
+      "n": 164904,
+      "mean_actual": 0.3648122544025615,
+      "mean_pred": 1.0812450219439242
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "season": "JJA",
+      "mae": 0.760077138717395,
+      "rmse": 1.4520651180977135,
+      "n": 168552,
+      "mean_actual": 1.0876584080877119,
+      "mean_pred": 0.760836900429438
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "season": "SON",
+      "mae": 0.8692534595192292,
+      "rmse": 1.5036798588464426,
+      "n": 149072,
+      "mean_actual": 1.027228453364817,
+      "mean_pred": 0.7941540046832749
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "season": "JJA",
+      "mae": 0.7693129629459697,
+      "rmse": 1.4686183410169593,
+      "n": 168552,
+      "mean_actual": 1.0979875646684703,
+      "mean_pred": 0.7710294825996648
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "season": "DJF",
+      "mae": 0.702918689980976,
+      "rmse": 1.1256811125450834,
+      "n": 164904,
+      "mean_actual": 0.3648122544025615,
+      "mean_pred": 0.8041642658033585
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "season": "JJA",
+      "mae": 0.9449454792064835,
+      "rmse": 1.6032312380355052,
+      "n": 168552,
+      "mean_actual": 1.0876584080877119,
+      "mean_pred": 0.7915652923676134
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "season": "DJF",
+      "mae": 0.8554365273761073,
+      "rmse": 1.4936351585051106,
+      "n": 164904,
+      "mean_actual": 0.355552321350604,
+      "mean_pred": 1.0663088880254858
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "season": "MAM",
+      "mae": 0.7773681729440163,
+      "rmse": 1.300710532501253,
+      "n": 169196,
+      "mean_actual": 0.7692912361994373,
+      "mean_pred": 0.7907862728067945
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "season": "JJA",
+      "mae": 0.9593710425173914,
+      "rmse": 1.657094489093211,
+      "n": 168552,
+      "mean_actual": 1.0979875646684703,
+      "mean_pred": 0.8005204811129039
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "season": "DJF",
+      "mae": 0.6988506746332379,
+      "rmse": 1.170556582302873,
+      "n": 164904,
+      "mean_actual": 0.355552321350604,
+      "mean_pred": 0.7956282054097435
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "season": "SON",
+      "mae": 0.8773800498531338,
+      "rmse": 1.539167448266602,
+      "n": 147224,
+      "mean_actual": 1.0378402977775363,
+      "mean_pred": 0.8021114886467107
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "season": "MAM",
+      "mae": 0.625048807313189,
+      "rmse": 1.3366920293897828,
+      "n": 169196,
+      "mean_actual": 0.7692912361994373,
+      "mean_pred": 0.42552187048790174
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "season": "SON",
+      "mae": 0.8481199941469874,
+      "rmse": 1.415184935561511,
+      "n": 149072,
+      "mean_actual": 1.027228453364817,
+      "mean_pred": 1.2388837394226033
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "season": "MAM",
+      "mae": 0.6322730537535182,
+      "rmse": 1.3430926693426926,
+      "n": 169196,
+      "mean_actual": 0.7790432397929029,
+      "mean_pred": 0.43515135141620265
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "season": "SON",
+      "mae": 0.8573025194609887,
+      "rmse": 1.433074643194308,
+      "n": 147224,
+      "mean_actual": 1.0378402977775363,
+      "mean_pred": 1.2542873732785476
+    }
+  ],
+  "per_peak": [
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "is_peak": 1,
+      "mae": 1.1462703936980658,
+      "rmse": 1.938290787700484,
+      "n": 136003,
+      "mean_actual": 1.5347382043043167,
+      "mean_pred": 1.6968361607378626
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "is_peak": 0,
+      "mae": 0.5819381920030745,
+      "rmse": 1.0424256441173803,
+      "n": 515721,
+      "mean_actual": 0.6137465800306755,
+      "mean_pred": 0.7039626027201676
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "is_peak": 0,
+      "mae": 0.5655200303444431,
+      "rmse": 1.0011596259711846,
+      "n": 514412,
+      "mean_actual": 0.616251176100091,
+      "mean_pred": 0.6852296435170934
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "is_peak": 0,
+      "mae": 0.5943697269492044,
+      "rmse": 1.0551692844945453,
+      "n": 514412,
+      "mean_actual": 0.616251176100091,
+      "mean_pred": 0.7189990378191808
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "is_peak": 1,
+      "mae": 1.0581701920130222,
+      "rmse": 1.7323706847792328,
+      "n": 135464,
+      "mean_actual": 1.5710889978149176,
+      "mean_pred": 1.73426465690972
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "is_peak": 1,
+      "mae": 1.1123598334411404,
+      "rmse": 1.8420887375182258,
+      "n": 135464,
+      "mean_actual": 1.5710889978149176,
+      "mean_pred": 1.7125682919891203
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "is_peak": 0,
+      "mae": 0.6158885413431693,
+      "rmse": 1.0904637708076124,
+      "n": 514412,
+      "mean_actual": 0.616251176100091,
+      "mean_pred": 0.7300560256356896
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "is_peak": 0,
+      "mae": 0.5598477877720206,
+      "rmse": 0.98644203678055,
+      "n": 515721,
+      "mean_actual": 0.6137465800306755,
+      "mean_pred": 0.6820012961732155
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "is_peak": 1,
+      "mae": 1.0876699284151068,
+      "rmse": 1.8283865729012765,
+      "n": 136003,
+      "mean_actual": 1.5347382043043167,
+      "mean_pred": 1.676045143526254
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "is_peak": 0,
+      "mae": 0.5858590897277243,
+      "rmse": 1.0432682675807343,
+      "n": 515721,
+      "mean_actual": 0.6137465800306755,
+      "mean_pred": 0.7099989583409742
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "is_peak": 0,
+      "mae": 0.5951285898010905,
+      "rmse": 1.0558563916291044,
+      "n": 514412,
+      "mean_actual": 0.616251176100091,
+      "mean_pred": 0.7198780252690574
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "is_peak": 1,
+      "mae": 1.0252101860856593,
+      "rmse": 1.7125332899333365,
+      "n": 136003,
+      "mean_actual": 1.5347382043043167,
+      "mean_pred": 1.6901319131552455
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "is_peak": 0,
+      "mae": 0.6093711812535476,
+      "rmse": 1.0994419824272255,
+      "n": 515721,
+      "mean_actual": 0.6137465800306755,
+      "mean_pred": 0.7188303465150017
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "is_peak": 1,
+      "mae": 1.1502313755242257,
+      "rmse": 1.9102828654459563,
+      "n": 135464,
+      "mean_actual": 1.5710889978149176,
+      "mean_pred": 1.7175288508221342
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "is_peak": 1,
+      "mae": 1.0786633530742924,
+      "rmse": 1.8072030313835052,
+      "n": 136003,
+      "mean_actual": 1.5347382043043167,
+      "mean_pred": 1.6735625872668616
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "is_peak": 1,
+      "mae": 1.1165221946689834,
+      "rmse": 1.8449927028970146,
+      "n": 135464,
+      "mean_actual": 1.5710889978149176,
+      "mean_pred": 1.7155902278616386
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "is_peak": 1,
+      "mae": 1.4710329479188842,
+      "rmse": 2.136177617605886,
+      "n": 135464,
+      "mean_actual": 1.5710889978149176,
+      "mean_pred": 1.714122723808256
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "is_peak": 1,
+      "mae": 1.2541663355808303,
+      "rmse": 2.127183569426223,
+      "n": 136003,
+      "mean_actual": 1.5347382043043167,
+      "mean_pred": 1.6439476615796405
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "is_peak": 1,
+      "mae": 1.2887354495699108,
+      "rmse": 2.151795771678523,
+      "n": 135464,
+      "mean_actual": 1.5710889978149176,
+      "mean_pred": 1.6858942781460806
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "is_peak": 0,
+      "mae": 0.6603164074719049,
+      "rmse": 1.149916708674613,
+      "n": 515721,
+      "mean_actual": 0.6137465800306755,
+      "mean_pred": 0.555014967809672
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "is_peak": 0,
+      "mae": 0.6414199627849085,
+      "rmse": 1.1722970397296801,
+      "n": 515721,
+      "mean_actual": 0.6137465800306755,
+      "mean_pred": 0.6537970016667848
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "is_peak": 0,
+      "mae": 0.6630860038954837,
+      "rmse": 1.161223681514364,
+      "n": 514412,
+      "mean_actual": 0.616251176100091,
+      "mean_pred": 0.5611099871149812
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "is_peak": 1,
+      "mae": 1.434421455336397,
+      "rmse": 2.101378641064976,
+      "n": 136003,
+      "mean_actual": 1.5347382043043167,
+      "mean_pred": 1.6953546063706109
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "is_peak": 0,
+      "mae": 0.6431434171269508,
+      "rmse": 1.1813256845522833,
+      "n": 514412,
+      "mean_actual": 0.616251176100091,
+      "mean_pred": 0.6573899525143461
+    }
+  ],
+  "per_volume_cohort": [
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "high",
+      "mae": 1.2076811676565369,
+      "rmse": 1.932505959540527,
+      "n": 148886,
+      "mean_actual": 1.9128863694370188,
+      "mean_pred": 2.021772109576075
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "mid",
+      "mae": 0.7544709259558386,
+      "rmse": 1.1205865659863896,
+      "n": 153564,
+      "mean_actual": 0.8913352087728895,
+      "mean_pred": 0.9838008338647191
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "high",
+      "mae": 1.1942624911548045,
+      "rmse": 1.9093619379188103,
+      "n": 148886,
+      "mean_actual": 1.9128863694370188,
+      "mean_pred": 2.008866813542594
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.35556705838826874,
+      "rmse": 0.794960248306455,
+      "n": 190622,
+      "mean_actual": 0.21087282685104553,
+      "mean_pred": 0.3005590961902815
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "mid",
+      "mae": 0.7587618586260375,
+      "rmse": 1.17969149088045,
+      "n": 153972,
+      "mean_actual": 0.8693528693528694,
+      "mean_pred": 0.9304081196720446
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.4630617351702626,
+      "rmse": 0.958164658569539,
+      "n": 190622,
+      "mean_actual": 0.21087282685104553,
+      "mean_pred": 0.4370156679172452
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "mid",
+      "mae": 0.7328512633597979,
+      "rmse": 1.1405691807152198,
+      "n": 153972,
+      "mean_actual": 0.8693528693528694,
+      "mean_pred": 0.9231834953393927
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.4443700580375329,
+      "rmse": 0.9413333297714314,
+      "n": 191222,
+      "mean_actual": 0.21220361673865978,
+      "mean_pred": 0.4174894927977068
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "low",
+      "mae": 0.480579822725111,
+      "rmse": 0.7822054507933013,
+      "n": 157212,
+      "mean_actual": 0.4321871103986973,
+      "mean_pred": 0.46494410360393346
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "low",
+      "mae": 0.45979854450989854,
+      "rmse": 0.7359299708439877,
+      "n": 157644,
+      "mean_actual": 0.4187599908654944,
+      "mean_pred": 0.4588947683714328
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "low",
+      "mae": 0.475111924636121,
+      "rmse": 0.774319142793914,
+      "n": 157212,
+      "mean_actual": 0.4321871103986973,
+      "mean_pred": 0.46856052609402526
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "high",
+      "mae": 1.1656397432582608,
+      "rmse": 1.835385916913264,
+      "n": 148886,
+      "mean_actual": 1.9128863694370188,
+      "mean_pred": 2.038189512046952
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "low",
+      "mae": 0.4741062841273287,
+      "rmse": 0.7724647743425829,
+      "n": 157212,
+      "mean_actual": 0.4321871103986973,
+      "mean_pred": 0.4685218403023398
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "low",
+      "mae": 0.45476492298893373,
+      "rmse": 0.7467703821794396,
+      "n": 157644,
+      "mean_actual": 0.4187599908654944,
+      "mean_pred": 0.4469336465235246
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.44372943064008624,
+      "rmse": 0.954376565788822,
+      "n": 191222,
+      "mean_actual": 0.21220361673865978,
+      "mean_pred": 0.4148253318599043
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "high",
+      "mae": 1.2281111398039735,
+      "rmse": 1.9781160858908087,
+      "n": 148478,
+      "mean_actual": 1.9182235752097954,
+      "mean_pred": 2.046124446421465
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "low",
+      "mae": 0.4524170229137207,
+      "rmse": 0.7442941210958101,
+      "n": 157644,
+      "mean_actual": 0.4187599908654944,
+      "mean_pred": 0.44465724568702486
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.48761866067260046,
+      "rmse": 1.0804380320822367,
+      "n": 191222,
+      "mean_actual": 0.21220361673865978,
+      "mean_pred": 0.4600239958190558
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "mid",
+      "mae": 0.7756184558447956,
+      "rmse": 1.173253080567065,
+      "n": 153564,
+      "mean_actual": 0.8913352087728895,
+      "mean_pred": 0.9529728191519236
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "low",
+      "mae": 0.45896457278336283,
+      "rmse": 0.757336630810626,
+      "n": 157644,
+      "mean_actual": 0.4187599908654944,
+      "mean_pred": 0.43972445207175037
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "high",
+      "mae": 1.277668460365844,
+      "rmse": 2.0491242056526557,
+      "n": 148478,
+      "mean_actual": 1.9182235752097954,
+      "mean_pred": 2.057348546190888
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.4409065178739121,
+      "rmse": 0.8894128008327583,
+      "n": 190622,
+      "mean_actual": 0.21087282685104553,
+      "mean_pred": 0.41430298734110305
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "high",
+      "mae": 1.1817663224558594,
+      "rmse": 1.8672866058884012,
+      "n": 148478,
+      "mean_actual": 1.9182235752097954,
+      "mean_pred": 2.045480125471204
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "mid",
+      "mae": 0.7367117438507377,
+      "rmse": 1.1183013753026556,
+      "n": 153972,
+      "mean_actual": 0.8693528693528694,
+      "mean_pred": 0.959223188617039
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.3592265571227549,
+      "rmse": 0.7961848672578931,
+      "n": 191222,
+      "mean_actual": 0.21220361673865978,
+      "mean_pred": 0.3037934845106076
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f2recipe",
+      "volume_cohort": "low",
+      "mae": 0.4780136353282484,
+      "rmse": 0.7614083059995121,
+      "n": 157212,
+      "mean_actual": 0.4321871103986973,
+      "mean_pred": 0.4792408563546803
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "mid",
+      "mae": 0.7531642773376316,
+      "rmse": 1.1468654004588896,
+      "n": 153564,
+      "mean_actual": 0.8913352087728895,
+      "mean_pred": 0.9485271392583775
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wxhol",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.4401067579584061,
+      "rmse": 0.9035621788182578,
+      "n": 190622,
+      "mean_actual": 0.21087282685104553,
+      "mean_pred": 0.4130254714681602
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3core",
+      "volume_cohort": "high",
+      "mae": 1.2609460915197919,
+      "rmse": 2.018196106882214,
+      "n": 148886,
+      "mean_actual": 1.9128863694370188,
+      "mean_pred": 2.0213269511629193
+    },
+    {
+      "target": "arrivals",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "mid",
+      "mae": 0.7377646442358465,
+      "rmse": 1.1470658172767327,
+      "n": 153972,
+      "mean_actual": 0.8693528693528694,
+      "mean_pred": 0.9274763890766308
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "mid",
+      "mae": 0.7544112738203412,
+      "rmse": 1.1488224781032017,
+      "n": 153564,
+      "mean_actual": 0.8913352087728895,
+      "mean_pred": 0.949422481987137
+    },
+    {
+      "target": "departures",
+      "model_name": "gbt_f3wx",
+      "volume_cohort": "high",
+      "mae": 1.2311565330648178,
+      "rmse": 1.9881206889003542,
+      "n": 148478,
+      "mean_actual": 1.9182235752097954,
+      "mean_pred": 2.0493197231688107
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "low",
+      "mae": 0.44792010267857035,
+      "rmse": 0.8019166629174366,
+      "n": 157644,
+      "mean_actual": 0.4187599908654944,
+      "mean_pred": 0.3083357975028395
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "high",
+      "mae": 1.4839654468117498,
+      "rmse": 2.390869956834359,
+      "n": 148478,
+      "mean_actual": 1.9182235752097954,
+      "mean_pred": 1.9587946256341715
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.39213198994183374,
+      "rmse": 0.8120343598091906,
+      "n": 191222,
+      "mean_actual": 0.21220361673865978,
+      "mean_pred": 0.3143459897549902
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "mid",
+      "mae": 0.7783721595405174,
+      "rmse": 1.248161251427966,
+      "n": 153564,
+      "mean_actual": 0.8913352087728895,
+      "mean_pred": 0.6942165681859719
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "low",
+      "mae": 0.469167633840138,
+      "rmse": 0.8299783440016714,
+      "n": 157212,
+      "mean_actual": 0.4321871103986973,
+      "mean_pred": 0.3297519371196938
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "mid",
+      "mae": 0.839223211841146,
+      "rmse": 1.2997123576955198,
+      "n": 153972,
+      "mean_actual": 0.8693528693528694,
+      "mean_pred": 0.9192268165115981
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "mid",
+      "mae": 0.7639222782429972,
+      "rmse": 1.245432253310458,
+      "n": 153972,
+      "mean_actual": 0.8693528693528694,
+      "mean_pred": 0.6762888790302101
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.7719407616764572,
+      "rmse": 1.0486665615242314,
+      "n": 190622,
+      "mean_actual": 0.21087282685104553,
+      "mean_pred": 0.8018339049629536
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "low",
+      "mae": 0.49228625484608457,
+      "rmse": 0.8221210738094101,
+      "n": 157644,
+      "mean_actual": 0.4187599908654944,
+      "mean_pred": 0.432811101342673
+    },
+    {
+      "target": "arrivals",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "high",
+      "mae": 1.4746652784815646,
+      "rmse": 2.3630900042442864,
+      "n": 148886,
+      "mean_actual": 1.9128863694370188,
+      "mean_pred": 1.9537332174248934
+    },
+    {
+      "target": "departures",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "high",
+      "mae": 1.3465549674801214,
+      "rmse": 2.254451859729713,
+      "n": 148478,
+      "mean_actual": 1.9182235752097954,
+      "mean_pred": 1.4113122085598209
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.7811352716291962,
+      "rmse": 1.0506824451795116,
+      "n": 191222,
+      "mean_actual": 0.21220361673865978,
+      "mean_pred": 0.7936018630808005
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "mid",
+      "mae": 0.8514980164095781,
+      "rmse": 1.2926719036694434,
+      "n": 153564,
+      "mean_actual": 0.8913352087728895,
+      "mean_pred": 0.9413161237708938
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "low",
+      "mae": 0.507893560632764,
+      "rmse": 0.8451026241965751,
+      "n": 157212,
+      "mean_actual": 0.4321871103986973,
+      "mean_pred": 0.4499337715647053
+    },
+    {
+      "target": "departures",
+      "model_name": "seasonal_naive_lag",
+      "volume_cohort": "new_or_unseen_in_reference",
+      "mae": 0.3906963780344314,
+      "rmse": 0.8177812307681631,
+      "n": 190622,
+      "mean_actual": 0.21087282685104553,
+      "mean_pred": 0.31697336612090665
+    },
+    {
+      "target": "arrivals",
+      "model_name": "f1_reference_baseline",
+      "volume_cohort": "high",
+      "mae": 1.330009890547647,
+      "rmse": 2.2161159533063,
+      "n": 148886,
+      "mean_actual": 1.9128863694370188,
+      "mean_pred": 1.4260253585859497
+    }
+  ],
+  "paired_day_bootstrap": {
+    "departures": {
+      "gbt_f2recipe - seasonal_naive_lag": {
+        "mae_diff": -0.10950349557634621,
+        "ci95": [
+          -0.12770189037458493,
+          -0.09173060276015187
+        ],
+        "n_days": 364,
+        "relative_improvement_vs_b": 0.14080167439721533
+      },
+      "gbt_f2recipe - f1_reference_baseline": {
+        "mae_diff": -0.16328830107958722,
+        "ci95": [
+          -0.1760262460362093,
+          -0.1498473031463082
+        ],
+        "n_days": 364,
+        "relative_improvement_vs_b": 0.1963781707004402
+      },
+      "gbt_f3wx - gbt_f3core": {
+        "mae_diff": -0.023459165545484502,
+        "ci95": [
+          -0.03107411167620898,
+          -0.015635654044131773
+        ],
+        "n_days": 364,
+        "relative_improvement_vs_b": 0.03225646806804033
+      },
+      "gbt_f3wxhol - gbt_f3wx": {
+        "mae_diff": -0.001468308198389176,
+        "ci95": [
+          -0.003937063151444838,
+          0.0009765658484380349
+        ],
+        "n_days": 364,
+        "relative_improvement_vs_b": 0.0020862252567342312
+      },
+      "gbt_f3core - gbt_f2recipe": {
+        "mae_diff": 0.059059178432564564,
+        "ci95": [
+          0.04987345825457682,
+          0.06872734143559997
+        ],
+        "n_days": 364,
+        "relative_improvement_vs_b": -0.08838403319552561
+      }
+    },
+    "arrivals": {
+      "gbt_f2recipe - seasonal_naive_lag": {
+        "mae_diff": -0.11232854225025471,
+        "ci95": [
+          -0.13101400249602665,
+          -0.09359991260971467
+        ],
+        "n_days": 365,
+        "relative_improvement_vs_b": 0.14601604436638288
+      },
+      "gbt_f2recipe - f1_reference_baseline": {
+        "mae_diff": -0.16489762118948456,
+        "ci95": [
+          -0.1773344065877149,
+          -0.15275648024235303
+        ],
+        "n_days": 365,
+        "relative_improvement_vs_b": 0.20064001056085198
+      },
+      "gbt_f3wx - gbt_f3core": {
+        "mae_diff": -0.030834399889625552,
+        "ci95": [
+          -0.03884181891976878,
+          -0.023036060758736703
+        ],
+        "n_days": 365,
+        "relative_improvement_vs_b": 0.04274171474601969
+      },
+      "gbt_f3wxhol - gbt_f3wx": {
+        "mae_diff": -0.004982186572130702,
+        "ci95": [
+          -0.007300629508473621,
+          -0.002974562471527202
+        ],
+        "n_days": 365,
+        "relative_improvement_vs_b": 0.007214517547451335
+      },
+      "gbt_f3core - gbt_f2recipe": {
+        "mae_diff": 0.06445183148940113,
+        "ci95": [
+          0.05377708674806408,
+          0.07530392585914085
+        ],
+        "n_days": 365,
+        "relative_improvement_vs_b": -0.0981060991367621
+      }
+    }
+  },
+  "fit_log": [],
+  "predictions": {
+    "path": "/citibike/jersey_city_only/jc_full/gold/predictions_walkforward_f3",
+    "exists": true,
+    "bytes": 66239465,
+    "files": 145,
+    "dirs": 13
+  },
+  "timing_s": {
+    "metrics": 11.17
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "local[2]",
+    "app_id": "local-1793641066122",
+    "default_parallelism": 2,
+    "shuffle_partitions": "16",
+    "executor_memory": null,
+    "captured_at_utc": "2026-11-02T17:37:57.485204Z"
+  }
+}

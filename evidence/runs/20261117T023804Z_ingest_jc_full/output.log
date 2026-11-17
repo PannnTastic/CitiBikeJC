@@ -1,0 +1,5 @@
+ Container citibike-infra-spark-client-run-1ba6be0e6e6e Creating 
+ Container citibike-infra-spark-client-run-1ba6be0e6e6e Created 
+[2026-11-17T02:38:07.453806Z] JC-202610-citibike-tripdata.zip: DOWNLOADED sha256=668a9611988a08b1…
+[2026-11-17T02:38:07.965459Z] JC-202610-citibike-tripdata.zip: INGESTED rows=111446 csv_bytes=24401585 members=1 -> /citibike/jersey_city_only/jc_full/bronze/trips/year=2026/month=10
+[2026-11-17T02:38:07.967268Z] done: archives=1 rows=111446 zip_bytes=4599971 csv_bytes=24401585 statuses={'2026-10': 'INGESTED_VERIFIED'}

@@ -1,0 +1,1 @@
+bash -c source\ \$HOME/citibike/env.sh\ \&\&\ docker\ compose\ -f\ infra/compose.infra.yaml\ -f\ infra/compose.f2-local.yaml\ --env-file\ infra/.env\ --profile\ tools\ run\ --rm\ -T\ --entrypoint\ /opt/spark/bin/spark-submit\ spark-client\ --master\ \"local\[2\]\"\ --driver-memory\ 2500m\ /opt/project/src/citibike/features/build_features_f3.py\ --mode\ jc_full 

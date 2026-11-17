@@ -1,0 +1,179 @@
+{
+  "run_id": "20261102T161611Z_walkforward_f3_jc_full_2025-11",
+  "folds": "2025-11",
+  "skipped_already_present": [
+    [
+      "2025-10",
+      "arrivals",
+      "f1_reference_baseline"
+    ],
+    [
+      "2025-10",
+      "arrivals",
+      "gbt_f2recipe"
+    ],
+    [
+      "2025-10",
+      "arrivals",
+      "gbt_f3core"
+    ],
+    [
+      "2025-10",
+      "arrivals",
+      "gbt_f3wx"
+    ],
+    [
+      "2025-10",
+      "arrivals",
+      "gbt_f3wxhol"
+    ],
+    [
+      "2025-10",
+      "arrivals",
+      "seasonal_naive_lag"
+    ],
+    [
+      "2025-10",
+      "departures",
+      "f1_reference_baseline"
+    ],
+    [
+      "2025-10",
+      "departures",
+      "gbt_f2recipe"
+    ],
+    [
+      "2025-10",
+      "departures",
+      "gbt_f3core"
+    ],
+    [
+      "2025-10",
+      "departures",
+      "gbt_f3wx"
+    ],
+    [
+      "2025-10",
+      "departures",
+      "gbt_f3wxhol"
+    ],
+    [
+      "2025-10",
+      "departures",
+      "seasonal_naive_lag"
+    ]
+  ],
+  "fit_log": [
+    {
+      "fold_month": "2025-11",
+      "target": "departures",
+      "model": "seasonal_naive_lag",
+      "fit_seconds": 0.0,
+      "n_features": 0,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "departures",
+      "model": "f1_reference_baseline",
+      "fit_seconds": 0.0,
+      "n_features": 0,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "departures",
+      "model": "gbt_f2recipe",
+      "fit_seconds": 35.38,
+      "n_features": 16,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "departures",
+      "model": "gbt_f3core",
+      "fit_seconds": 32.55,
+      "n_features": 13,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "departures",
+      "model": "gbt_f3wx",
+      "fit_seconds": 33.43,
+      "n_features": 22,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "departures",
+      "model": "gbt_f3wxhol",
+      "fit_seconds": 33.34,
+      "n_features": 24,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "arrivals",
+      "model": "seasonal_naive_lag",
+      "fit_seconds": 0.0,
+      "n_features": 0,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "arrivals",
+      "model": "f1_reference_baseline",
+      "fit_seconds": 0.0,
+      "n_features": 0,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "arrivals",
+      "model": "gbt_f2recipe",
+      "fit_seconds": 31.76,
+      "n_features": 16,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "arrivals",
+      "model": "gbt_f3core",
+      "fit_seconds": 30.34,
+      "n_features": 13,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "arrivals",
+      "model": "gbt_f3wx",
+      "fit_seconds": 32.4,
+      "n_features": 22,
+      "train_rows": 330667,
+      "test_rows": 46016
+    },
+    {
+      "fold_month": "2025-11",
+      "target": "arrivals",
+      "model": "gbt_f3wxhol",
+      "fit_seconds": 32.25,
+      "n_features": 24,
+      "train_rows": 330667,
+      "test_rows": 46016
+    }
+  ],
+  "timing_s": {
+    "folds": 277.38
+  }
+}

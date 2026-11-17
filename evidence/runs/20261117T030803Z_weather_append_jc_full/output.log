@@ -1,0 +1,4 @@
+ Container citibike-infra-spark-client-run-a53382b0a531 Creating 
+ Container citibike-infra-spark-client-run-a53382b0a531 Created 
+{"appended_hours": 768, "first_new": "2026-10-01T00:00:00.000000Z", "last_new": "2026-11-01T23:00:00.000000Z", "boundary_gap": true, "inner_gaps": 0, "nulls": {"temperature_2m": 0, "apparent_temperature": 0, "precipitation": 0, "rain": 0, "snowfall": 0, "wind_speed_10m": 0, "relative_humidity_2m": 0, "cloud_cover": 0, "is_day": 0}}
+

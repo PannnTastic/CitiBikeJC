@@ -1,0 +1,7 @@
+ Container citibike-infra-spark-client-run-65a2af139240 Creating 
+ Container citibike-infra-spark-client-run-65a2af139240 Created 
+[weather] 2024-12-31..2025-05-31: 3648 h, 204619 B, nulls=0
+[weather] 2025-06-01..2025-11-30: 4392 h, 246424 B, nulls=0
+[weather] 2025-12-01..2026-05-31: 4368 h, 244912 B, nulls=0
+[weather] 2026-06-01..2026-10-01: 2952 h, 166698 B, nulls=0
+{"files": 4, "series": {"first_utc": "2024-12-31T00:00:00.000000Z", "last_utc": "2026-10-01T23:00:00.000000Z", "hours": 15360, "gaps": [], "n_gaps": 0}, "bytes": 862653}
