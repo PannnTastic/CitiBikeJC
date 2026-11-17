@@ -1,8 +1,8 @@
 """Streamlit dashboard: Citi Bike Jersey City — Trip Flow Forecasting and Real Time Station Monitoring.
 
-Three views: Overview & Monitoring (live GBFS state + next-hour forecast + priority list),
-Historical Mobility (top internal-JC OD, weekly heatmap, boundary cohorts, NMF patterns),
-Model Evaluation (test metrics, actual vs predicted, NMF ablation). All data from PostgreSQL serving
+Three views: Pantau sekarang (live GBFS state + next-hour forecast + priority list),
+Pola perjalanan (top internal-JC OD, weekly heatmap, NMF station-pair patterns, boundary cohorts),
+Akurasi model (walk-forward / test metrics, actual vs predicted, ablations). All data from PostgreSQL serving
 tables (read-only role); freshness is recomputed from the wall clock on every render."""
 from __future__ import annotations
 
@@ -26,14 +26,37 @@ SCHEMA = f"citibike_{MODE}"
 TZ = "America/New_York"
 FRESH_S = int(os.environ.get("FRESHNESS_SECONDS", "300"))
 REFRESH_S = int(os.environ.get("REFRESH_SECONDS", "60"))
+LOW = 3                                   # "hampir kosong/penuh" threshold (bikes or docks)
 DOW = {1: "Min", 2: "Sen", 3: "Sel", 4: "Rab", 5: "Kam", 6: "Jum", 7: "Sab"}
 MODEL_COLORS = {"actual": "#222222", "baseline": "#9e9e9e", "rf_base_c0": "#1f77b4", "rf_nmf4_c0": "#6baed6",
                 "gbt_base_c0": "#d62728", "gbt_nmf4_c0": "#ff9896",
                 # f3 walk-forward candidates
                 "f1_reference_baseline": "#9e9e9e", "seasonal_naive_lag": "#bcbd22", "gbt_f2recipe": "#d62728",
-                "gbt_f3core": "#1f77b4", "gbt_f3wx": "#9467bd", "gbt_f3wxhol": "#2ca02c"}
+                "gbt_f2recipe_net": "#ff7f0e", "gbt_f3core": "#1f77b4", "gbt_f3wx": "#9467bd", "gbt_f3wxhol": "#2ca02c"}
+MODEL_LABELS = {"f1_reference_baseline": "Baseline profil historis", "seasonal_naive_lag": "Naif musiman (rata-rata 3 bulan)",
+                "gbt_f2recipe": "GBT + cuaca (resep f2)", "gbt_f2recipe_net": "GBT + cuaca + jaringan (f3b)",
+                "gbt_f3core": "GBT inti f3", "gbt_f3wx": "GBT f3 + cuaca", "gbt_f3wxhol": "GBT f3 + cuaca + libur",
+                "baseline": "Baseline profil historis"}
+# Station status: one meaning per color, validated with the dataviz palette checker (light mode; WARN on contrast is
+# relieved by the legend, hover text and the table). Gray = no usable data, deliberately neutral.
+STATUS_ORDER = ["Kosong", "Hampir kosong", "Normal", "Hampir penuh", "Penuh", "Tidak aktif / data lama"]
+STATUS_COLORS = {"Kosong": "#c92a2a", "Hampir kosong": "#f08c00", "Normal": "#12b886",
+                 "Hampir penuh": "#4dabf7", "Penuh": "#5f3dc4", "Tidak aktif / data lama": "#868e96"}
+STATUS_HELP = {"Kosong": "0 sepeda: tidak bisa meminjam", "Hampir kosong": f"1–{LOW} sepeda tersisa",
+               "Normal": "sepeda dan dock cukup", "Hampir penuh": f"1–{LOW} dock tersisa",
+               "Penuh": "0 dock: tidak bisa mengembalikan", "Tidak aktif / data lama": "stasiun tidak melayani atau datanya tidak segar"}
 
-st.set_page_config(page_title="Citi Bike Jersey City", page_icon="🚲", layout="wide")
+st.set_page_config(page_title="Citi Bike Jersey City", page_icon="🚲", layout="wide", initial_sidebar_state="expanded")
+st.markdown("""<style>
+.block-container {padding-top: 1.4rem; padding-bottom: 2rem; max-width: 1440px;}
+div[data-testid="stMetric"] {background: rgba(128,128,128,0.08); border-radius: 10px; padding: 10px 14px;}
+div[data-testid="stMetricLabel"] p {font-size: 0.85rem;}
+h3 {margin-top: 0.4rem;}
+</style>""", unsafe_allow_html=True)
+
+
+def lbl(name: str) -> str:
+    return MODEL_LABELS.get(name, name)
 
 
 def model_color(name: str):
@@ -57,102 +80,86 @@ def live(name, *args):
     return getattr(Q, name)(SCHEMA, *args)
 
 
-def local(ts):
+def local(ts, fmt="%Y-%m-%d %H:%M %Z"):
     if ts is None or (isinstance(ts, float) and np.isnan(ts)) or pd.isna(ts):
         return "—"
-    return pd.Timestamp(ts).tz_convert(TZ).strftime("%Y-%m-%d %H:%M %Z")
+    return pd.Timestamp(ts).tz_convert(TZ).strftime(fmt)
 
 
 def age_s(ts, now):
     return None if ts is None or pd.isna(ts) else (now - pd.Timestamp(ts).to_pydatetime()).total_seconds()
 
 
-# ------------------------------------------------------------------ header / status banner
+def status_text(last, now_):
+    a = age_s(last, now_)
+    if last is None or pd.isna(last):
+        return ":red[● OFFLINE] — belum ada observasi live"
+    if a <= FRESH_S:
+        return f":green[● LIVE] — data {int(a)} detik lalu"
+    return f":orange[● DATA LAMA] — data {int(a // 60)} menit lalu (batas {FRESH_S // 60} menit)"
+
+
+# ------------------------------------------------------------------ data needed by the header / sidebar
 now = datetime.now(timezone.utc)
 try:
     am = cached("active_model")
     exp = cached("export_info")
-    col = live("collector_last")
 except Q.DBUnavailable as e:
-    st.title("Citi Bike Jersey City")
+    st.title("🚲 Citi Bike Jersey City")
     st.error(f"Database serving tidak dapat dihubungi ({e}). Data tidak ditampilkan agar tidak menyesatkan; "
              "coba lagi setelah layanan PostgreSQL pulih.")
     st.stop()
 
 reg = json.loads(am.iloc[0]["registry"]) if len(am) and isinstance(am.iloc[0]["registry"], str) else (am.iloc[0]["registry"] if len(am) else {})
-last_obs = col.iloc[0]["last_obs"] if len(col) else None
-obs_age = age_s(last_obs, now)
-if last_obs is None or pd.isna(last_obs):
-    status, color = "OFFLINE — belum ada observasi live", "red"
-elif obs_age <= FRESH_S:
-    status, color = f"LIVE — observasi terakhir {int(obs_age)} detik lalu", "green"
-else:
-    status, color = f"STALE — observasi terakhir {int(obs_age // 60)} menit lalu (> {FRESH_S // 60} menit)", "orange"
-
 VARIANT = Q.VARIANT
-EVAL_SPLIT = "walkforward" if VARIANT == "f3" else "test"            # split shown in the Model Evaluation tab
+EVAL_SPLIT = "walkforward" if VARIANT == "f3" else "test"            # split shown in the model tab
 BASELINE = "f1_reference_baseline" if VARIANT == "f3" else "baseline"
-st.title("🚲 Citi Bike Jersey City — Trip Flow Forecasting & Real-Time Station Monitoring"
-         + {"f2": " · Model f2 (+ cuaca & hari libur)", "f3": " · Model f3 (walk-forward bulanan)"}.get(VARIANT, ""))
-if VARIANT == "f3":
-    st.info("Dashboard varian **f3**: model dipilih dengan **walk-forward validation bulanan** (12 fold, Okt 2025 – Sep 2026, "
-            "expanding window) lalu di-fit ulang pada semua bulan s/d Sep 2026. Fitur: pola stasiun f1 + **cuaca per jam** "
-            "(prakiraan Open-Meteo saat forecast dibuat). Status stasiun live identik dengan dashboard f1; yang berbeda hanya "
-            "model forecast, daftar prioritas, dan tab Model Evaluation. Fold Apr–Sep 2026 berlabel post-hoc (bulan test f1); "
-            "holdout baru = arsip Okt 2026 ke atas.")
-    try:   # honest headline from the walk-forward metrics: selected model vs the f1 reference-profile baseline
-        _m = cached("metrics")
-        _t = _m[(_m["split"] == "walkforward") & (_m["slice"] == "all") & (_m["metric"] == "mae") & (_m["target"] == "departures")]
-        _sel = (reg.get("selected") or {}).get("departures", {}).get("name")
-        _v = dict(zip(_t["model_name"], _t["value"]))
-        if _sel in _v and BASELINE in _v:
-            _d = _v[_sel] - _v[BASELINE]
-            (st.success if _d < 0 else st.warning)(
-                f"Walk-forward 12 fold (keberangkatan): model terpilih `{_sel}` MAE {_v[_sel]:.3f} vs baseline profil f1 "
-                f"{_v[BASELINE]:.3f} ({_d:+.3f}, {_d / _v[BASELINE]:+.1%}). Ini evaluasi per bulan dengan model yang di-fit ulang "
-                "tiap bulan, berbeda dari test beku f1/f2; belum ada holdout baru untuk model final.")
-    except Q.DBUnavailable:
-        pass
-    st.sidebar.caption("Weather data by Open-Meteo.com (CC BY 4.0).")
-if VARIANT == "f2":
-    st.info("Dashboard varian **f2**: forecast memakai model dengan fitur tambahan **cuaca per jam** (prakiraan Open-Meteo "
-            "yang diambil saat forecast dibuat) dan **hari libur federal AS**. Status stasiun live identik dengan dashboard "
-            "f1; yang berbeda hanya model forecast, daftar prioritas, dan tab Model Evaluation. Metrik test f2 berlabel "
-            "POST_HOC karena bulan test sudah pernah dibuka untuk f1.")
-    try:   # honest headline from the f2 test metrics: selected f2 model vs the f1-feature control in the same run
-        _m = cached("metrics")
-        _t = _m[(_m["split"] == "test") & (_m["slice"] == "all") & (_m["metric"] == "mae") & (_m["target"] == "departures")]
-        _sel = (reg.get("selected") or {}).get("departures", {}).get("name")
-        _v = dict(zip(_t["model_name"], _t["value"]))
-        if _sel in _v and "rf_base_c1" in _v:
-            _d = _v[_sel] - _v["rf_base_c1"]
-            (st.warning if _d > 0 else st.success)(
-                f"Hasil test (Apr–Sep 2026, keberangkatan): model f2 terpilih `{_sel}` MAE {_v[_sel]:.3f} vs kontrol fitur f1 "
-                f"`rf_base_c1` {_v['rf_base_c1']:.3f} ({_d:+.3f}). "
-                + ("Model dengan cuaca **lebih buruk** di test walau jauh lebih baik di validasi musim dingin: pergeseran level "
-                   "akibat penambahan stasiun tercampur dengan efek suhu. Dashboard ini ditampilkan sebagai pembanding, bukan pengganti f1."
-                   if _d > 0 else "Model dengan cuaca lebih baik di test."))
-    except Q.DBUnavailable:
-        pass
-    st.sidebar.caption("Weather data by Open-Meteo.com (CC BY 4.0).")
-elif VARIANT == "f1" and MODE == "jc_full":
-    st.caption("Varian f1 (tanpa cuaca). Varian dengan cuaca & hari libur tersedia di dashboard f2; "
-               "model hasil walk-forward bulanan di dashboard f3.")
-c1, c2, c3, c4 = st.columns([1.2, 1.4, 1.6, 1.8])
-c1.markdown(f"**Cakupan:** Jersey City only  \n**Mode:** `{MODE}`")
-ref_iv = reg.get("reference_interval_local") or ["—"]
-c2.markdown(f"**Periode historis model:** {ref_iv[0]} … {reg.get('fitting_cutoff_local', '—')} (cutoff fit, eksklusif)  \n"
-            f"**Dataset:** `{exp.iloc[0]['dataset_version'] if len(exp) else '—'}`")
-c3.markdown(f"**Model:** `{reg.get('model_version', '—')}`  \n**Label:** `{reg.get('metric_label', '—')}` · `{reg.get('live_label', '—')}`")
 
+# ------------------------------------------------------------------ sidebar: how to use, map style, about
+with st.sidebar:
+    st.markdown("### Cara pakai")
+    st.markdown("1. **Pantau sekarang**: lihat warna stasiun di peta. Merah/oranye = sepeda hampir habis, "
+                "biru/ungu = dock hampir penuh.\n"
+                "2. Pilih stasiun di panel kanan peta untuk melihat detail dan prediksi satu jam ke depan.\n"
+                "3. **Pola perjalanan**: rute populer dan jam sibuk dari data historis.\n"
+                "4. **Akurasi model**: seberapa jauh prediksi meleset dari kenyataan.")
+    with st.expander("Untuk siapa dashboard ini?"):
+        st.markdown("- **Petugas penyeimbangan**: stasiun mana yang perlu diisi atau dikosongkan.\n"
+                    "- **Pengguna sepeda**: apakah stasiun tujuan masih punya sepeda atau dock.\n"
+                    "- **Analis / dosen**: pola perjalanan dan batas akurasi model.\n\n"
+                    "Persona ini perkiraan untuk merancang dashboard, bukan hasil survei.")
+    st.divider()
+    # Carto GL style memakai API key dari env CARTO_API_KEY (disimpan di infra/.env di server, tidak di repo).
+    # Tanpa key, pilihan Carto tidak ditampilkan karena tile-nya diberi watermark "API KEY REQUIRED".
+    CARTO_KEY = os.environ.get("CARTO_API_KEY", "").strip()
+    BASEMAPS = {"OpenStreetMap": "open-street-map"}
+    if CARTO_KEY:
+        BASEMAPS["Carto terang"] = f"https://basemaps.cartocdn.com/gl/positron-gl-style/style.json?key={CARTO_KEY}"
+        BASEMAPS["Carto gelap"] = f"https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key={CARTO_KEY}"
+    basemap = BASEMAPS[st.radio("Gaya peta", list(BASEMAPS), index=1 if CARTO_KEY else 0, key="basemap",
+                                help="Berlaku untuk semua peta di dashboard.")]
+    st.divider()
+    with st.expander("Tentang model & data"):
+        ref_iv = reg.get("reference_interval_local") or ["—"]
+        st.markdown(f"- **Cakupan:** Jersey City saja · mode `{MODE}`\n"
+                    f"- **Model aktif:** `{reg.get('model_version', '—')}`\n"
+                    f"- **Data latih:** {ref_iv[0]} … {reg.get('fitting_cutoff_local', '—')} (cutoff, eksklusif)\n"
+                    f"- **Dataset:** `{exp.iloc[0]['dataset_version'] if len(exp) else '—'}`\n"
+                    f"- **Label:** `{reg.get('metric_label', '—')}` · `{reg.get('live_label', '—')}`")
+        if VARIANT == "f3":
+            st.markdown("Model dipilih dengan **walk-forward bulanan** (12 fold, Okt 2025 – Sep 2026, expanding window), "
+                        "lalu di-fit ulang pada semua bulan s/d Sep 2026. Fitur: pola stasiun + cuaca per jam (prakiraan "
+                        "Open-Meteo saat forecast dibuat). Fold Apr–Sep 2026 berlabel post-hoc (bulan test f1).")
+        elif VARIANT == "f2":
+            st.markdown("Varian f2: fitur tambahan cuaca per jam dan hari libur federal AS. Metrik test berlabel POST_HOC.")
+    st.caption("Sumber: GBFS Citi Bike (live), arsip perjalanan JC- (historis), cuaca Open-Meteo.com (CC BY 4.0). "
+               "Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto © CARTO.")
 
-def status_text(last, now_):
-    a = age_s(last, now_)
-    if last is None or pd.isna(last):
-        return ":red[OFFLINE — belum ada observasi live]"
-    if a <= FRESH_S:
-        return f":green[LIVE — observasi terakhir {int(a)} detik lalu]"
-    return f":orange[STALE — observasi terakhir {int(a // 60)} menit lalu (> {FRESH_S // 60} menit)]"
+# ------------------------------------------------------------------ header
+h1, h2 = st.columns([3, 1.4], vertical_alignment="bottom")
+with h1:
+    st.title("🚲 Citi Bike Jersey City")
+    st.caption("Ketersediaan sepeda dan dock secara langsung, plus prediksi perjalanan satu jam ke depan per stasiun.")
 
 
 @st.fragment(run_every=REFRESH_S)
@@ -161,42 +168,54 @@ def live_badge():
     try:
         c = live("collector_last")
     except Q.DBUnavailable:
-        st.markdown("**Status live:** :red[database tidak dapat dihubungi]")
+        st.markdown(":red[● database tidak dapat dihubungi]")
         return
-    st.markdown(f"**Status live:** {status_text(c.iloc[0]['last_obs'] if len(c) else None, now_)}  \n"
-                f"**Waktu tampil:** {local(pd.Timestamp(now_))} · auto-refresh {REFRESH_S} s")
+    st.markdown(f"**{status_text(c.iloc[0]['last_obs'] if len(c) else None, now_)}**  \n"
+                f"<span style='font-size:0.8rem;opacity:0.7'>diperbarui otomatis tiap {REFRESH_S} detik · "
+                f"{local(pd.Timestamp(now_), '%H:%M %Z')}</span>", unsafe_allow_html=True)
 
 
-with c4:
+with h2:
     live_badge()
 if reg.get("live_label") == "MODEL_DEMO_ONLY":
     st.warning("Mode smoke: model dilatih dari Januari 2025 (3 minggu) dan dipakai pada data live 2026 hanya untuk demo "
                "integrasi pipeline. Ranking/forecast BUKAN saran operasional tervalidasi.")
 
-with st.expander("Untuk siapa dashboard ini & cara pakai", expanded=True):
-    st.markdown(
-        "| Sebagai | Saya ingin | Agar | Buka bagian |\n"
-        "|---|---|---|---|\n"
-        "| Petugas penyeimbangan sepeda | tahu stasiun mana yang hampir kosong atau penuh | truk bisa dijadwalkan ke stasiun yang tepat | 1 · Pantau sekarang: peta, filter, Prioritas |\n"
-        "| Pengguna sepeda | cek apakah stasiun dekat saya masih punya sepeda atau dock | tidak perlu datang ke stasiun yang kosong | 1 · Pantau sekarang: cari stasiun |\n"
-        "| Analis / dosen | melihat pola perjalanan dan seberapa akurat modelnya | menilai dasar dan batas hasil | 2 · Pola mobilitas, 3 · Akurasi model |\n\n"
-        "**Cara pakai:** (1) pilih tampilan peta di bawah; (2) cari stasiun atau pilih filter; (3) lihat detail stasiun "
-        "di bawah peta. Persona di atas adalah perkiraan pengguna untuk merancang dashboard, bukan hasil survei.")
+tab1, tab2, tab3 = st.tabs(["📍 Pantau sekarang", "🗺️ Pola perjalanan", "📈 Akurasi model"])
 
-# Carto GL style memakai API key dari env CARTO_API_KEY (disimpan di infra/.env di server, tidak di repo).
-# Tanpa key, pilihan Carto tidak ditampilkan karena tile-nya diberi watermark "API KEY REQUIRED".
-CARTO_KEY = os.environ.get("CARTO_API_KEY", "").strip()
-BASEMAPS = {"OpenStreetMap": "open-street-map"}
-if CARTO_KEY:
-    BASEMAPS["Carto Positron (terang)"] = f"https://basemaps.cartocdn.com/gl/positron-gl-style/style.json?key={CARTO_KEY}"
-    BASEMAPS["Carto Darkmatter (gelap)"] = f"https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key={CARTO_KEY}"
-basemap = BASEMAPS[st.radio("Tampilan peta (berlaku untuk semua peta di dashboard)", list(BASEMAPS),
-                            index=1 if CARTO_KEY else 0, horizontal=True, key="basemap")]
-st.caption("Peta dasar © OpenStreetMap contributors (ODbL); gaya Carto © CARTO. Tile dimuat oleh browser penonton.")
-
-tab1, tab2, tab3 = st.tabs(["1 · Pantau sekarang", "2 · Pola mobilitas", "3 · Akurasi model"])
 
 # ------------------------------------------------------------------ TAB 1
+def station_status(lt: pd.DataFrame) -> pd.Series:
+    bikes = lt["num_bikes_available"].fillna(0)
+    docks = lt["num_docks_available"].fillna(0)
+    serving = lt["is_installed"].fillna(False) & (lt["is_renting"].fillna(False) | lt["is_returning"].fillna(False))
+    conds = [~lt["fresh"] | ~serving, bikes == 0, docks == 0, bikes <= LOW, docks <= LOW]
+    return pd.Series(np.select(conds, ["Tidak aktif / data lama", "Kosong", "Penuh", "Hampir kosong", "Hampir penuh"],
+                               default="Normal"), index=lt.index)
+
+
+def capacity_bar(b, eb, d, bo, do_, cap):
+    """One stacked bar that shows what the capacity is made of (answers 'kenapa angkanya tidak pas')."""
+    classic = max(b - eb, 0)
+    parts = [("Sepeda biasa", classic, "#1c7ed6"), ("E-bike", eb, "#7048e8"), ("Dock kosong", d, "#adb5bd"),
+             ("Rusak / nonaktif", bo + do_, "#f08c00")]
+    tot = b + d + bo + do_
+    if cap is not None and cap > tot:
+        parts.append(("Tidak dilaporkan feed", cap - tot, "rgba(134,142,150,0.25)"))
+    fig = go.Figure()
+    for name, v, c in parts:
+        if v > 0:
+            fig.add_trace(go.Bar(y=[""], x=[v], name=f"{name} ({v})", orientation="h", marker=dict(color=c),
+                                 hovertemplate=f"{name}: {v}<extra></extra>"))
+    if cap is not None:
+        fig.add_vline(x=cap, line=dict(color="#c92a2a" if tot > cap else "#495057", width=2, dash="dot"),
+                      annotation_text=f"kapasitas {cap}", annotation_position="top")
+    fig.update_layout(barmode="stack", height=150, margin=dict(l=0, r=0, t=28, b=0), bargap=0.35,
+                      legend=dict(orientation="h", y=-0.35, x=0, font=dict(size=11)), xaxis=dict(showgrid=False),
+                      yaxis=dict(showticklabels=False))
+    return fig
+
+
 @st.fragment(run_every=REFRESH_S)
 def overview_live():
     """Re-runs every REFRESH_S seconds on its own (only this part of the page), so the map, KPIs, forecast and
@@ -214,160 +233,208 @@ def overview_live():
     obs_age = age_s(last_obs, now)
     if lt.empty:
         st.info("Belum ada status stasiun live. Pastikan collector dan streaming berjalan.")
+        return
+    lt = lt.copy()
+    lt["source_age_s"] = [age_s(t, now) for t in lt["source_last_reported_utc"]]
+    lt["fresh"] = (lt["source_age_s"].fillna(1e12) <= FRESH_S) & (obs_age is not None and obs_age <= FRESH_S)
+    lt["mapped"] = lt["canonical_station_id"].notna()
+    lt["status"] = station_status(lt)
+    has_fc = lt["predicted_departures"].notna()
+    counts = lt["status"].value_counts().reindex(STATUS_ORDER, fill_value=0)
+    attention = int(counts[["Kosong", "Hampir kosong", "Hampir penuh", "Penuh"]].sum())
+
+    # ---- forecast window label
+    fc_label = None
+    if len(fr):
+        f0 = fr.iloc[0]
+        t0 = pd.Timestamp(f0["target_start_utc"])
+        fc_label = f"{local(t0, '%H:%M')}–{local(t0 + pd.Timedelta(hours=1), '%H:%M')}"
+        fc_running = t0.to_pydatetime() <= now
+
+    # ---- KPI row
+    k = st.columns(5)
+    active = len(lt) - int(counts["Tidak aktif / data lama"])
+    k[0].metric("Stasiun aktif", f"{active} / {len(lt)}", help="stasiun JC di feed live yang sedang melayani dan datanya segar")
+    k[1].metric("Sepeda tersedia", int(lt["num_bikes_available"].fillna(0).sum()),
+                help=f"termasuk {int(lt['num_ebikes_available'].fillna(0).sum())} e-bike")
+    k[2].metric("Dock kosong", int(lt["num_docks_available"].fillna(0).sum()), help="slot untuk mengembalikan sepeda")
+    k[3].metric("Kosong atau penuh", int(counts["Kosong"] + counts["Penuh"]),
+                help=f"kosong {counts['Kosong']}, penuh {counts['Penuh']}. Ditambah hampir kosong {counts['Hampir kosong']} "
+                     f"dan hampir penuh {counts['Hampir penuh']}, total {attention} stasiun perlu perhatian (filter peta).")
+    if fc_label and has_fc.any():
+        k[4].metric(f"Prediksi berangkat {fc_label}", f"≈ {lt['predicted_departures'].sum():.0f}",
+                    help=f"jumlah prediksi keberangkatan dari {int(has_fc.sum())} stasiun yang punya forecast")
     else:
-        lt["source_age_s"] = [age_s(t, now) for t in lt["source_last_reported_utc"]]
-        lt["fresh"] = (lt["source_age_s"].fillna(1e12) <= FRESH_S) & (obs_age is not None and obs_age <= FRESH_S)
-        lt["mapped"] = lt["canonical_station_id"].notna()
-        k = st.columns(6)
-        k[0].metric("Stasiun JC (live feed)", len(lt), help="station_status yang ter-join dengan metadata JC District")
-        k[1].metric("Sepeda tersedia", int(lt["num_bikes_available"].fillna(0).sum()))
-        k[2].metric("E-bike tersedia", int(lt["num_ebikes_available"].fillna(0).sum()), help="subset dari sepeda tersedia")
-        k[3].metric("Dock tersedia", int(lt["num_docks_available"].fillna(0).sum()))
-        k[4].metric("Stasiun kosong (0 sepeda)", int((lt["num_bikes_available"] == 0).sum()))
-        k[5].metric("Stasiun penuh (0 dock)", int((lt["num_docks_available"] == 0).sum()))
-        st.caption(f"Fetch sukses terakhir (observed_at): {local(last_obs)} · median umur sumber (last_reported): "
-                   f"{int(np.nanmedian(lt['source_age_s'])) if lt['source_age_s'].notna().any() else '—'} detik · "
-                   f"tanpa pemetaan historis (live-only): {int((~lt['mapped']).sum())} stasiun · "
-                   f"kualitas tidak ok: {int((lt['quality_status'] != 'ok').sum())}")
+        k[4].metric("Prediksi jam berikut", "—", help="forecast belum terbit atau kedaluwarsa (scheduler tiap jam)")
 
-        has_fc = lt["predicted_departures"].notna()
-        if len(fr):
-            f0 = fr.iloc[0]
-            upcoming = pd.Timestamp(f0["target_start_utc"]).to_pydatetime() > now
-            label = "Forecast jam penuh berikutnya" if upcoming else "Forecast untuk jam yang sedang berjalan (diterbitkan sebelum jam dimulai; forecast jam berikutnya belum terbit)"
-            st.markdown(f"**{label}:** target {local(f0['target_start_utc'])} – "
-                        f"{local(pd.Timestamp(f0['target_start_utc']) + pd.Timedelta(hours=1))} · dibuat {local(f0['generated_at_utc'])} · "
-                        f"model `{f0['model_version']}` · {int(has_fc.sum())} stasiun punya forecast")
-        else:
-            st.info("Forecast untuk jam berikutnya belum tersedia atau sudah kedaluwarsa (scheduler berjalan setiap jam).")
+    # ---- one-sentence summary in plain language
+    parts = []
+    if counts["Kosong"]:
+        parts.append(f"**{counts['Kosong']} stasiun kosong**")
+    if counts["Penuh"]:
+        parts.append(f"**{counts['Penuh']} stasiun penuh**")
+    near = counts["Hampir kosong"] + counts["Hampir penuh"]
+    if near:
+        parts.append(f"{near} hampir kosong/penuh")
+    summary = ("Saat ini " + ", ".join(parts) + ".") if parts else "Saat ini semua stasiun aktif punya sepeda dan dock yang cukup."
+    if fc_label:
+        summary += (f" Prediksi untuk jam {fc_label} " + ("(sedang berjalan)" if fc_running else "(jam berikutnya)")
+                    + f" dibuat {local(fr.iloc[0]['generated_at_utc'], '%H:%M')}.")
+    st.markdown(summary)
 
-        lt["hover_fc"] = np.where(has_fc, "Prediksi jam target: " + lt["predicted_departures"].round(2).astype(str) + " berangkat / "
-                                  + lt["predicted_arrivals"].round(2).astype(str) + " tiba",
-                                  np.where(lt["mapped"], "forecast tidak tersedia", "stasiun live-only: model belum mengenali (forecast tidak tersedia)"))
-        names_sorted = sorted(lt["station_name"].dropna().unique())
-        fcol1, fcol2 = st.columns([2, 3])
-        pick = fcol1.selectbox("Cari stasiun", ["— semua stasiun —"] + list(names_sorted), key="pick_station",
-                               help="Pilih satu stasiun untuk melihat detailnya di bawah peta dan menyorotnya di peta.")
-        view = fcol2.radio("Tampilkan di peta", ["Semua", "Hampir kosong (≤ 3 sepeda)", "Hampir penuh (≤ 3 dock)"],
-                           horizontal=True, key="filter_status")
-        sel = lt[lt["station_name"] == pick].head(1) if not pick.startswith("—") else lt.iloc[0:0]
+    # ---- map (left) + station panel (right)
+    left, right = st.columns([2.3, 1], gap="medium")
+    with left:
+        view = st.radio("Tampilkan", ["Semua", "Perlu perhatian", "Kosong & hampir kosong", "Penuh & hampir penuh"],
+                        horizontal=True, key="filter_status", label_visibility="collapsed")
         m = lt.dropna(subset=["lat", "lon"]).copy()
-        m["bikes"] = m["num_bikes_available"].fillna(0)
-        m["bikes_off"] = m["num_bikes_disabled"].fillna(0).astype(int)
-        m["docks_off"] = m["num_docks_disabled"].fillna(0).astype(int)
-        m["slot_lain"] = (m["capacity"].fillna(0) - m["bikes"] - m["num_docks_available"].fillna(0)
-                          - m["bikes_off"] - m["docks_off"]).clip(lower=0).astype(int)
-        m["status_txt"] = np.where(m["fresh"], "fresh", "stale/unknown")
-        if view.startswith("Hampir kosong"):
-            m = m[m["bikes"] <= 3]
-        elif view.startswith("Hampir penuh"):
-            m = m[m["num_docks_available"].fillna(0) <= 3]
-        fig = px.scatter_mapbox(m, lat="lat", lon="lon", color="bikes", size=m["capacity"].fillna(5).clip(lower=5),
-                             color_continuous_scale="Viridis", zoom=12.3, height=520, mapbox_style=basemap,
-                             hover_name="station_name",
-                             hover_data={"bikes": True, "num_ebikes_available": True, "num_docks_available": True,
-                                         "is_renting": True, "is_returning": True, "status_txt": True, "hover_fc": True,
-                                         "capacity": True, "bikes_off": True, "docks_off": True, "slot_lain": True,
-                                         "lat": False, "lon": False},
-                             labels={"bikes": "Sepeda tersedia", "num_ebikes_available": "E-bike", "num_docks_available": "Dock tersedia",
-                                     "capacity": "Kapasitas (ukuran titik)", "bikes_off": "Sepeda rusak/nonaktif",
-                                     "docks_off": "Dock rusak/nonaktif", "slot_lain": "Slot tidak dilaporkan feed",
-                                     "status_txt": "Freshness", "hover_fc": "Forecast"})
-        fig.update_layout(title="Peta stasiun Jersey City — sepeda tersedia saat ini (warna) dan kapasitas (ukuran)",
-                          margin=dict(l=0, r=0, t=40, b=0))
-        if len(sel) and pd.notna(sel.iloc[0]["lat"]) and pd.notna(sel.iloc[0]["lon"]):
-            fig.add_trace(go.Scattermapbox(lat=[sel.iloc[0]["lat"]], lon=[sel.iloc[0]["lon"]], mode="markers",
-                                           marker=dict(size=28, color="#111111", opacity=0.35),
-                                           hoverinfo="skip", showlegend=False))
+        m["bikes"] = m["num_bikes_available"].fillna(0).astype(int)
+        m["docks"] = m["num_docks_available"].fillna(0).astype(int)
+        m["ebikes"] = m["num_ebikes_available"].fillna(0).astype(int)
+        m["rusak"] = (m["num_bikes_disabled"].fillna(0) + m["num_docks_disabled"].fillna(0)).astype(int)
+        m["kapasitas"] = m["capacity"].fillna(0).astype(int)
+        m["prediksi"] = np.where(m["predicted_departures"].notna(),
+                                 "↑ " + m["predicted_departures"].round(1).astype(str) + " berangkat · ↓ "
+                                 + m["predicted_arrivals"].round(1).astype(str) + " tiba",
+                                 np.where(m["mapped"], "tidak tersedia", "stasiun baru: model belum mengenalinya"))
+        keep = {"Semua": STATUS_ORDER, "Perlu perhatian": ["Kosong", "Hampir kosong", "Hampir penuh", "Penuh"],
+                "Kosong & hampir kosong": ["Kosong", "Hampir kosong"], "Penuh & hampir penuh": ["Hampir penuh", "Penuh"]}[view]
+        m = m[m["status"].isin(keep)]
+        if m.empty:   # keep the map (and the other basemap context) even when the filter matches nothing
+            st.info(f"Tidak ada stasiun dengan status '{view}' saat ini.")
+            m = lt.dropna(subset=["lat", "lon"]).head(0).assign(bikes=0, docks=0, ebikes=0, rusak=0, kapasitas=0, prediksi="")
+        fig = px.scatter_mapbox(m, lat="lat", lon="lon", color="status", size=m["kapasitas"].clip(lower=6),
+                                size_max=18, color_discrete_map=STATUS_COLORS, category_orders={"status": STATUS_ORDER},
+                                zoom=12.3, height=560, mapbox_style=basemap, hover_name="station_name",
+                                hover_data={"status": True, "bikes": True, "ebikes": True, "docks": True, "rusak": True,
+                                            "kapasitas": True, "prediksi": True, "lat": False, "lon": False},
+                                labels={"status": "Status", "bikes": "Sepeda", "ebikes": "  di antaranya e-bike",
+                                        "docks": "Dock kosong", "rusak": "Rusak/nonaktif", "kapasitas": "Kapasitas",
+                                        "prediksi": "Prediksi jam berikut"})
+        pick_now = st.session_state.get("pick_station", "")
+        sel_row = lt[lt["station_name"] == pick_now].head(1)
+        if len(sel_row) and pd.notna(sel_row.iloc[0]["lat"]):
+            fig.add_trace(go.Scattermapbox(lat=[sel_row.iloc[0]["lat"]], lon=[sel_row.iloc[0]["lon"]], mode="markers",
+                                           marker=dict(size=30, color="#111111", opacity=0.3), hoverinfo="skip",
+                                           showlegend=False))
+            fig.update_layout(mapbox_center=dict(lat=float(sel_row.iloc[0]["lat"]), lon=float(sel_row.iloc[0]["lon"])))
+        fig.update_layout(margin=dict(l=0, r=0, t=0, b=0),
+                          legend=dict(title="", orientation="h", y=1.0, x=0, yanchor="bottom",
+                                      bgcolor="rgba(255,255,255,0.75)", font=dict(color="#212529")))
         st.plotly_chart(fig, use_container_width=True)
-        st.caption("Sumber: GBFS station_status ⨝ station_information (JC District), via Kafka → Spark Streaming → PostgreSQL. "
-                   "Pertanyaan: stasiun mana yang sedang kosong/penuh sekarang?")
-        st.caption("Cara membaca: ukuran titik = kapasitas total stasiun (semua slot, termasuk yang rusak/nonaktif). "
-                   "Sepeda tersedia dan dock tersedia hanya menghitung yang bisa dipakai sekarang. Sepeda dan dock yang "
-                   "rusak/nonaktif dilaporkan terpisah. 'Slot tidak dilaporkan feed' adalah sisa selisih yang tidak dijelaskan "
-                   "oleh field GBFS; penyebab pastinya tidak diketahui dari data.")
+        st.caption("Warna = status stasiun, ukuran titik = kapasitas. Arahkan kursor ke titik untuk angka lengkap.")
+
+    with right:
+        names_sorted = sorted(lt["station_name"].dropna().unique())
+        pick = st.selectbox("🔎 Cari stasiun", [""] + list(names_sorted), key="pick_station",
+                            format_func=lambda s: "Ketik nama stasiun…" if s == "" else s)
+        if pick:
+            r = lt[lt["station_name"] == pick].iloc[0]
+
+            def _i(v):
+                return int(v) if pd.notna(v) else 0
+            cap = None if pd.isna(r["capacity"]) else int(r["capacity"])
+            b, d, eb = _i(r["num_bikes_available"]), _i(r["num_docks_available"]), _i(r["num_ebikes_available"])
+            bo, do_ = _i(r["num_bikes_disabled"]), _i(r["num_docks_disabled"])
+            with st.container(border=True):
+                stt = r["status"]
+                st.markdown(f"#### {pick}\n<span style='background:{STATUS_COLORS[stt]};color:white;padding:2px 10px;"
+                            f"border-radius:10px;font-size:0.85rem'>{stt}</span> "
+                            f"<span style='font-size:0.85rem;opacity:0.75'>{STATUS_HELP[stt]}</span>", unsafe_allow_html=True)
+                c1, c2 = st.columns(2)
+                c1.metric("Sepeda", b, help=f"termasuk {eb} e-bike")
+                c2.metric("Dock kosong", d)
+                if pd.notna(r["predicted_departures"]) and pd.notna(r["predicted_arrivals"]):
+                    c1.metric(f"Prediksi berangkat {fc_label or ''}", f"{r['predicted_departures']:.1f}")
+                    c2.metric(f"Prediksi tiba {fc_label or ''}", f"{r['predicted_arrivals']:.1f}")
+                else:
+                    st.caption("Prediksi tidak tersedia untuk stasiun ini"
+                               + ("." if r["mapped"] else " (stasiun baru, belum ada di data latih)."))
+                st.plotly_chart(capacity_bar(b, eb, d, bo, do_, cap), use_container_width=True,
+                                config={"displayModeBar": False})
+                if cap is not None:
+                    tot = b + d + bo + do_
+                    if tot > cap:
+                        st.warning(f"Angka dari feed melebihi kapasitas: {b} sepeda + {d} dock + {bo + do_} rusak = {tot}, "
+                                   f"padahal kapasitas {cap}. Ini angka asli dari operator (GBFS), bukan hasil olahan kami.",
+                                   icon="⚠️")
+                    elif tot < cap:
+                        st.caption(f"{cap - tot} slot tidak dilaporkan oleh feed (penyebabnya tidak diketahui dari data).")
+                st.caption(f"Data stasiun: {local(r['source_last_reported_utc'], '%H:%M:%S %Z')}")
+        else:
+            st.markdown("**Ringkasan status**")
+            sc = counts.reset_index()
+            sc.columns = ["status", "n"]
+            fs = go.Figure(go.Bar(x=sc["n"], y=sc["status"], orientation="h", text=sc["n"], textposition="outside",
+                                  marker=dict(color=[STATUS_COLORS[s] for s in sc["status"]]),
+                                  hovertemplate="%{y}: %{x} stasiun<extra></extra>"))
+            fs.update_layout(height=260, margin=dict(l=0, r=30, t=0, b=0), xaxis=dict(visible=False),
+                             yaxis=dict(autorange="reversed"), showlegend=False)
+            st.plotly_chart(fs, use_container_width=True, config={"displayModeBar": False})
+            st.markdown("\n".join(f"- <span style='color:{STATUS_COLORS[s]}'>●</span> **{s}**: {STATUS_HELP[s]}"
+                                  for s in STATUS_ORDER), unsafe_allow_html=True)
+            st.caption("Pilih stasiun di atas untuk melihat detail dan prediksinya.")
+
+    # ---- priority list
+    st.subheader("Stasiun yang perlu diperiksa lebih dulu")
+    pr = lt[has_fc & lt["fresh"] & lt["is_installed"].fillna(False)].copy()
+    if pr.empty:
+        st.info("Daftar prioritas butuh data segar dan forecast yang valid; saat ini salah satunya tidak tersedia."
+                + (" (Feed sedang tidak segar.)" if not (obs_age is not None and obs_age <= FRESH_S) else ""))
+    else:
+        pr["skor_berangkat"] = np.where(pr["is_renting"].fillna(False), pr["predicted_departures"] / pr["num_bikes_available"].clip(lower=1), np.nan)
+        pr["skor_tiba"] = np.where(pr["is_returning"].fillna(False), pr["predicted_arrivals"] / pr["num_docks_available"].clip(lower=1), np.nan)
+        pr["skor"] = pr[["skor_berangkat", "skor_tiba"]].max(axis=1)
+        pr["risiko"] = np.where(pr["skor_berangkat"].fillna(-1) >= pr["skor_tiba"].fillna(-1), "bisa kehabisan sepeda", "bisa kehabisan dock")
+        top = pr.sort_values("skor", ascending=False).head(10)
+        st.dataframe(top[["station_name", "status", "risiko", "skor", "num_bikes_available", "num_docks_available",
+                          "predicted_departures", "predicted_arrivals"]],
+                     hide_index=True, use_container_width=True,
+                     column_config={"station_name": "Stasiun", "status": "Status sekarang", "risiko": "Risiko jam berikut",
+                                    "skor": st.column_config.ProgressColumn("Skor", format="%.2f", min_value=0,
+                                                                            max_value=float(max(top["skor"].max(), 1.0))),
+                                    "num_bikes_available": "Sepeda", "num_docks_available": "Dock",
+                                    "predicted_departures": st.column_config.NumberColumn("Pred. berangkat", format="%.1f"),
+                                    "predicted_arrivals": st.column_config.NumberColumn("Pred. tiba", format="%.1f")})
+        st.caption("Skor = prediksi berangkat ÷ sepeda tersedia, atau prediksi tiba ÷ dock tersedia (ambil yang lebih besar). "
+                   "Skor di atas 1 berarti prediksi permintaan melebihi stok saat ini. Ini rasio eksploratif, bukan probabilitas.")
+
+    # ---- technical details, collapsed by default
+    with st.expander("Detail teknis: kesegaran feed, window streaming, unduh data"):
+        st.caption(f"Fetch sukses terakhir: {local(last_obs)} · median umur data stasiun: "
+                   f"{int(np.nanmedian(lt['source_age_s'])) if lt['source_age_s'].notna().any() else '—'} detik · "
+                   f"stasiun tanpa riwayat (live-only): {int((~lt['mapped']).sum())} · "
+                   f"kualitas tidak ok: {int((lt['quality_status'] != 'ok').sum())}. "
+                   "Alur: GBFS → Kafka → Spark Structured Streaming → PostgreSQL.")
+        if wn.empty:
+            st.info("Belum ada window final: window baru ditulis setelah watermark (10 menit) melewati akhir window.")
+        else:
+            agg = wn.groupby("window_end_utc").agg(mean_bikes=("mean_bikes", "sum")).reset_index()
+            agg["window_end_local"] = pd.to_datetime(agg["window_end_utc"], utc=True).dt.tz_convert(TZ)
+            fw = go.Figure(go.Scatter(x=agg["window_end_local"], y=agg["mean_bikes"], mode="lines+markers",
+                                      line=dict(width=2, color="#1c7ed6"), name="Σ rata-rata sepeda"))
+            fw.update_layout(title="Total rata-rata sepeda tersedia per window 15 menit (slide 5 menit)",
+                             xaxis_title=f"Akhir window ({TZ})", yaxis_title="sepeda", height=280, margin=dict(t=40, b=0))
+            st.plotly_chart(fw, use_container_width=True)
+            last_w = wn[wn["window_end_utc"] == wn["window_end_utc"].max()]
+            st.caption(f"Window terakhir berakhir {local(last_w['window_end_utc'].iloc[0])}: {len(last_w)} stasiun, rata-rata "
+                       f"{last_w['n_observations'].mean():.1f} observasi/stasiun (diharapkan {int(last_w['expected_observations'].iloc[0])}), "
+                       f"proporsi observasi kosong {last_w['empty_obs_ratio'].mean():.1%} (proporsi observasi, bukan menit kosong pasti).")
         gj = {"type": "FeatureCollection", "generated_at_utc": now.isoformat(), "source": "GBFS via Kafka/Spark/PostgreSQL",
               "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [float(r.lon), float(r.lat)]},
                             "properties": {"station_id": r.station_id, "canonical_station_id": r.canonical_station_id,
-                                           "name": r.station_name,
+                                           "name": r.station_name, "status": r.status,
                                            "bikes": None if pd.isna(r.num_bikes_available) else int(r.num_bikes_available),
                                            "ebikes": None if pd.isna(r.num_ebikes_available) else int(r.num_ebikes_available),
                                            "docks": None if pd.isna(r.num_docks_available) else int(r.num_docks_available),
                                            "is_renting": None if pd.isna(r.is_renting) else bool(r.is_renting),
                                            "observed_at_utc": str(r.observed_at_utc),
                                            "source_last_reported_utc": str(r.source_last_reported_utc),
-                                           "fresh": bool(r.fresh)}} for r in m.itertuples()]}
+                                           "fresh": bool(r.fresh)}}
+                           for r in lt.dropna(subset=["lat", "lon"]).itertuples()]}
         st.download_button("Unduh status stasiun saat ini (GeoJSON)", json.dumps(gj, ensure_ascii=False, default=str),
                            file_name=f"jc_station_status_{now.strftime('%Y%m%dT%H%MZ')}.geojson", mime="application/geo+json")
 
-        if len(sel):
-            r = sel.iloc[0]
-
-            def _i(v):
-                return int(v) if pd.notna(v) else 0
-            cap = None if pd.isna(r["capacity"]) else int(r["capacity"])
-            b, d = _i(r["num_bikes_available"]), _i(r["num_docks_available"])
-            bo, do_ = _i(r["num_bikes_disabled"]), _i(r["num_docks_disabled"])
-            st.subheader(f"Detail stasiun: {r['station_name']}")
-            kc = st.columns(6)
-            kc[0].metric("Kapasitas", cap if cap is not None else "—", help="ukuran titik di peta")
-            kc[1].metric("Sepeda tersedia", b, help="termasuk e-bike")
-            kc[2].metric("E-bike", _i(r["num_ebikes_available"]), help="bagian dari sepeda tersedia")
-            kc[3].metric("Dock tersedia", d, help="slot kosong untuk mengembalikan sepeda")
-            kc[4].metric("Rusak/nonaktif", f"{bo} sepeda · {do_} dock")
-            if pd.notna(r["predicted_departures"]) and pd.notna(r["predicted_arrivals"]):
-                kc[5].metric("Prediksi jam berikut", f"↑ {r['predicted_departures']:.1f} · ↓ {r['predicted_arrivals']:.1f}",
-                             help="↑ berangkat · ↓ tiba, untuk jam target forecast")
-            else:
-                kc[5].metric("Prediksi jam berikut", "—", help="stasiun ini tidak punya forecast")
-            if cap is not None:
-                tot = b + d + bo + do_
-                if tot > cap:
-                    st.warning(f"Angka feed tidak konsisten: {b} sepeda + {d} dock + {bo + do_} rusak = {tot}, lebih dari "
-                               f"kapasitas {cap} (selisih +{tot - cap}). Dashboard hanya menampilkan angka dari feed; "
-                               "sumber selisihnya belum diketahui.")
-                else:
-                    st.caption(f"Cek angka: {b} sepeda + {d} dock + {bo + do_} rusak/nonaktif = {tot} dari kapasitas {cap}; "
-                               f"{cap - tot} slot tidak dilaporkan feed.")
-
-        st.subheader("Prioritas pemeriksaan stasiun (eksploratif)")
-        pr = lt[has_fc & lt["fresh"] & lt["is_installed"].fillna(False)].copy()
-        if pr.empty:
-            st.info("Tidak ada stasiun dengan data fresh DAN forecast valid saat ini, sehingga prioritas tidak dihitung. "
-                    + ("(Feed stale.)" if not (obs_age is not None and obs_age <= FRESH_S) else ""))
-        else:
-            pr["skor_berangkat"] = np.where(pr["is_renting"].fillna(False), pr["predicted_departures"] / pr["num_bikes_available"].clip(lower=1), np.nan)
-            pr["skor_tiba"] = np.where(pr["is_returning"].fillna(False), pr["predicted_arrivals"] / pr["num_docks_available"].clip(lower=1), np.nan)
-            pr["skor"] = pr[["skor_berangkat", "skor_tiba"]].max(axis=1)
-            pr["alasan"] = np.where(pr["skor_berangkat"].fillna(-1) >= pr["skor_tiba"].fillna(-1),
-                                    "prediksi berangkat " + pr["predicted_departures"].round(2).astype(str) + " / sepeda " + pr["num_bikes_available"].astype(str),
-                                    "prediksi tiba " + pr["predicted_arrivals"].round(2).astype(str) + " / dock " + pr["num_docks_available"].astype(str))
-            top = pr.sort_values("skor", ascending=False).head(10)
-            st.dataframe(top[["station_name", "skor", "alasan", "num_bikes_available", "num_docks_available", "predicted_departures",
-                              "predicted_arrivals"]].rename(columns={"station_name": "Stasiun", "skor": "Skor",
-                              "alasan": "Alasan (pembilang / penyebut)", "num_bikes_available": "Sepeda", "num_docks_available": "Dock",
-                              "predicted_departures": "Pred. berangkat", "predicted_arrivals": "Pred. tiba"}),
-                         hide_index=True, use_container_width=True)
-            st.caption("Skor = max(prediksi berangkat ÷ max(sepeda,1), prediksi tiba ÷ max(dock,1)) untuk jam target. "
-                       "Ini rasio eksploratif, bukan probabilitas dan bukan waktu pasti stasiun kosong/penuh.")
-
-        st.subheader("Window streaming 15 menit (slide 5 menit) yang sudah final")
-        if wn.empty:
-            st.info("Belum ada window final: window baru ditulis setelah watermark (10 menit) melewati akhir window.")
-        else:
-            agg = wn.groupby("window_end_utc").agg(mean_bikes=("mean_bikes", "sum"), empty_ratio=("empty_obs_ratio", "mean"),
-                                                   n_obs=("n_observations", "mean"), stations=("station_id", "nunique")).reset_index()
-            agg["window_end_local"] = pd.to_datetime(agg["window_end_utc"], utc=True).dt.tz_convert(TZ)
-            fw = go.Figure()
-            fw.add_trace(go.Scatter(x=agg["window_end_local"], y=agg["mean_bikes"], mode="lines+markers", name="Σ rata-rata sepeda"))
-            fw.update_layout(title="Total rata-rata sepeda tersedia per window (semua stasiun JC)", xaxis_title=f"Akhir window ({TZ})",
-                             yaxis_title="sepeda", height=320, margin=dict(t=40, b=0))
-            st.plotly_chart(fw, use_container_width=True)
-            last_w = wn[wn["window_end_utc"] == wn["window_end_utc"].max()]
-            st.caption(f"Window terakhir berakhir {local(last_w['window_end_utc'].iloc[0])}: {len(last_w)} stasiun, rata-rata "
-                       f"{last_w['n_observations'].mean():.1f} observasi/stasiun (diharapkan {int(last_w['expected_observations'].iloc[0])}), "
-                       f"proporsi observasi kosong rata-rata {last_w['empty_obs_ratio'].mean():.1%}. "
-                       "‘Proporsi observasi’, bukan menit kosong pasti.")
 
 with tab1:
     overview_live()
@@ -379,118 +446,135 @@ with tab2:
     except Q.DBUnavailable as e:
         st.error(f"Database tidak dapat dihubungi: {e}"); st.stop()
     names = dict(zip(ds["canonical_station_id"], ds["station_name"]))
-    st.markdown("Arus historis dari **data perjalanan (CSV JC-)**, bukan dari GBFS. Internal-JC OD = asal **dan** tujuan di Jersey City.")
-    a, b = st.columns([1, 1])
-    with a:
-        period = st.selectbox("Periode", ["all", "reference", "train", "validation", "test"], index=0)
-        hours = st.slider("Jam lokal keberangkatan (untuk filter jam)", 0, 23, (0, 23))
-        daytype = st.radio("Jenis hari", ["Semua", "Hari kerja", "Akhir pekan"], horizontal=True)
-    filt = hours != (0, 23) or daytype != "Semua"
-    try:
-        if filt:
-            wk = None if daytype == "Semua" else (daytype == "Akhir pekan")
-            od = cached("top_od_filtered", list(range(hours[0], hours[1] + 1)), wk)
-            sub = f"filter jam {hours[0]:02d}–{hours[1]:02d}, {daytype.lower()} (seluruh periode data)"
+    st.caption("Semua grafik di tab ini berasal dari **arsip perjalanan historis (CSV JC-)**, bukan dari feed live. "
+               "Internal-JC = asal **dan** tujuan sama-sama di Jersey City.")
+    s_od, s_week, s_nmf, s_coh = st.tabs(["Rute terpopuler", "Jam sibuk mingguan", "Pola pasangan stasiun (NMF)",
+                                          "Perjalanan lintas batas"])
+
+    with s_od:
+        f1c, f2c, f3c = st.columns([1, 1.4, 1.2])
+        hours = f2c.slider("Jam keberangkatan", 0, 23, (0, 23))
+        daytype = f3c.radio("Jenis hari", ["Semua", "Hari kerja", "Akhir pekan"], horizontal=True)
+        filt = hours != (0, 23) or daytype != "Semua"
+        period = f1c.selectbox("Periode", ["all", "reference", "train", "validation", "test"], index=0, disabled=filt,
+                               format_func=lambda p: {"all": "Semua data", "reference": "Referensi (Jan–Mar 2025)",
+                                                      "train": "Latih (Apr–Des 2025)", "validation": "Validasi (Jan–Mar 2026)",
+                                                      "test": "Uji (Apr–Sep 2026)"}[p],
+                               help="Nonaktif saat filter jam/hari dipakai (filter itu memakai seluruh periode).")
+        try:
+            if filt:
+                wk = None if daytype == "Semua" else (daytype == "Akhir pekan")
+                od = cached("top_od_filtered", list(range(hours[0], hours[1] + 1)), wk)
+                sub = f"jam {hours[0]:02d}–{hours[1]:02d}, {daytype.lower()}"
+            else:
+                od = cached("top_od", period).head(15)
+                sub = {"all": "semua data"}.get(period, f"periode {period}")
+        except Q.DBUnavailable as e:
+            st.error(f"Database tidak dapat dihubungi: {e}"); st.stop()
+        if od.empty:
+            st.info("Tidak ada perjalanan internal-JC untuk filter ini.")
         else:
-            od = cached("top_od", period).head(15)
-            sub = f"periode {period}"
-    except Q.DBUnavailable as e:
-        st.error(f"Database tidak dapat dihubungi: {e}"); st.stop()
-    if od.empty:
-        st.info("Tidak ada perjalanan internal-JC untuk filter ini.")
-    else:
-        od["pair"] = od["origin_name"].fillna(od["origin_id"]) + " → " + od["destination_name"].fillna(od["destination_id"])
-        fb = px.bar(od.iloc[::-1], x="trip_count", y="pair", orientation="h", height=520,
-                    labels={"trip_count": "jumlah perjalanan", "pair": ""}, color_discrete_sequence=["#1f77b4"])
-        fb.update_layout(title=f"15 pasangan asal→tujuan internal-JC teratas ({sub})", margin=dict(t=40))
-        with b:
-            fl = go.Figure()
-            for _, r in od.head(15).iterrows():
-                fl.add_trace(go.Scattermapbox(lat=[r["o_lat"], r["d_lat"]], lon=[r["o_lon"], r["d_lon"]], mode="lines",
-                                           line=dict(width=1 + 6 * r["trip_count"] / od["trip_count"].max(), color="#d62728"),
-                                           hovertext=f"{r['pair']}: {r['trip_count']}", hoverinfo="text", showlegend=False))
-            fl.add_trace(go.Scattermapbox(lat=ds["lat"], lon=ds["lon"], mode="markers", marker=dict(size=6, color="#1f77b4"),
-                                       hovertext=ds["station_name"], hoverinfo="text", showlegend=False))
-            fl.update_layout(mapbox=dict(style=basemap, center=dict(lat=float(ds["lat"].mean()), lon=float(ds["lon"].mean())), zoom=12),
-                             height=520, margin=dict(l=0, r=0, t=40, b=0), title="Garis lurus asal→tujuan (bukan rute jalan)")
-            st.plotly_chart(fl, use_container_width=True)
-        st.plotly_chart(fb, use_container_width=True)
-        top1 = od.iloc[0]
-        st.caption(f"Insight (query aktual): pasangan teratas {top1['pair']} dengan {int(top1['trip_count'])} perjalanan; "
-                   f"15 pasangan teratas = {int(od['trip_count'].sum())} perjalanan. Arah A→B dan B→A dihitung terpisah.")
+            od["pair"] = od["origin_name"].fillna(od["origin_id"]) + " → " + od["destination_name"].fillna(od["destination_id"])
+            top1 = od.iloc[0]
+            st.markdown(f"Rute tersibuk ({sub}): **{top1['pair']}** dengan **{int(top1['trip_count']):,}** perjalanan. "
+                        f"15 rute teratas = {int(od['trip_count'].sum()):,} perjalanan.")
+            a, b = st.columns([1, 1], gap="medium")
+            with a:
+                fb = px.bar(od.iloc[::-1], x="trip_count", y="pair", orientation="h", height=520,
+                            labels={"trip_count": "jumlah perjalanan", "pair": ""}, color_discrete_sequence=["#1c7ed6"])
+                fb.update_layout(title="15 rute asal → tujuan teratas", margin=dict(t=40, l=0, r=0))
+                st.plotly_chart(fb, use_container_width=True)
+            with b:
+                fl = go.Figure()
+                for _, r in od.head(15).iterrows():
+                    fl.add_trace(go.Scattermapbox(lat=[r["o_lat"], r["d_lat"]], lon=[r["o_lon"], r["d_lon"]], mode="lines",
+                                                  line=dict(width=1 + 6 * r["trip_count"] / od["trip_count"].max(), color="#c92a2a"),
+                                                  hovertext=f"{r['pair']}: {r['trip_count']}", hoverinfo="text", showlegend=False))
+                fl.add_trace(go.Scattermapbox(lat=ds["lat"], lon=ds["lon"], mode="markers", marker=dict(size=6, color="#1c7ed6"),
+                                              hovertext=ds["station_name"], hoverinfo="text", showlegend=False))
+                fl.update_layout(mapbox=dict(style=basemap, center=dict(lat=float(ds["lat"].mean()), lon=float(ds["lon"].mean())), zoom=12),
+                                 height=520, margin=dict(l=0, r=0, t=40, b=0), title="Di peta (garis lurus, bukan rute jalan)")
+                st.plotly_chart(fl, use_container_width=True)
+            st.caption("Arah A→B dan B→A dihitung terpisah. Garis makin tebal = makin banyak perjalanan.")
 
-    st.subheader("Pola mingguan: rata-rata per station-hour tercakup")
-    s1, s2 = st.columns([1, 1])
-    target = s1.radio("Target", ["departures", "arrivals"], horizontal=True, format_func=lambda x: "Keberangkatan" if x == "departures" else "Kedatangan")
-    station = s2.selectbox("Stasiun", ["(semua stasiun JC)"] + sorted(ds["canonical_station_id"], key=lambda s: names.get(s, s)),
-                           format_func=lambda s: s if s.startswith("(") else f"{names.get(s, s)} ({s})")
-    hm = cached("heatmap", None if station.startswith("(") else station)
-    if hm.empty:
-        st.info("Tidak ada data heatmap.")
-    else:
-        hm["mean"] = hm[target] / hm["covered_hours"].replace(0, np.nan)
-        pv = hm.pivot(index="local_dow", columns="local_hour", values="mean").reindex(index=range(1, 8))
-        fh = px.imshow(pv.values, x=list(range(24)), y=[DOW[d] for d in pv.index], color_continuous_scale="YlOrRd", aspect="auto",
-                       labels=dict(x="Jam lokal (America/New_York)", y="Hari", color="perjalanan / station-hour"), height=330)
-        fh.update_layout(title=f"Rata-rata {'keberangkatan' if target == 'departures' else 'kedatangan'} per jam & hari — "
-                               f"{'semua stasiun' if station.startswith('(') else names.get(station, station)}", margin=dict(t=40))
-        st.plotly_chart(fh, use_container_width=True)
-        peak = hm.loc[hm["mean"].idxmax()]
-        st.caption(f"Insight: puncak rata-rata pada {DOW[int(peak['local_dow'])]} jam {int(peak['local_hour']):02d}:00 "
-                   f"({peak['mean']:.2f} per station-hour). Penyebut = jumlah station-hour tercakup (coverage), bukan hanya jam bernilai nonzero.")
+    with s_week:
+        s1, s2 = st.columns([1, 2])
+        target = s1.radio("Yang dihitung", ["departures", "arrivals"], horizontal=True,
+                          format_func=lambda x: "Keberangkatan" if x == "departures" else "Kedatangan")
+        station = s2.selectbox("Stasiun", ["(semua stasiun JC)"] + sorted(ds["canonical_station_id"], key=lambda s: names.get(s, s)),
+                               format_func=lambda s: s if s.startswith("(") else f"{names.get(s, s)} ({s})")
+        hm = cached("heatmap", None if station.startswith("(") else station)
+        if hm.empty:
+            st.info("Tidak ada data heatmap.")
+        else:
+            hm["mean"] = hm[target] / hm["covered_hours"].replace(0, np.nan)
+            peak = hm.loc[hm["mean"].idxmax()]
+            st.markdown(f"Paling sibuk: **{DOW[int(peak['local_dow'])]} jam {int(peak['local_hour']):02d}:00** "
+                        f"(rata-rata {peak['mean']:.2f} {'keberangkatan' if target == 'departures' else 'kedatangan'} per stasiun per jam).")
+            pv = hm.pivot(index="local_dow", columns="local_hour", values="mean").reindex(index=range(1, 8))
+            fh = px.imshow(pv.values, x=list(range(24)), y=[DOW[d] for d in pv.index], color_continuous_scale="YlOrRd", aspect="auto",
+                           labels=dict(x="Jam lokal (America/New_York)", y="Hari", color="per stasiun-jam"), height=360)
+            fh.update_layout(margin=dict(t=10))
+            st.plotly_chart(fh, use_container_width=True)
+            st.caption("Makin gelap = makin ramai. Nilai = rata-rata per jam stasiun yang tercakup data (termasuk jam bernilai nol).")
 
-    c5, c6 = st.columns([1, 1])
-    with c5:
-        st.subheader("Kohort batas wilayah")
-        ch = cached("cohorts")
-        st.dataframe(ch.rename(columns={"cohort": "Kohort", "trips": "Perjalanan"}), hide_index=True, use_container_width=True, height=300)
-        st.caption("Perjalanan dengan tepat satu ujung di JC dihitung untuk target sisi JC dan dilaporkan terpisah; "
-                   "‘unknown’ = stasiun yang scope-nya tidak dapat dibuktikan. Arsip JC- hanya memuat perjalanan yang tercatat di arsip tsb.")
-    with c6:
-        st.subheader("Pola NMF (blok referensi)")
+    with s_nmf:
         pat, edges = cached("nmf")
         if pat.empty:
             st.info("Belum ada pola NMF.")
         else:
             kk = int(pat["k"].min())
             p = pat[pat["k"] == kk]
-            comp = st.selectbox("Komponen", sorted(p["component"].unique()), format_func=lambda c: f"pattern_{c + 1}")
-            w = p[p["component"] == comp].sort_values("hour_of_week")["weight"].to_numpy().reshape(7, 24)
-            fn = px.imshow(w, x=list(range(24)), y=[DOW[d] for d in range(1, 8)], color_continuous_scale="Blues", aspect="auto",
-                           labels=dict(x="Jam lokal", y="Hari", color="bobot W"), height=260)
-            fn.update_layout(title=f"Bobot waktu pattern_{comp + 1} (K={kk}; label netral)", margin=dict(t=40))
-            st.plotly_chart(fn, use_container_width=True)
-            e = edges[(edges["k"] == kk) & (edges["component"] == comp)].head(8)
-            e["pasangan"] = e["origin_name"].fillna(e["origin_id"]) + " → " + e["destination_name"].fillna(e["destination_id"])
-            st.dataframe(e[["rank", "pasangan", "weight"]], hide_index=True, use_container_width=True)
+            st.markdown(f"NMF memecah semua perjalanan menjadi **{kk} pola** yang muncul berulang. Tiap pola punya dua sisi: "
+                        "**kapan** terjadi (heatmap kiri) dan **antara stasiun mana** (peta kanan). Nama pola sengaja netral; "
+                        "artinya dibaca dari jam dan rutenya.")
+            nc1, nc2 = st.columns([1, 1.6])
+            comp = nc1.selectbox("Pola", sorted(p["component"].unique()), format_func=lambda c: f"Pola {c + 1}")
+            top_n = nc2.slider("Jumlah pasangan stasiun di peta", 5, 30, 15, key="nmf_top_n")
+            a, b = st.columns([1, 1.2], gap="medium")
+            with a:
+                w = p[p["component"] == comp].sort_values("hour_of_week")["weight"].to_numpy().reshape(7, 24)
+                fn = px.imshow(w, x=list(range(24)), y=[DOW[d] for d in range(1, 8)], color_continuous_scale="Blues", aspect="auto",
+                               labels=dict(x="Jam lokal", y="Hari", color="bobot"), height=300)
+                fn.update_layout(title=f"Kapan Pola {comp + 1} aktif", margin=dict(t=40))
+                st.plotly_chart(fn, use_container_width=True)
+                e = edges[(edges["k"] == kk) & (edges["component"] == comp)].head(8).copy()
+                e["pasangan"] = e["origin_name"].fillna(e["origin_id"]) + " → " + e["destination_name"].fillna(e["destination_id"])
+                st.dataframe(e[["rank", "pasangan", "weight"]], hide_index=True, use_container_width=True,
+                             column_config={"rank": "#", "pasangan": "Pasangan stasiun", "weight": st.column_config.NumberColumn("Bobot", format="%.3f")})
+            with b:
+                et = edges[(edges["k"] == kk) & (edges["component"] == comp)].head(top_n).dropna(subset=["o_lat", "o_lon", "d_lat", "d_lon"])
+                if et.empty:
+                    st.info("Tidak ada pasangan dengan koordinat untuk ditampilkan di peta.")
+                else:
+                    wmax = float(et["weight"].max()) or 1.0
+                    fm = go.Figure()
+                    for r in et.itertuples():
+                        fm.add_trace(go.Scattermapbox(
+                            lon=[r.o_lon, r.d_lon], lat=[r.o_lat, r.d_lat], mode="lines",
+                            line=dict(width=1 + 7 * float(r.weight) / wmax, color="rgba(28,126,214,0.6)"),
+                            hoverinfo="text", showlegend=False,
+                            text=f"#{r.rank}: {r.origin_name} → {r.destination_name} (bobot {r.weight:.3f})"))
+                    pts = pd.concat([et[["origin_name", "o_lat", "o_lon"]].set_axis(["name", "lat", "lon"], axis=1),
+                                     et[["destination_name", "d_lat", "d_lon"]].set_axis(["name", "lat", "lon"], axis=1)]
+                                    ).drop_duplicates(subset=["lat", "lon"])
+                    fm.add_trace(go.Scattermapbox(lon=pts["lon"], lat=pts["lat"], mode="markers", marker=dict(size=7, color="#c92a2a"),
+                                                  hoverinfo="text", text=pts["name"].fillna("stasiun"), showlegend=False))
+                    fm.update_layout(mapbox=dict(style=basemap, zoom=12.2,
+                                                 center=dict(lat=float(pts["lat"].mean()), lon=float(pts["lon"].mean()))),
+                                     title=f"Antara stasiun mana Pola {comp + 1} terjadi",
+                                     margin=dict(l=0, r=0, t=40, b=0), height=520)
+                    st.plotly_chart(fm, use_container_width=True)
+            st.caption("Bobot adalah kekuatan pola, bukan jumlah perjalanan. Pola dipelajari dari perjalanan Jan–Mar 2025 "
+                       "(blok referensi), sehingga stasiun yang dibuka setelahnya belum muncul.")
 
-            top_n = st.slider("Jumlah pasangan di peta", 5, 30, 15, key="nmf_top_n")
-            et = edges[(edges["k"] == kk) & (edges["component"] == comp)].head(top_n).dropna(
-                subset=["o_lat", "o_lon", "d_lat", "d_lon"])
-            if et.empty:
-                st.info("Tidak ada pasangan dengan koordinat untuk ditampilkan di peta.")
-            else:
-                wmax = float(et["weight"].max()) or 1.0
-                fm = go.Figure()
-                for r in et.itertuples():
-                    fm.add_trace(go.Scattermapbox(
-                        lon=[r.o_lon, r.d_lon], lat=[r.o_lat, r.d_lat], mode="lines",
-                        line=dict(width=1 + 7 * float(r.weight) / wmax, color="rgba(31,119,180,0.55)"),
-                        hoverinfo="text", showlegend=False,
-                        text=f"#{r.rank}: {r.origin_name} → {r.destination_name} (bobot {r.weight:.3f})"))
-                pts = pd.concat([et[["origin_name", "o_lat", "o_lon"]].set_axis(["name", "lat", "lon"], axis=1),
-                                 et[["destination_name", "d_lat", "d_lon"]].set_axis(["name", "lat", "lon"], axis=1)]
-                                ).drop_duplicates(subset=["lat", "lon"])
-                fm.add_trace(go.Scattermapbox(lon=pts["lon"], lat=pts["lat"], mode="markers", marker=dict(size=7, color="#d62728"),
-                                              hoverinfo="text", text=pts["name"].fillna("stasiun"), showlegend=False))
-                fm.update_layout(mapbox=dict(style=basemap, zoom=12.2,
-                                             center=dict(lat=float(pts["lat"].mean()), lon=float(pts["lon"].mean()))),
-                                 title=f"Pasangan asal→tujuan teratas pattern_{comp + 1} (K={kk})",
-                                 margin=dict(l=0, r=0, t=40, b=0), height=420)
-                st.plotly_chart(fm, use_container_width=True)
-                st.caption("Garis = pasangan asal→tujuan dengan bobot H tertinggi untuk komponen ini; makin tebal makin besar bobot. "
-                           "Bobot ini komponen NMF dari trip referensi Jan–Mar 2025, bukan jumlah trip. Stasiun yang dibuka "
-                           "setelah periode referensi tidak punya pasangan dan tidak muncul.")
+    with s_coh:
+        ch = cached("cohorts")
+        c5, c6 = st.columns([1, 1])
+        c5.dataframe(ch.rename(columns={"cohort": "Kohort", "trips": "Perjalanan"}), hide_index=True, use_container_width=True)
+        c6.markdown("Perjalanan dengan **satu ujung saja** di Jersey City (misalnya dari Hoboken) dihitung untuk stasiun "
+                    "di sisi JC, tetapi dilaporkan terpisah di sini.\n\n‘unknown’ = stasiun yang wilayahnya tidak dapat "
+                    "dibuktikan. Arsip JC- hanya memuat perjalanan yang tercatat di arsip tersebut.")
 
 # ------------------------------------------------------------------ TAB 3
 with tab3:
@@ -504,60 +588,62 @@ with tab3:
     lab = mt["metric_label"].iloc[0]
     if lab == "SMOKE_ONLY":
         st.warning("Metrik berlabel SMOKE_ONLY: uji plumbing satu bulan (test 27–31 Jan 2025), bukan hasil penelitian/laporan.")
+    eval_name = "walk-forward" if VARIANT == "f3" else "test"
     tgt = st.radio("Target", ["departures", "arrivals"], horizontal=True, key="t3",
                    format_func=lambda x: "Keberangkatan" if x == "departures" else "Kedatangan")
+    tname = "keberangkatan" if tgt == "departures" else "kedatangan"
     allm = mt[(mt["target"] == tgt) & (mt["slice"] == "all")]
-    tbl = allm.pivot_table(index="model_name", columns=["split", "metric"], values="value")
-    tbl.columns = [f"{s} {m.upper()}" for s, m in tbl.columns]
-    st.dataframe(tbl.round(4).astype(object).where(tbl.notna(), "—"), use_container_width=True)
-    if VARIANT == "f3":
-        st.caption("Walk-forward bulanan: untuk tiap bulan uji m (Okt 2025 … Sep 2026) setiap kandidat di-fit pada semua bulan < m "
-                   "lalu memprediksi bulan m; MAE/RMSE di atas adalah gabungan 12 bulan. MEAN_ACTUAL vs MEAN_PRED menunjukkan bias. "
-                   "Kandidat: f1_reference_baseline (profil historis f1), seasonal_naive_lag (rata-rata bulan m-4..m-2), "
-                   "gbt_f2recipe (fitur f1 + cuaca), gbt_f3core (lag + umur stasiun + jumlah stasiun + musim), "
-                   "gbt_f3wx (+ cuaca), gbt_f3wxhol (+ cuaca + hari libur). Aturan pilih: MAE gabungan terendah.")
-    else:
-        fams = ("RF/GBT × {f1-kontrol, +libur, +cuaca, +cuaca+libur}" if VARIANT == "f2" else "RF, RF+NMF, GBT, GBT+NMF")
-        st.caption(f"Semua kandidat dinilai di validation; hanya baseline dan kandidat terbaik per keluarga ({fams}) "
-                   "yang di-refit dan diuji pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
-    if VARIANT == "f2":
-        st.caption("Nama kandidat f2: base = fitur f1 (kontrol), base_hol = + hari libur, base_wx = + cuaca, base_wxhol = + keduanya.")
-    eval_name = "walk-forward" if VARIANT == "f3" else "test"
     test_mae = allm[(allm["split"] == EVAL_SPLIT) & (allm["metric"] == "mae")].sort_values("value")
-    fbm = px.bar(test_mae, x="model_name", y="value", color="model_name", color_discrete_map={m: model_color(m) for m in test_mae["model_name"]}, height=320,
-                 labels={"value": "MAE (perjalanan per station-hour)", "model_name": "model"})
-    fbm.update_layout(title=f"MAE {eval_name} per model — {tgt}", showlegend=False, margin=dict(t=40))
-    st.plotly_chart(fbm, use_container_width=True)
-    best = test_mae.iloc[0]
-    base = test_mae[test_mae["model_name"] == BASELINE]
-    if len(base):
-        st.caption(f"Insight: MAE {eval_name} terendah {best['model_name']} = {best['value']:.3f}; baseline profil referensi = "
-                   f"{base['value'].iloc[0]:.3f} (selisih {best['value'] - base['value'].iloc[0]:+.3f}).")
+    maes = dict(zip(test_mae["model_name"], test_mae["value"]))
+    sel_name = (reg.get("selected") or {}).get(tgt, {}).get("name")
+
+    # ---- headline cards
+    if sel_name in maes and BASELINE in maes:
+        d = maes[sel_name] - maes[BASELINE]
+        hc = st.columns(3)
+        hc[0].metric("Model yang dipakai", lbl(sel_name), help=f"nama teknis: {sel_name}")
+        hc[1].metric(f"Rata-rata meleset ({eval_name})", f"{maes[sel_name]:.3f} perjalanan",
+                     delta=f"{d:+.3f} vs baseline", delta_color="inverse",
+                     help="MAE: selisih absolut rata-rata antara prediksi dan kenyataan, per stasiun per jam")
+        hc[2].metric("Lebih baik dari baseline", f"{-d / maes[BASELINE]:.1%}",
+                     help=f"baseline = {lbl(BASELINE)} (MAE {maes[BASELINE]:.3f})")
+        st.markdown(f"Artinya, untuk satu stasiun dalam satu jam, prediksi {tname} model rata-rata meleset sekitar "
+                    f"**{maes[sel_name]:.2f} perjalanan**. Ini dihitung dari "
+                    + ("12 bulan uji (Okt 2025 – Sep 2026), dan tiap bulan diprediksi oleh model yang hanya melihat bulan-bulan sebelumnya."
+                       if VARIANT == "f3" else "periode test."))
+    elif len(test_mae):
+        best = test_mae.iloc[0]
+        st.markdown(f"MAE {eval_name} terendah: **{lbl(best['model_name'])}** = {best['value']:.3f}.")
 
     if VARIANT == "f3":
         pf = mt[(mt["target"] == tgt) & (mt["split"] == "walkforward") & mt["slice"].str.startswith("fold=") & (mt["metric"] == "mae")].copy()
         if not pf.empty:
             pf["bulan"] = pf["slice"].str.slice(5)
+            show = st.multiselect("Model di grafik per bulan", sorted(pf["model_name"].unique()), format_func=lbl,
+                                  default=[m for m in (BASELINE, "seasonal_naive_lag", sel_name) if m in set(pf["model_name"])],
+                                  key="fold_models")
             ff = go.Figure()
-            for mname, g in pf.sort_values("bulan").groupby("model_name"):
-                ff.add_trace(go.Scatter(x=g["bulan"], y=g["value"], mode="lines+markers", name=mname, line=dict(color=model_color(mname))))
+            for mname, g in pf[pf["model_name"].isin(show)].sort_values("bulan").groupby("model_name"):
+                ff.add_trace(go.Scatter(x=g["bulan"], y=g["value"], mode="lines+markers", name=lbl(mname),
+                                        line=dict(color=model_color(mname), width=2), marker=dict(size=8)))
             months = sorted(pf["bulan"].unique())
             post = [i for i, b in enumerate(months) if "2026-04" <= b <= "2026-09"]
             if post:   # category axis: shade by position so the band covers whole months
                 ff.add_vrect(x0=post[0] - 0.5, x1=post[-1] + 0.5, fillcolor="#999999", opacity=0.12, line_width=0,
                              annotation_text="post-hoc (bulan test f1)", annotation_position="top left")
-            ff.update_layout(title=f"MAE per bulan uji (fold walk-forward) — {tgt}", xaxis_title="bulan uji", yaxis_title="MAE",
-                             xaxis=dict(type="category", categoryorder="array", categoryarray=months), height=360, margin=dict(t=40))
+            ff.update_layout(title=f"Seberapa meleset tiap bulan — {tname} (makin rendah makin baik)", xaxis_title="bulan uji",
+                             yaxis_title="MAE", xaxis=dict(type="category", categoryorder="array", categoryarray=months),
+                             height=380, margin=dict(t=50), legend=dict(orientation="h", y=-0.25), hovermode="x unified")
             st.plotly_chart(ff, use_container_width=True)
-            st.caption("Tiap titik = MAE satu bulan yang diprediksi oleh model yang hanya melihat bulan-bulan sebelumnya. "
-                       "Lonjakan Des 2025: jaringan baru bertambah dari 53 ke 77 stasiun (Agu–Des 2025) dan musim dingin.")
+            st.caption("Lonjakan Des 2025: jaringan bertambah dari 53 ke 77 stasiun (Agu–Des 2025), ditambah musim dingin.")
 
+    st.subheader("Prediksi vs kenyataan")
     models = sorted(allm["model_name"].unique())
-    default_pick = ((BASELINE, "gbt_f2recipe") if VARIANT == "f3" else ("baseline",))
-    pick = st.multiselect("Model pada grafik", models, default=[m for m in models if m in default_pick or m.startswith("gbt_base")])
-    ds3 = cached("dim_station")
-    st_pick = st.selectbox("Stasiun (opsional)", ["(agregat semua stasiun)"] + sorted(ds3["canonical_station_id"]), key="s3",
-                           format_func=lambda s: s if s.startswith("(") else f"{dict(zip(ds3['canonical_station_id'], ds3['station_name'])).get(s, s)} ({s})")
+    default_pick = [m for m in models if m in ((BASELINE, sel_name) if VARIANT == "f3" else ("baseline",)) or m.startswith("gbt_base")]
+    p1, p2 = st.columns([1.4, 1])
+    pick = p1.multiselect("Model", models, default=default_pick, format_func=lbl, key="series_models")
+    st_pick = p2.selectbox("Stasiun", ["(semua stasiun)"] + sorted(ds["canonical_station_id"], key=lambda s: names.get(s, s)), key="s3",
+                           format_func=lambda s: s if s.startswith("(") else f"{names.get(s, s)} ({s})")
     ser = cached("test_series", tgt, pick or [BASELINE], None if st_pick.startswith("(") else st_pick)
     if ser.empty:
         st.info(f"Tidak ada prediksi {eval_name} untuk pilihan ini.")
@@ -565,27 +651,44 @@ with tab3:
         ser["t"] = pd.to_datetime(ser["hour_start_utc"], utc=True).dt.tz_convert(TZ)
         fl = go.Figure()
         act = ser.drop_duplicates("hour_start_utc")
-        fl.add_trace(go.Scatter(x=act["t"], y=act["actual"], name="aktual", line=dict(color="#222222", width=2)))
+        fl.add_trace(go.Scatter(x=act["t"], y=act["actual"], name="Kenyataan", line=dict(color="#222222", width=2)))
         for mname, g in ser.groupby("model_name"):
-            fl.add_trace(go.Scatter(x=g["t"], y=g["prediction"], name=mname, line=dict(color=model_color(mname), dash="dot")))
+            fl.add_trace(go.Scatter(x=g["t"], y=g["prediction"], name=lbl(mname), line=dict(color=model_color(mname), width=2, dash="dot")))
         daily = (ser["granularity"] == "station_day").any()
-        unit = "perjalanan per hari lokal" if daily else "perjalanan per jam"
-        fl.update_layout(title=f"Aktual vs prediksi pada periode {eval_name} — {tgt} ({'jumlah semua stasiun' if st_pick.startswith('(') else st_pick})",
-                         xaxis_title=f"{'Tanggal' if daily else 'Jam'} ({TZ})", yaxis_title=unit, height=380, margin=dict(t=40))
-        if daily:
-            st.caption("Mode besar: per stasiun disajikan sebagai jumlah harian (prediksi per jam lengkap tersimpan di HDFS "
-                       + ("gold/predictions_walkforward_f3)." if VARIANT == "f3" else "gold/predictions_test)."))
+        unit = "perjalanan per hari" if daily else "perjalanan per jam"
+        fl.update_layout(xaxis_title=f"{'Tanggal' if daily else 'Jam'} ({TZ})", yaxis_title=unit, height=380,
+                         margin=dict(t=20), legend=dict(orientation="h", y=-0.25), hovermode="x unified")
         st.plotly_chart(fl, use_container_width=True)
-        st.caption("Aktual = perjalanan tercatat dari data historis (bukan GBFS). Jam dengan label tidak lengkap (mis. ekor arsip) tidak dievaluasi.")
+        st.caption("Garis hitam = perjalanan yang benar-benar tercatat (data historis, bukan GBFS); garis putus-putus = prediksi. "
+                   + ("Per stasiun ditampilkan sebagai jumlah harian. " if daily else "")
+                   + "Jam dengan label tidak lengkap (mis. ekor arsip) tidak dievaluasi.")
 
-    st.subheader({"f2": "Ablation cuaca/hari libur", "f3": "Ablation fitur f3"}.get(VARIANT, "Ablation NMF")
-                 + " & perbandingan model (paired day bootstrap, CI 95%)")
-    bt = mt[(mt["target"] == tgt) & (mt["slice"] == "paired_day_bootstrap")].pivot_table(index=["model_name", "n"], columns="metric", values="value").reset_index()
-    if not bt.empty:
-        bt = bt.rename(columns={"model_name": "perbandingan (A − B)", "n": "hari", "mae_diff": "selisih MAE", "ci95_low": "CI low", "ci95_high": "CI high"})
-        st.dataframe(bt.round(4), hide_index=True, use_container_width=True)
-        st.caption("Selisih MAE negatif = A lebih baik. CI yang mencakup 0 berarti tidak ada bukti perbedaan pada sampel ini.")
+    with st.expander("Tabel lengkap semua kandidat model"):
+        tbl = allm.pivot_table(index="model_name", columns=["split", "metric"], values="value")
+        tbl.columns = [f"{s} {m.upper()}" for s, m in tbl.columns]
+        tbl.index = [f"{lbl(i)} ({i})" for i in tbl.index]
+        st.dataframe(tbl.round(4).astype(object).where(tbl.notna(), "—"), use_container_width=True)
+        if VARIANT == "f3":
+            st.caption("Walk-forward: untuk tiap bulan uji m, setiap kandidat di-fit pada semua bulan sebelum m lalu memprediksi m; "
+                       "angka di atas gabungan 12 bulan. MEAN_ACTUAL vs MEAN_PRED menunjukkan bias. Aturan pilih: MAE gabungan "
+                       "terendah; kandidat jaringan (f3b) hanya dipakai jika lolos aturan adopsi ADR-017.")
+        else:
+            fams = ("RF/GBT × {f1-kontrol, +libur, +cuaca, +cuaca+libur}" if VARIANT == "f2" else "RF, RF+NMF, GBT, GBT+NMF")
+            st.caption(f"Semua kandidat dinilai di validation; hanya baseline dan kandidat terbaik per keluarga ({fams}) "
+                       "yang di-refit dan diuji pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
+
+    with st.expander("Apakah perbedaannya nyata? (paired day bootstrap, CI 95%)"):
+        bt = mt[(mt["target"] == tgt) & (mt["slice"] == "paired_day_bootstrap")].pivot_table(index=["model_name", "n"], columns="metric", values="value").reset_index()
+        if bt.empty:
+            st.info("Belum ada hasil bootstrap.")
+        else:
+            bt["kesimpulan"] = np.where(bt["ci95_high"] < 0, "A lebih baik", np.where(bt["ci95_low"] > 0, "B lebih baik", "tidak ada bukti beda"))
+            bt = bt.rename(columns={"model_name": "perbandingan (A − B)", "n": "hari", "mae_diff": "selisih MAE", "ci95_low": "CI bawah", "ci95_high": "CI atas"})
+            st.dataframe(bt.round(4), hide_index=True, use_container_width=True)
+            st.caption("Selisih negatif = A lebih baik. Jika selang CI mencakup 0, sampel ini tidak cukup untuk menyatakan ada perbedaan.")
+
     sl = mt[(mt["target"] == tgt) & (mt["split"] == EVAL_SPLIT) & mt["slice"].str.contains("=") & (mt["metric"] == "mae")]
     if not sl.empty:
-        st.subheader("MAE per irisan (slice)")
-        st.dataframe(sl.pivot_table(index="slice", columns="model_name", values="value").round(3), use_container_width=True)
+        with st.expander("MAE per irisan (bulan, musim, jam sibuk, kelompok volume)"):
+            st.dataframe(sl.pivot_table(index="slice", columns="model_name", values="value").round(3).rename(columns=lbl),
+                         use_container_width=True)

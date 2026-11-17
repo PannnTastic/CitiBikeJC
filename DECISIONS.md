@@ -200,6 +200,14 @@ The frozen Jan–Mar validation block is one season only, so f1/f2 selection cou
 - Fitur tetangga (jarak 400 m, stasiun baru di sekitar, baseline tetangga) ditunda: sumber koordinat stasiun untuk perhitungan jarak belum diverifikasi, dan akan menjadi ADR-018 terpisah.
 - Catatan: `summarize` akan menulis ulang manifest seleksi; ACTIVE_f3 tidak berubah sampai `final` dijalankan secara sadar.
 
+### Addendum ADR-017 (2026-11-17) — hasil: tidak diadopsi
+
+- Run `20261117T161815Z_walkforward_summarize_jc_full` (commit 12fc21b, aturan adopsi kini dijalankan oleh `summarize`, sebelumnya hanya MAE terendah sehingga manifest sempat menunjuk `gbt_f2recipe_net`).
+- Keberangkatan: MAE 0,6647 vs 0,6682; selisih −0,0035 (−0,5%), CI 95% [−0,0058; −0,0011], 364 hari → lolos.
+- Kedatangan: MAE 0,6568 vs 0,6570; selisih −0,0002, CI 95% [−0,0029; +0,0025], 365 hari → tidak lolos (CI mencakup 0).
+- Keputusan sesuai pre-registrasi: `gbt_f2recipe` dipertahankan untuk kedua target; `walkforward_manifest_f3.json` kini memilih `gbt_f2recipe`. Holdout Oktober 2026 (dilaporkan terpisah) juga tidak mendukung jaringan.
+- ACTIVE_f3 tidak berubah dan tidak perlu `final` ulang: resep terpilih sama dengan yang sudah di-fit.
+
 ## ADR-018 — Batas baris uji dijangkarkan ke akhir bulan fold (2026-11-17)
 
 - Masalah: label keberangkatan di `build_gold` menandai `partial_tail` terhadap `end_utc` (batas akhir dataset). Menambah Oktober 2026 menggeser batas itu, sehingga 30 September (77 stasiun × 24 jam = 1.848 baris) berubah dari tidak lengkap menjadi lengkap, dan baris uji fold 2026-09 berubah dari 53.592 menjadi 55.440 (keberangkatan). Kedatangan tidak terpengaruh (aturan kedatangan hanya di awal arsip).
