@@ -22,8 +22,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
-from pyspark.ml.feature import VectorAssembler
-from pyspark.ml.regression import GBTRegressor
+from pyspark.ml.feature import OneHotEncoder, VectorAssembler
+from pyspark.ml.regression import GBTRegressor, GeneralizedLinearRegression
 from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
@@ -46,6 +46,9 @@ WX = ["wx_temp_c", "wx_apparent_temp_c", "wx_precip_mm", "wx_precip_prev3h_mm", 
       "wx_humidity_pct", "wx_cloud_pct", "wx_daylight"]
 HOL = ["hol_is_holiday", "hol_adjacent"]
 CAL = ["station_idx_f", "local_hour", "dow0", "is_weekend", "hour_of_week"]
+GLM_PARAMS = {"family": "poisson", "link": "log", "maxIter": 50, "regParam": 1e-3}       # ADR-019 benchmark
+SELECTABLE_ALGOS = {"gbt"}     # ADR-019: GLM/SARIMAX are benchmarks only, never in the selection pool
+SARIMAX_NAME = "sarimax_s24_8w"
 
 
 def candidates():
@@ -63,6 +66,13 @@ def candidates():
         "gbt_f3core": {"algo": "gbt", "cols": lambda t, p: f3core(p)},
         "gbt_f3wx": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX},
         "gbt_f3wxhol": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX + HOL},
+        # ADR-019 (pre-registered 2026-11-17): classical benchmarks, reported only
+        "glm_poisson_f2recipe": {"algo": "glm", "cols": lambda t, p: ["station_idx_f", "hour_of_week", f"baseline_{t}",
+                                                                      f"ref_{t}_station_f"] + WX,
+                                 "train_start": F1_PROFILE_TRAIN_START},
+        # scored by citibike.models.sarimax_walkforward (pandas/statsmodels per station), written to the same table
+        SARIMAX_NAME: {"algo": "external", "cols": lambda t, p: [t, "is_weekend", "week_sin1", "week_cos1", "week_sin2",
+                                                                "week_cos2"] + WX},
     }
 
 
@@ -92,6 +102,24 @@ def fit_predict(spec, t, p, train, test, max_bins, seed):
         return test.withColumn("prediction", F.col(spec["pred"](t, p)).cast("double")), 0.0, 0
     cols = spec["cols"](t, p)
     tr = train.filter(F.col("year_month") >= spec.get("train_start", TRAIN_START))
+    if spec["algo"] == "glm":
+        # Poisson GLM: one-hot station + hour-of-week, log1p of the two reference profiles, raw weather (ADR-019)
+        def prep(df):
+            df = df.withColumn("how_f", F.col("hour_of_week").cast("double"))
+            for c in (f"baseline_{t}", f"ref_{t}_station_f"):
+                df = df.withColumn(f"log1p_{c}", F.log1p(F.greatest(F.col(c).cast("double"), F.lit(0.0))))
+            return df
+        tr, te = prep(tr), prep(test)
+        ohe = OneHotEncoder(inputCols=["station_idx_f", "how_f"], outputCols=["st_oh", "how_oh"], handleInvalid="keep").fit(tr)
+        asm = VectorAssembler(inputCols=["st_oh", "how_oh", f"log1p_baseline_{t}", f"log1p_ref_{t}_station_f"] + WX,
+                              outputCol="features")
+        t0 = time.monotonic()
+        model = GeneralizedLinearRegression(**GLM_PARAMS).fit(
+            asm.transform(ohe.transform(tr)).select("features", F.col(t).cast("double").alias("label")))
+        secs = round(time.monotonic() - t0, 2)
+        out = (model.transform(asm.transform(ohe.transform(te))).drop("features", "st_oh", "how_oh")
+               .withColumn("prediction", F.greatest(F.col("prediction"), F.lit(0.0))))
+        return out, secs, len(cols), model
     asm = VectorAssembler(inputCols=cols, outputCol="features")
     t0 = time.monotonic()
     model = GBTRegressor(maxBins=max_bins, seed=seed, **GBT_PARAMS).fit(asm.transform(tr).select("features", F.col(t).cast("double").alias("label")))
@@ -138,7 +166,8 @@ def main(argv=None):
             if m not in FOLD_MONTHS + HOLDOUT_MONTHS:
                 raise SystemExit(f"unknown fold month {m}")
             for t, (p, ok) in TARGETS.items():
-                todo = [n for n in cands if (m, t, n) not in done]
+                # external candidates (SARIMAX) are scored by their own script after gbt_f2recipe exists for the fold
+                todo = [n for n in cands if (m, t, n) not in done and cands[n]["algo"] != "external"]
                 if not todo:
                     print(f"[walkforward] {m} {t}: all candidates already present (resume)", flush=True)
                     continue
@@ -269,7 +298,7 @@ def main(argv=None):
         net_adopted = all(c["mae_lower"] and c["ci_entirely_below_zero"] for c in adr017.values())
         selected = {}
         for t in TARGETS:
-            ml = [r for r in pooled if r["target"] == t and cands[r["model_name"]]["algo"] != "baseline"]
+            ml = [r for r in pooled if r["target"] == t and cands[r["model_name"]]["algo"] in SELECTABLE_ALGOS]
             pick = sorted(ml, key=lambda r: (round(r["mae"], 6), nfeat[(t, r["model_name"])]))[0]["model_name"]
             if pick == ADOPT and not net_adopted:
                 pick = REF
@@ -277,7 +306,7 @@ def main(argv=None):
         for t in TARGETS:
             pairs = [(selected[t], "seasonal_naive_lag"), (selected[t], "f1_reference_baseline"), (selected[t], "gbt_f2recipe"),
                      ("gbt_f3wx", "gbt_f3core"), ("gbt_f3wxhol", "gbt_f3wx"), ("gbt_f3core", "gbt_f2recipe"),
-                     (ADOPT, REF)]
+                     (ADOPT, REF), (selected[t], "glm_poisson_f2recipe"), (selected[t], SARIMAX_NAME)]
             boot[t] = {}
             for a, b in dict.fromkeys(pairs):
                 if a == b:
@@ -294,7 +323,8 @@ def main(argv=None):
                     "candidates": {k: {"algo": v["algo"], "features": {t: (v["cols"](t, p) if v["algo"] != "baseline" else [v["pred"](t, p)])
                                                                        for t, (p, _) in TARGETS.items()},
                                        "train_start": v.get("train_start", TRAIN_START)} for k, v in cands.items()},
-                    "selection_rule": "lowest pooled walk-forward MAE per target among ML candidates; tie-break fewer features; "
+                    "selection_rule": "lowest pooled walk-forward MAE per target among GBT candidates (GLM/SARIMAX = "
+                                      "ADR-019 benchmarks, not selectable); tie-break fewer features; "
                                       "gbt_f2recipe_net only if the ADR-017 adoption rule holds for both targets, else gbt_f2recipe",
                     "adr017_adoption": {"adopted": net_adopted, "candidate": ADOPT, "reference": REF, "per_target": adr017},
                     "selected": selected, "pooled": pooled, "per_fold": per_fold, "per_season": per_season, "per_peak": per_peak,

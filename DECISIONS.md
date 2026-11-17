@@ -216,3 +216,13 @@ The frozen Jan–Mar validation block is one season only, so f1/f2 selection cou
 - Pengaman: `configs/walkforward_expected_test_rows_f3.json` berisi jumlah baris uji per fold dari ringkasan beku (`20261102T173744Z`). Stage `summarize` berhenti jika jumlah baris berbeda.
 - Verifikasi: setelah perubahan, baris uji 2026-09 keberangkatan harus 53.592 dan kedatangan 55.440; holdout 2026-10 tetap 57.288.
 - Untuk setiap bulan baru: tambahkan entri acuan baru hanya dari hasil yang sudah dibekukan, bukan dari dataset yang diperbarui.
+
+## ADR-019 — Pembanding statistik klasik: Poisson GLM dan SARIMAX (pre-registered 2026-11-17, sebelum ada hasil)
+
+- Tujuan: paper perlu pembanding yang biasa diminta reviewer untuk data hitungan per jam. Keduanya **hanya pembanding**: tidak ikut seleksi (kolam seleksi tetap kandidat GBT, aturan ADR-015/017 tidak berubah) dan tidak dipakai live.
+- `glm_poisson_f2recipe`: Spark `GeneralizedLinearRegression` family Poisson, link log, `regParam` 1e-3 (L2, agar kategori tanpa data tetap teridentifikasi), `maxIter` 50. Fitur = informasi yang sama dengan `gbt_f2recipe`: one-hot stasiun (encoder per fold, bucket unseen), one-hot hour-of-week (168), log1p(`baseline_<t>`), log1p(`ref_<t>_station_f`), 9 variabel cuaca. Data latih sama (mulai 2025-04, bulan < m).
+- `sarimax_s24_8w`: per stasiun × target × fold, statsmodels SARIMAX(1,0,1)×(1,0,1,24) dengan konstanta, dilatih pada 8 minggu terakhir sebelum awal bulan fold (jam tanpa label lengkap = NaN, ditangani Kalman filter). Exog: 9 variabel cuaca (distandardisasi dengan rata-rata/simpangan jendela latih), `is_weekend`, sin/cos mingguan (k = 1, 2). Prediksi = ramalan multi-langkah untuk seluruh jam bulan fold tanpa memperbarui dengan aktual bulan itu (sama dengan informasi yang dipakai GBT), dipotong di 0.
+- Fallback SARIMAX (dihitung dan dilaporkan): jika stasiun punya < 336 jam berlabel di jendela latih, fit gagal, atau ramalan tidak finite, baris tersebut memakai prediksi `f1_reference_baseline`.
+- Baris uji identik dengan `gbt_f2recipe` per fold/target (pengaman jumlah baris ADR-018 tetap berlaku). Dinilai pada 12 fold dan holdout Oktober 2026.
+- Pelaporan: MAE/RMSE pooled, per fold, per musim, dan bootstrap hari berpasangan terhadap model terpilih. Hasil dilaporkan apa adanya, termasuk jika pembanding lebih baik dari GBT; jika itu terjadi, keputusan model live dibahas sebagai ADR baru, bukan diubah diam-diam.
+- Dependensi: statsmodels 0.14.4 dipasang di `~/citibike/pylibs` di server (di luar image dan repo), hanya dimuat oleh skrip SARIMAX. Image layanan live tidak diubah.
