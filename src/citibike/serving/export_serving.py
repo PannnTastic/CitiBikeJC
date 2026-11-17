@@ -75,6 +75,28 @@ def walkforward_metrics(registry, wf) -> list:
     return rows
 
 
+def holdout_metrics(registry) -> list:
+    """f3: model_metrics rows (split = 'holdout') from the latest ADR-016 holdout evidence (walkforward.py --stage holdout).
+    The holdout is reported only; it never enters selection."""
+    from pathlib import Path
+    runs = sorted((Path(__file__).resolve().parents[3] / "evidence" / "runs").glob("*_walkforward_holdout_*/walkforward_holdout.json"))
+    if not runs:
+        return []
+    ho = json.loads(runs[-1].read_text())
+    mv, lab, rows = registry["model_version"], registry["metric_label"], []
+    for r in ho["pooled"]:
+        for met in ("mae", "rmse", "mean_actual", "mean_pred"):
+            rows.append({"model_version": mv, "metric_label": lab, "split": "holdout", "target": r["target"],
+                         "model_name": r["model_name"], "slice": "all", "metric": met, "n": int(r["n"]), "value": float(r[met])})
+    for target, pairs in ho["paired_day_bootstrap"].items():
+        for pair, b in pairs.items():
+            for met, val in (("mae_diff", b["mae_diff"]), ("ci95_low", b["ci95"][0]), ("ci95_high", b["ci95"][1])):
+                rows.append({"model_version": mv, "metric_label": lab, "split": "holdout", "target": target, "model_name": pair,
+                             "slice": "paired_day_bootstrap", "metric": met, "n": int(b["n_days"]), "value": float(val)})
+    print(f"[export] holdout metrics from {runs[-1].parent.name}: {len(rows)} rows", flush=True)
+    return rows
+
+
 def model_tables(preds, registry, test_report, manifest) -> dict:
     """test_predictions (row-level or aggregated) + model_metrics rows for one model_version."""
     out = {}
@@ -227,7 +249,7 @@ def export_variant(spark, ns, schema, args, rid, timer):
         wf = json.loads(hdfs_read_text(spark, ns.hdfs("models", "walkforward_manifest_f3.json")))
         if wf["run_id"] != registry["walkforward_manifest_run_id"]:
             raise SystemExit(f"ACTIVE_f3 was fit from walk-forward run {registry['walkforward_manifest_run_id']}, manifest is {wf['run_id']}")
-        tables = {"model_metrics": walkforward_metrics(registry, wf)}
+        tables = {"model_metrics": walkforward_metrics(registry, wf) + holdout_metrics(registry)}
         stream_preds = aggregated_predictions(spark.read.parquet(ns.hdfs("gold/predictions_walkforward_f3"))
                                               .withColumn("model_version", F.lit(mv)))
     else:

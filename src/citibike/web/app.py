@@ -618,12 +618,57 @@ with tab3:
         best = test_mae.iloc[0]
         st.markdown(f"MAE {eval_name} terendah: **{lbl(best['model_name'])}** = {best['value']:.3f}.")
 
+    # ---- comparison with simple baselines and classical benchmarks (ADR-019), walk-forward and fresh holdout side by side
+    BENCH = [BASELINE, "seasonal_naive_lag", "glm_poisson_f2recipe", "sarimax_s24_8w"]
+    if VARIANT == "f3" and sel_name in maes:
+        st.subheader("Dibandingkan dengan metode lain")
+        ho = mt[(mt["target"] == tgt) & (mt["split"] == "holdout") & (mt["slice"] == "all") & (mt["metric"] == "mae")]
+        ho_maes = dict(zip(ho["model_name"], ho["value"]))
+        show_models = [m for m in BENCH if m in maes] + [sel_name]
+        group = {BASELINE: "Baseline sederhana", "seasonal_naive_lag": "Baseline sederhana",
+                 "glm_poisson_f2recipe": "Metode statistik klasik", "sarimax_s24_8w": "Metode statistik klasik"}
+        comp = pd.DataFrame([{"model": lbl(m), "kelompok": group.get(m, "Model yang dipakai"), "evaluasi": ev, "MAE": v}
+                             for m in show_models
+                             for ev, v in (("Walk-forward 12 bulan", maes.get(m)), ("Bulan baru: Okt 2026", ho_maes.get(m)))
+                             if v is not None])
+        cc1, cc2 = st.columns([1.7, 1], gap="medium")
+        with cc1:
+            fcmp = px.bar(comp, x="MAE", y="model", color="evaluasi", barmode="group", orientation="h", text_auto=".3f",
+                          category_orders={"model": [lbl(m) for m in show_models][::-1]},
+                          color_discrete_map={"Walk-forward 12 bulan": "#1c7ed6", "Bulan baru: Okt 2026": "#f08c00"},
+                          labels={"model": "", "MAE": "MAE (makin pendek makin baik)", "evaluasi": ""}, height=360)
+            fcmp.update_layout(margin=dict(t=10, l=0, r=10), legend=dict(orientation="h", y=1.08, x=0))
+            fcmp.update_traces(textposition="outside", cliponaxis=False)
+            st.plotly_chart(fcmp, use_container_width=True)
+        with cc2:
+            bts = mt[(mt["target"] == tgt) & (mt["split"] == "walkforward") & (mt["slice"] == "paired_day_bootstrap")]
+            lines = []
+            for m in BENCH:
+                if m not in maes:
+                    continue
+                rel = (maes[m] - maes[sel_name]) / maes[m]
+                b = bts[bts["model_name"] == f"{sel_name} - {m}"].set_index("metric")["value"]
+                if {"ci95_low", "ci95_high"} <= set(b.index):
+                    sig = ("✅ beda nyata" if b["ci95_high"] < 0 else "❌ model kita lebih buruk" if b["ci95_low"] > 0
+                           else "➖ belum terbukti beda")
+                else:
+                    sig = ""
+                lines.append(f"- vs **{lbl(m)}**: meleset {abs(rel):.0%} {'lebih kecil' if rel > 0 else 'lebih besar'} {sig}")
+            st.markdown(f"**{lbl(sel_name)}** dibanding:\n" + "\n".join(lines))
+            if sel_name in ho_maes:
+                st.markdown(f"**Uji bulan baru (Okt 2026)**: bulan ini belum pernah dilihat saat model dipilih. "
+                            f"MAE {ho_maes[sel_name]:.3f}"
+                            + (f" vs baseline {ho_maes[BASELINE]:.3f}." if BASELINE in ho_maes else "."))
+            st.caption("‘Beda nyata’ = selang kepercayaan 95% bootstrap per hari tidak mencakup nol. Poisson GLM dan SARIMAX "
+                       "adalah pembanding (ADR-019): tidak ikut pemilihan model dan tidak dipakai live.")
+
     if VARIANT == "f3":
         pf = mt[(mt["target"] == tgt) & (mt["split"] == "walkforward") & mt["slice"].str.startswith("fold=") & (mt["metric"] == "mae")].copy()
         if not pf.empty:
             pf["bulan"] = pf["slice"].str.slice(5)
             show = st.multiselect("Model di grafik per bulan", sorted(pf["model_name"].unique()), format_func=lbl,
-                                  default=[m for m in (BASELINE, "seasonal_naive_lag", sel_name) if m in set(pf["model_name"])],
+                                  default=[m for m in (BASELINE, "sarimax_s24_8w", "glm_poisson_f2recipe", sel_name)
+                                           if m in set(pf["model_name"])],
                                   key="fold_models")
             ff = go.Figure()
             for mname, g in pf[pf["model_name"].isin(show)].sort_values("bulan").groupby("model_name"):
@@ -681,14 +726,17 @@ with tab3:
                        "yang di-refit dan diuji pada test. '—' = tidak diuji pada test (sesuai protokol, bukan data hilang).")
 
     with st.expander("Apakah perbedaannya nyata? (paired day bootstrap, CI 95%)"):
-        bt = mt[(mt["target"] == tgt) & (mt["slice"] == "paired_day_bootstrap")].pivot_table(index=["model_name", "n"], columns="metric", values="value").reset_index()
-        if bt.empty:
-            st.info("Belum ada hasil bootstrap.")
-        else:
+        for split_, title in ((EVAL_SPLIT, f"Evaluasi {eval_name}"), ("holdout", "Uji bulan baru (Okt 2026)")):
+            bt = (mt[(mt["target"] == tgt) & (mt["split"] == split_) & (mt["slice"] == "paired_day_bootstrap")]
+                  .pivot_table(index=["model_name", "n"], columns="metric", values="value").reset_index())
+            if bt.empty:
+                continue
+            st.markdown(f"**{title}**")
             bt["kesimpulan"] = np.where(bt["ci95_high"] < 0, "A lebih baik", np.where(bt["ci95_low"] > 0, "B lebih baik", "tidak ada bukti beda"))
+            bt["model_name"] = [" − ".join(lbl(x) for x in s.split(" - ")) for s in bt["model_name"]]
             bt = bt.rename(columns={"model_name": "perbandingan (A − B)", "n": "hari", "mae_diff": "selisih MAE", "ci95_low": "CI bawah", "ci95_high": "CI atas"})
             st.dataframe(bt.round(4), hide_index=True, use_container_width=True)
-            st.caption("Selisih negatif = A lebih baik. Jika selang CI mencakup 0, sampel ini tidak cukup untuk menyatakan ada perbedaan.")
+        st.caption("Selisih negatif = A lebih baik. Jika selang CI mencakup 0, sampel ini tidak cukup untuk menyatakan ada perbedaan.")
 
     sl = mt[(mt["target"] == tgt) & (mt["split"] == EVAL_SPLIT) & mt["slice"].str.contains("=") & (mt["metric"] == "mae")]
     if not sl.empty:
