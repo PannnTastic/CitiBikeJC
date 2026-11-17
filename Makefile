@@ -63,6 +63,8 @@ test-eval:         ## Phase 9: refit frozen configs, evaluate test ONCE, save mo
 F2SPARK := $(ENVSH) && docker compose -f infra/compose.infra.yaml -f infra/compose.f2-local.yaml --env-file infra/.env --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[2]" --driver-memory 2500m
 weather-ingest:    ## f2: hourly weather (Open-Meteo historical forecast) -> HDFS Bronze + manifest
 	@$(LOG) weather_$(MODE) bash -c '$(PYRUN) citibike.ingest.weather --mode $(MODE)'
+weather-append:    ## ADR-016: append only the holdout month 2026-10 weather chunk to the HDFS weather manifest (old chunks untouched)
+	@$(LOG) weather_append_$(MODE) bash -c '$(PYRUN) citibike.ingest.weather_append --mode $(MODE)'
 features-f2:       ## f2: gold/features + weather + holidays -> gold/features_f2 + contract
 	@$(LOG) features_f2_$(MODE) bash -c '$(F2SPARK) /opt/project/src/citibike/features/build_features_f2.py --mode $(MODE)'
 validate-f2:       ## f2: validation selection incl. f1-feature control, separate manifest
