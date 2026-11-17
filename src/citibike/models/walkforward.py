@@ -31,6 +31,10 @@ from citibike.common.spark_utils import (Timer, get_spark, hdfs_du, hdfs_exists,
 
 FOLD_MONTHS = ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03",
                "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"]
+# ADR-016 (2026-11-17): fresh holdout after the freeze. Scored once via --stage evaluate --folds 2026-10 then --stage holdout.
+# Not part of FOLD_MONTHS, so it never enters selection, the summary or the final refit (which ends at FOLD_MONTHS[-1]).
+HOLDOUT_MONTHS = ["2026-10"]
+HOLDOUT_REFERENCE = "gbt_f2recipe"   # selected by the 12-fold summary (run 20261102T173744Z_walkforward_summary_f3_jc_full)
 TRAIN_START = "2025-03"          # first month with lag profiles (lag months m-4..m-2)
 F1_PROFILE_TRAIN_START = "2025-04"   # f1 reference profiles are fit on 2025-01..03 -> keep those rows out of the f2 recipe
 GBT_PARAMS = {"maxIter": 100, "maxDepth": 6, "stepSize": 0.05, "subsamplingRate": 0.8}   # = f2-selected gbt c1
@@ -83,7 +87,7 @@ def fit_predict(spec, t, p, train, test, max_bins, seed):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
-    ap.add_argument("--stage", choices=["evaluate", "summarize", "final"], required=True)
+    ap.add_argument("--stage", choices=["evaluate", "summarize", "final", "holdout"], required=True)
     ap.add_argument("--folds", default=",".join(FOLD_MONTHS), help="comma list of fold months for this process")
     ap.add_argument("--fresh", action="store_true", help="delete existing walk-forward predictions first")
     args = ap.parse_args(argv)
@@ -115,7 +119,7 @@ def main(argv=None):
                     spark.read.parquet(ppath).select("fold_month", "target", "model_name").distinct().collect()}
         fit_log = []
         for i, m in enumerate([f for f in args.folds.split(",") if f]):
-            if m not in FOLD_MONTHS:
+            if m not in FOLD_MONTHS + HOLDOUT_MONTHS:
                 raise SystemExit(f"unknown fold month {m}")
             for t, (p, ok) in TARGETS.items():
                 todo = [n for n in cands if (m, t, n) not in done]
@@ -147,8 +151,44 @@ def main(argv=None):
         spark.stop()
         return
 
+    if args.stage == "holdout":
+        # ADR-016: fresh holdout month(s), scored once with the candidates fitted on months < holdout. Never used for
+        # selection: the selection (summarize) reads only FOLD_MONTHS.
+        hp = spark.read.parquet(ppath).filter(F.col("fold_month").isin(HOLDOUT_MONTHS)).persist(StorageLevel.DISK_ONLY)
+        if hp.count() == 0:
+            raise SystemExit("no holdout predictions; run --stage evaluate --folds 2026-10 first")
+        e = F.col("prediction") - F.col("actual")
+        pooled = [r.asDict() for r in hp.groupBy("target", "model_name").agg(
+            F.avg(F.abs(e)).alias("mae"), F.sqrt(F.avg(e * e)).alias("rmse"), F.count(F.lit(1)).alias("n"),
+            F.avg("actual").alias("mean_actual"), F.avg("prediction").alias("mean_pred")).collect()]
+        daily = hp.groupBy("target", "model_name", "local_date").agg(F.sum(F.abs(e)).alias("ae"), F.count(F.lit(1)).alias("n")).collect()
+        rng = np.random.default_rng(seed)
+        boot = {}
+        for t in TARGETS:
+            tab = {(r["model_name"], r["local_date"]): (r["ae"], r["n"]) for r in daily if r["target"] == t}
+            days = sorted({d for (_, d) in tab})
+            boot[t] = {}
+            for name in sorted({m for (m, _) in tab}):
+                if name == HOLDOUT_REFERENCE:
+                    continue
+                aa = np.array([tab[(name, d)][0] for d in days]); bb = np.array([tab[(HOLDOUT_REFERENCE, d)][0] for d in days])
+                nn = np.array([tab[(HOLDOUT_REFERENCE, d)][1] for d in days])
+                obs = (aa.sum() - bb.sum()) / nn.sum()
+                idx = rng.integers(0, len(days), size=(2000, len(days)))
+                diffs = (aa[idx].sum(1) - bb[idx].sum(1)) / nn[idx].sum(1)
+                boot[t][f"{name} - {HOLDOUT_REFERENCE}"] = {
+                    "mae_diff": float(obs), "ci95": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))],
+                    "n_days": len(days)}
+        save_evidence(spark, {"run_id": rid, "holdout_months": HOLDOUT_MONTHS, "reference_model": HOLDOUT_REFERENCE,
+                              "label": "HOLDOUT_FRESH_ADR016 (dinilai sekali; tidak dipakai seleksi)",
+                              "pooled": pooled, "paired_day_bootstrap": boot, "timing_s": timer.marks}, None,
+                      f"evidence/runs/{rid}/walkforward_holdout.json")
+        spark.stop()
+        return
+
     if args.stage == "summarize":
-        preds = spark.read.parquet(ppath).persist(StorageLevel.DISK_ONLY)
+        # selection uses the 12 frozen folds only; holdout months are excluded here (ADR-016)
+        preds = spark.read.parquet(ppath).filter(F.col("fold_month").isin(FOLD_MONTHS)).persist(StorageLevel.DISK_ONLY)
         have = {(r["fold_month"], r["target"], r["model_name"]): r["n"] for r in
                 preds.groupBy("fold_month", "target", "model_name").agg(F.count(F.lit(1)).alias("n")).collect()}
         missing = [(m, t, n) for m in FOLD_MONTHS for t in TARGETS for n in cands if (m, t, n) not in have]
