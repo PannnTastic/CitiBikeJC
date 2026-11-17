@@ -199,3 +199,12 @@ The frozen Jan–Mar validation block is one season only, so f1/f2 selection cou
 - Holdout Oktober 2026 dilaporkan terpisah dan tidak dipakai untuk memilih.
 - Fitur tetangga (jarak 400 m, stasiun baru di sekitar, baseline tetangga) ditunda: sumber koordinat stasiun untuk perhitungan jarak belum diverifikasi, dan akan menjadi ADR-018 terpisah.
 - Catatan: `summarize` akan menulis ulang manifest seleksi; ACTIVE_f3 tidak berubah sampai `final` dijalankan secara sadar.
+
+## ADR-018 — Batas baris uji dijangkarkan ke akhir bulan fold (2026-11-17)
+
+- Masalah: label keberangkatan di `build_gold` menandai `partial_tail` terhadap `end_utc` (batas akhir dataset). Menambah Oktober 2026 menggeser batas itu, sehingga 30 September (77 stasiun × 24 jam = 1.848 baris) berubah dari tidak lengkap menjadi lengkap, dan baris uji fold 2026-09 berubah dari 53.592 menjadi 55.440 (keberangkatan). Kedatangan tidak terpengaruh (aturan kedatangan hanya di awal arsip).
+- Keputusan: baris uji keberangkatan fold `m` hanya mengambil jam < (awal bulan berikutnya, zona lokal, dikurangi `extreme_duration_seconds`). Batas ini tidak bergantung pada akhir dataset, sehingga menambah bulan baru tidak mengubah baris uji fold lama.
+- Pelatihan tidak diubah. Label 30 September yang lengkap dipakai untuk melatih fold yang lebih baru (termasuk holdout dan refit final), karena itu label yang benar.
+- Pengaman: `configs/walkforward_expected_test_rows_f3.json` berisi jumlah baris uji per fold dari ringkasan beku (`20261102T173744Z`). Stage `summarize` berhenti jika jumlah baris berbeda.
+- Verifikasi: setelah perubahan, baris uji 2026-09 keberangkatan harus 53.592 dan kedatangan 55.440; holdout 2026-10 tetap 57.288.
+- Untuk setiap bulan baru: tambahkan entri acuan baru hanya dari hasil yang sudah dibekukan, bukan dari dataset yang diperbarui.

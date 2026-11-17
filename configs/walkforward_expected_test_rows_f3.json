@@ -1,0 +1,54 @@
+{
+ "source": "evidence/runs/20261102T173744Z_walkforward_summary_f3_jc_full (frozen 12-fold summary; ADR-018)",
+ "expected_test_rows": {
+  "2025-10": {
+   "arrivals": 47616,
+   "departures": 47616
+  },
+  "2025-11": {
+   "arrivals": 46016,
+   "departures": 46016
+  },
+  "2025-12": {
+   "arrivals": 57288,
+   "departures": 57288
+  },
+  "2026-01": {
+   "arrivals": 56544,
+   "departures": 56544
+  },
+  "2026-02": {
+   "departures": 51072,
+   "arrivals": 51072
+  },
+  "2026-03": {
+   "departures": 56468,
+   "arrivals": 56468
+  },
+  "2026-04": {
+   "departures": 55440,
+   "arrivals": 55440
+  },
+  "2026-05": {
+   "arrivals": 57288,
+   "departures": 57288
+  },
+  "2026-06": {
+   "arrivals": 54720,
+   "departures": 54720
+  },
+  "2026-07": {
+   "departures": 56544,
+   "arrivals": 56544
+  },
+  "2026-08": {
+   "departures": 57288,
+   "arrivals": 57288
+  },
+  "2026-09": {
+   "arrivals": 55440,
+   "departures": 53592
+  }
+ },
+ "holdout_2026-10_source": "evidence/runs/20261117T0* walkforward_evaluate 2026-10 (holdout_v2)"
+}

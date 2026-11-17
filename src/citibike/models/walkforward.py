@@ -17,7 +17,9 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 from pyspark.ml.feature import VectorAssembler
@@ -62,6 +64,17 @@ def candidates():
         "gbt_f3wx": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX},
         "gbt_f3wxhol": {"algo": "gbt", "cols": lambda t, p: f3core(p) + WX + HOL},
     }
+
+
+def fold_test_cut_utc(m, cfg):
+    """UTC cut for departure test rows of fold month m: start of the next local month minus extreme_duration_seconds
+    (same tail rule as build_gold, anchored to the fold's own month end; ADR-018)."""
+    from pathlib import Path
+    q = json.loads((Path(__file__).resolve().parents[3] / "configs" / "quality_rules.json").read_text())
+    y, mo = int(m[:4]), int(m[5:7])
+    nxt = date(y + mo // 12, mo % 12 + 1, 1)
+    end_local = datetime(nxt.year, nxt.month, 1, tzinfo=ZoneInfo(cfg["timezone"]))
+    return end_local.astimezone(ZoneInfo("UTC")).replace(tzinfo=None) - timedelta(seconds=q["extreme_duration_seconds"])
 
 
 def with_fold_station_idx(df, train, n_unseen):
@@ -132,6 +145,11 @@ def main(argv=None):
                 rows = feat.filter(F.col(ok))
                 train = rows.filter((F.col("year_month") >= TRAIN_START) & (F.col("year_month") < m))
                 test = rows.filter(F.col("year_month") == m)
+                if t == "departures":
+                    # ADR-018: departure labels of the last extreme_duration before a month end are partial (build_gold
+                    # tail rule). The cut is anchored to THIS fold's month end, so adding later months cannot change the
+                    # frozen test set of earlier folds.
+                    test = test.filter(F.col("hour_start_utc") < F.lit(fold_test_cut_utc(m, cfg)).cast("timestamp"))
                 train = with_fold_station_idx(train, train, n_unseen).cache()
                 test = with_fold_station_idx(test, train, n_unseen).cache()
                 n_tr, n_te = train.count(), test.count()
@@ -200,6 +218,13 @@ def main(argv=None):
         uneven = [(m, t) for m in FOLD_MONTHS for t in TARGETS if len({have[(m, t, n)] for n in cands}) != 1]
         if uneven:
             raise SystemExit(f"candidates scored on different row counts in {uneven[:5]}")
+        # ADR-018 guard: test-row counts per fold must equal the frozen 12-fold summary (configs/walkforward_expected_*.json)
+        expected = json.loads((Path(__file__).resolve().parents[3] / "configs" / "walkforward_expected_test_rows_f3.json")
+                              .read_text())["expected_test_rows"]
+        drift = [(m, t, have[(m, t, "gbt_f2recipe")], expected[m][t]) for m in FOLD_MONTHS for t in TARGETS
+                 if have[(m, t, "gbt_f2recipe")] != expected[m][t]]
+        if drift:
+            raise SystemExit(f"test-row drift vs frozen summary (ADR-018) (fold, target, now, frozen): {drift}")
         fit_log = []
         e = F.col("prediction") - F.col("actual")
         def agg(*keys):
