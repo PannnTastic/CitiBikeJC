@@ -175,3 +175,12 @@ The frozen Jan–Mar validation block is one season only, so f1/f2 selection cou
 - Serving: f3 is served next to f1 (ACTIVE.json unchanged) like f2: forecaster-f3 issues at HH:08 (FORECAST_OFFSET_S=480)
   so its Spark driver/executor does not peak together with f1/f2; dashboard MODEL_VARIANT=f3 on 127.0.0.1:18504 reads
   walk-forward metrics (split 'walkforward') and aggregated walk-forward predictions from PostgreSQL.
+
+## ADR-016 — Holdout Oktober 2026 ditambahkan setelah pembekuan (2026-11-17)
+
+- Keputusan: arsip `JC-202610-citibike-tripdata.zip` (4.599.971 byte, etag 32000f83…) ditambahkan ke `manifests/jc_archives_frozen.json` dan `jc_full.months` sebagai **holdout** `2026-10-01 … 2026-11-01`.
+- Protokol beku tidak diubah: referensi Jan–Mar 2025, latih Apr–Dec 2025, validasi Jan–Mar 2026, tes Apr–Sep 2026. Baris Oktober berlabel `split = outside` dan tidak ikut fit apa pun.
+- Oktober 2026 tidak pernah dipakai untuk memilih model. Ia dipakai sebagai satu fold walk-forward tambahan (`2026-10`) yang melatih ulang kandidat dengan data s.d. Sep 2026 dan menilai hasilnya sekali saja.
+- Hasil fold ini dilaporkan terpisah dari 12 fold seleksi; seleksi model tidak diulang.
+- Alasan: menyediakan evaluasi out-of-sample yang belum pernah dilihat untuk klaim paper (konferensi).
+- Dampak: `config_sha256` dan `frozen_manifest_sha256` berubah untuk run baru; artefak lama tetap merujuk hash lama.

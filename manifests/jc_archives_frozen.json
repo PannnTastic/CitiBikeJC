@@ -7,10 +7,10 @@
   "cutoff_month_inclusive": "2026-09",
   "auto_expand_months": false,
   "n_expected": 21,
-  "n_found": 21,
+  "n_found": 22,
   "missing_months": [],
   "listed_not_selected": [],
-  "total_zip_bytes": 61547207,
+  "total_zip_bytes": 66147178,
   "archives": [
     {
       "key": "JC-202501-citibike-tripdata.csv.zip",
@@ -179,6 +179,17 @@
       "size_bytes": 3713499,
       "month": "2026-09",
       "url": "https://s3.amazonaws.com/tripdata/JC-202609-citibike-tripdata.csv.zip"
+    },
+    {
+      "key": "JC-202610-citibike-tripdata.zip",
+      "last_modified": "2026-11-05T17:07:35.000Z",
+      "etag": "32000f83d5b34f2106e84088273dae6d",
+      "size_bytes": 4599971,
+      "month": "2026-10",
+      "url": "https://s3.amazonaws.com/tripdata/JC-202610-citibike-tripdata.zip"
     }
+  ],
+  "holdout_months_added_after_freeze": [
+    "2026-10"
   ]
 }
