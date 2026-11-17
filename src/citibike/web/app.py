@@ -32,10 +32,13 @@ MODEL_COLORS = {"actual": "#222222", "baseline": "#9e9e9e", "rf_base_c0": "#1f77
                 "gbt_base_c0": "#d62728", "gbt_nmf4_c0": "#ff9896",
                 # f3 walk-forward candidates
                 "f1_reference_baseline": "#9e9e9e", "seasonal_naive_lag": "#bcbd22", "gbt_f2recipe": "#d62728",
-                "gbt_f2recipe_net": "#ff7f0e", "gbt_f3core": "#1f77b4", "gbt_f3wx": "#9467bd", "gbt_f3wxhol": "#2ca02c"}
+                "gbt_f2recipe_net": "#ff7f0e", "gbt_f3core": "#1f77b4", "gbt_f3wx": "#9467bd", "gbt_f3wxhol": "#2ca02c",
+                # ADR-019 benchmarks
+                "glm_poisson_f2recipe": "#8c564b", "sarimax_s24_8w": "#17becf"}
 MODEL_LABELS = {"f1_reference_baseline": "Baseline profil historis", "seasonal_naive_lag": "Naif musiman (rata-rata 3 bulan)",
                 "gbt_f2recipe": "GBT + cuaca (resep f2)", "gbt_f2recipe_net": "GBT + cuaca + jaringan (f3b)",
                 "gbt_f3core": "GBT inti f3", "gbt_f3wx": "GBT f3 + cuaca", "gbt_f3wxhol": "GBT f3 + cuaca + libur",
+                "glm_poisson_f2recipe": "Poisson GLM (pembanding)", "sarimax_s24_8w": "SARIMAX per stasiun (pembanding)",
                 "baseline": "Baseline profil historis"}
 # Station status: one meaning per color, validated with the dataviz palette checker (light mode; WARN on contrast is
 # relieved by the legend, hover text and the table). Gray = no usable data, deliberately neutral.
