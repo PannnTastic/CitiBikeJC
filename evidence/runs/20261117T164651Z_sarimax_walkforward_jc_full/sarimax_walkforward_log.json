@@ -1,0 +1,291 @@
+{
+  "run_id": "20261117T164651Z_sarimax_walkforward_jc_full",
+  "statsmodels": "0.14.4",
+  "order": [
+    1,
+    0,
+    1
+  ],
+  "seasonal_order": [
+    1,
+    0,
+    1,
+    24
+  ],
+  "window_hours": 1344,
+  "min_obs": 336,
+  "folds": {
+    "2025-10|departures": {
+      "stations": 64,
+      "reasons": {
+        "ok": 64
+      },
+      "rows": 47616,
+      "rows_fallback": 0,
+      "wall_s": 2123.3,
+      "mean_fit_s": 98.81765625
+    },
+    "2025-10|arrivals": {
+      "stations": 64,
+      "reasons": {
+        "ok": 64
+      },
+      "rows": 47616,
+      "rows_fallback": 0,
+      "wall_s": 2245.2,
+      "mean_fit_s": 104.34734375
+    },
+    "2025-11|departures": {
+      "stations": 64,
+      "reasons": {
+        "ok": 64
+      },
+      "rows": 46016,
+      "rows_fallback": 0,
+      "wall_s": 2075.1,
+      "mean_fit_s": 96.69046875000001
+    },
+    "2025-11|arrivals": {
+      "stations": 64,
+      "reasons": {
+        "ok": 64
+      },
+      "rows": 46016,
+      "rows_fallback": 0,
+      "wall_s": 2024.1,
+      "mean_fit_s": 94.02390625000001
+    },
+    "2025-12|departures": {
+      "stations": 77,
+      "reasons": {
+        "ok": 64,
+        "few_obs": 13
+      },
+      "rows": 57288,
+      "rows_fallback": 9672,
+      "wall_s": 2127.1,
+      "mean_fit_s": 99.2203125
+    },
+    "2025-12|arrivals": {
+      "stations": 77,
+      "reasons": {
+        "ok": 64,
+        "few_obs": 13
+      },
+      "rows": 57288,
+      "rows_fallback": 9672,
+      "wall_s": 2127.2,
+      "mean_fit_s": 99.00921875
+    },
+    "2026-01|departures": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 56544,
+      "rows_fallback": 0,
+      "wall_s": 2432.2,
+      "mean_fit_s": 95.53223684210525
+    },
+    "2026-01|arrivals": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 56544,
+      "rows_fallback": 0,
+      "wall_s": 2481.0,
+      "mean_fit_s": 97.5028947368421
+    },
+    "2026-02|departures": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 51072,
+      "rows_fallback": 0,
+      "wall_s": 2508.3,
+      "mean_fit_s": 98.46789473684211
+    },
+    "2026-02|arrivals": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 51072,
+      "rows_fallback": 0,
+      "wall_s": 2478.3,
+      "mean_fit_s": 97.64026315789474
+    },
+    "2026-03|departures": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 56468,
+      "rows_fallback": 0,
+      "wall_s": 2516.7,
+      "mean_fit_s": 99.00434210526316
+    },
+    "2026-03|arrivals": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 56468,
+      "rows_fallback": 0,
+      "wall_s": 2444.3,
+      "mean_fit_s": 95.78421052631579
+    },
+    "2026-04|departures": {
+      "stations": 77,
+      "reasons": {
+        "ok": 76,
+        "few_obs": 1
+      },
+      "rows": 55440,
+      "rows_fallback": 720,
+      "wall_s": 2502.8,
+      "mean_fit_s": 98.06236842105265
+    },
+    "2026-04|arrivals": {
+      "stations": 77,
+      "reasons": {
+        "ok": 76,
+        "few_obs": 1
+      },
+      "rows": 55440,
+      "rows_fallback": 720,
+      "wall_s": 2488.9,
+      "mean_fit_s": 97.83552631578948
+    },
+    "2026-05|departures": {
+      "stations": 77,
+      "reasons": {
+        "ok": 76,
+        "few_obs": 1
+      },
+      "rows": 57288,
+      "rows_fallback": 744,
+      "wall_s": 2523.1,
+      "mean_fit_s": 98.87447368421054
+    },
+    "2026-05|arrivals": {
+      "stations": 77,
+      "reasons": {
+        "ok": 76,
+        "few_obs": 1
+      },
+      "rows": 57288,
+      "rows_fallback": 744,
+      "wall_s": 2510.8,
+      "mean_fit_s": 98.44328947368422
+    },
+    "2026-06|departures": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 54720,
+      "rows_fallback": 0,
+      "wall_s": 2370.6,
+      "mean_fit_s": 93.14789473684212
+    },
+    "2026-06|arrivals": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 54720,
+      "rows_fallback": 0,
+      "wall_s": 2418.8,
+      "mean_fit_s": 95.01881578947369
+    },
+    "2026-07|departures": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 56544,
+      "rows_fallback": 0,
+      "wall_s": 2333.0,
+      "mean_fit_s": 91.41605263157896
+    },
+    "2026-07|arrivals": {
+      "stations": 76,
+      "reasons": {
+        "ok": 76
+      },
+      "rows": 56544,
+      "rows_fallback": 0,
+      "wall_s": 2275.5,
+      "mean_fit_s": 89.14197368421053
+    },
+    "2026-08|departures": {
+      "stations": 77,
+      "reasons": {
+        "ok": 76,
+        "few_obs": 1
+      },
+      "rows": 57288,
+      "rows_fallback": 744,
+      "wall_s": 2330.0,
+      "mean_fit_s": 91.22947368421053
+    },
+    "2026-08|arrivals": {
+      "stations": 77,
+      "reasons": {
+        "ok": 76,
+        "few_obs": 1
+      },
+      "rows": 57288,
+      "rows_fallback": 744,
+      "wall_s": 2333.2,
+      "mean_fit_s": 91.76328947368421
+    },
+    "2026-09|departures": {
+      "stations": 77,
+      "reasons": {
+        "ok": 77
+      },
+      "rows": 53592,
+      "rows_fallback": 0,
+      "wall_s": 2335.3,
+      "mean_fit_s": 90.56597402597404
+    },
+    "2026-09|arrivals": {
+      "stations": 77,
+      "reasons": {
+        "ok": 77
+      },
+      "rows": 55440,
+      "rows_fallback": 0,
+      "wall_s": 2493.9,
+      "mean_fit_s": 96.05389610389611
+    },
+    "2026-10|departures": {
+      "stations": 77,
+      "reasons": {
+        "ok": 77
+      },
+      "rows": 57288,
+      "rows_fallback": 0,
+      "wall_s": 4185.6,
+      "mean_fit_s": 162.25974025974025
+    },
+    "2026-10|arrivals": {
+      "stations": 77,
+      "reasons": {
+        "ok": 77
+      },
+      "rows": 57288,
+      "rows_fallback": 0,
+      "wall_s": 2707.0,
+      "mean_fit_s": 104.64818181818184
+    }
+  },
+  "timing_s": {
+    "load": 4.41,
+    "folds": 63455.79
+  }
+}

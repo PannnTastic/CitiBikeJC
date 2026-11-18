@@ -1,0 +1,5 @@
+ Container citibike-infra-spark-client-run-3189b9139324 Creating 
+ Container citibike-infra-spark-client-run-3189b9139324 Created 
+2026-11-18T15:29:05.156+0000 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[export] holdout metrics from 20261118T152554Z_walkforward_holdout_jc_full: 120 rows
+{"run_id": "20261118T152903Z_export_f3_jc_full", "mode": "jc_full", "step": "export_variant_f3", "schema": "citibike_jc_full", "model_version": "jc_full-f3-walkforward-thru202609-20261118T152638", "row_counts": {"model_metrics": 636, "test_predictions": 701991}, "pg_model_metrics_rows": 636, "check_rows_match": true, "timing_s": {"collected": 1.9, "loaded": 16.18}}
