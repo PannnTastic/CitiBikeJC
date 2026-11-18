@@ -174,7 +174,15 @@ def main(argv=None):
                 rows = feat.filter(F.col(ok))
                 train = rows.filter((F.col("year_month") >= TRAIN_START) & (F.col("year_month") < m))
                 test = rows.filter(F.col("year_month") == m)
-                if t == "departures":
+                if (m, t, "gbt_f2recipe") in done:
+                    # Candidates added after a fold was scored use exactly the committed gbt_f2recipe test rows (ADR-019:
+                    # identical rows). The frozen folds cut the departure tail only in the month where the data ended at
+                    # freeze time, so re-applying the anchored cut below to an old fold would drop one day per fold.
+                    ref = (spark.read.parquet(ppath).filter((F.col("fold_month") == m) & (F.col("target") == t)
+                                                            & (F.col("model_name") == "gbt_f2recipe"))
+                           .select("canonical_station_id", "hour_start_utc"))
+                    test = test.join(ref, ["canonical_station_id", "hour_start_utc"], "left_semi")
+                elif t == "departures":
                     # ADR-018: departure labels of the last extreme_duration before a month end are partial (build_gold
                     # tail rule). The cut is anchored to THIS fold's month end, so adding later months cannot change the
                     # frozen test set of earlier folds.
