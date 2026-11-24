@@ -101,3 +101,11 @@ Symptom: at 09:21 EDT the banner showed target 09:00–10:00 although the 10:00 
 Cause: query picked the earliest forecast whose target_end > now (ascending order).
 Fix: pick the latest issued target (descending); if it has already started, label it explicitly as current-hour forecast.
 Validation: screenshot after fix shows target 10:00–11:00 EDT generated 09:05 EDT at 09:24 EDT.
+
+## RESOLVED 2026-11-24 — Live map mati ~4,5 hari (disk Docker VM penuh → HDFS safe mode)
+- Gejala: semua titik di live map abu-abu ("Tidak aktif / data lama"). `station_latest.max(observed_at_utc)` berhenti di 2026-11-19 14:00 UTC.
+- Penyebab: disk Docker VM Colima (`/var/lib/docker`, 40 GB) penuh (sisa 22 MB), terutama karena 45 image dangling sisa build. NameNode masuk safe mode ("Resources are low on NN"). Streaming gagal membuat checkpoint dan restart 6.660 kali. Collector juga gagal mengunggah arsip mentah per jam (HTTP 403).
+- Perbaikan: (1) `docker image prune` (hanya image dangling, 3,7 GB), disk turun jadi 65%. (2) `hdfs dfsadmin -safemode leave`. Collector lalu mengunggah antrean arsipnya. (3) Batch streaming yang sudah direncanakan (200k offset) terkena OOM (exit 137) di driver 768m. Fix 3be49e0 menurunkan `maxOffsetsPerTrigger` ke 20k (bisa diatur). Batch tertunda diselesaikan dengan override memori sementara (driver 2g, limit 3g, di luar repo), lalu setelan dikembalikan normal via `make apps-up SERVICES=streaming`.
+- Verifikasi: 78/78 stasiun segar (< 10 menit) pukul 02:41 UTC. Batch normal 78 baris. Restart 0. AppTest web-f3: tidak ada exception, "Stasiun aktif 76 / 78".
+- Data: tidak ada data yang hilang. Kafka masih menyimpan antrean dan streaming memprosesnya ulang. `station_window` untuk 19–24 Nov terisi dari replay.
+- Belum ada: peringatan otomatis untuk disk VM atau HDFS safe mode. Image di VM yang bukan milik CitiBike (carla-macvnv-client, occl-pomdp-client, playwright, ±4 GB) tidak disentuh.
