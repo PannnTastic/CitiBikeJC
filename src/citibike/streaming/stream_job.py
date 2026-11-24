@@ -70,6 +70,9 @@ def main(argv=None):
     ap.add_argument("--bootstrap", default="kafka:9092")
     ap.add_argument("--trigger-seconds", type=int, default=60)
     ap.add_argument("--freshness-seconds", type=int, default=None)
+    # latest_batch collects the micro-batch on the driver (768m); 200k offsets after a multi-day outage was OOM-killed
+    # (exit 137, 2026-11-24). 20k keeps a catch-up batch small; normal batches are a few hundred records.
+    ap.add_argument("--max-offsets-per-trigger", type=int, default=20000)
     args = ap.parse_args(argv)
     cfg = load_config()
     ns = namespace(cfg, args.mode)
@@ -88,7 +91,7 @@ def main(argv=None):
 
     src = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", args.bootstrap)
            .option("subscribe", ns.kafka_topic).option("startingOffsets", "earliest")
-           .option("maxOffsetsPerTrigger", 200000).load())
+           .option("maxOffsetsPerTrigger", args.max_offsets_per_trigger).load())
     trig = f"{args.trigger_seconds} seconds"
 
     # ---- 1. raw archive (all records, audit) ----
