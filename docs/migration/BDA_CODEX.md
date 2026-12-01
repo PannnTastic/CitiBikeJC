@@ -114,7 +114,10 @@ bash scripts/migrate/download_release.sh bda-migration-20261201 ~/citibike/impor
 bash scripts/migrate/import_bundle.sh ~/citibike/import/bda_20261201
 ```
 `import_bundle.sh` memverifikasi SHA256, menolak menimpa data yang sudah ada, memasukkan tiap unit ke HDFS,
-lalu `pg_restore` skema `citibike_jc_full`.
+lalu `pg_restore` skema `citibike_jc_full`. Tiga sink streaming sengaja diimpor dengan nama `*_annarbor`
+(`bronze/gbfs_events_annarbor`, `silver/gbfs_annarbor`, `gold/windows_annarbor`): streaming baru di bda mulai dari
+batch_id 0 dan akan menimpa `batch_id=N` lama / melewati tulisan karena `_spark_metadata` lama. Jangan pindahkan
+kembali ke nama aslinya. Riwayat live annarbor tetap bisa dibaca dari folder `*_annarbor`.
 
 ### 4.7 Serving, topic, apps
 ```bash

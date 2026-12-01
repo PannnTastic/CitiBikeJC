@@ -15,14 +15,20 @@ echo "== verify checksums"; ( cd "$B" && sha256sum -c SHA256SUMS )
 
 nn "hdfs dfs -mkdir -p /citibike /tmp && hdfs dfs -chmod 1777 /tmp && hdfs dfs -chown citibike:supergroup /citibike && HADOOP_USER_NAME=citibike hdfs dfs -mkdir -p $ROOT/bronze $ROOT/silver $ROOT/gold"
 
+# Streaming sinks are imported under *_annarbor: a fresh streaming query on bda restarts batch_id at 0 and would
+#  - overwrite silver/gbfs/snapshots/batch_id=N and gold/windows/batch_id=N (mode overwrite per batch), and
+#  - silently skip writes to bronze/gbfs_events (its _spark_metadata log already holds batch 0..N).
+# Keeping the annarbor history under its own name avoids both; the live paths start empty on bda.
+dest_of() { case "$1" in bronze/gbfs_events|silver/gbfs|gold/windows) echo "${1}_annarbor" ;; *) echo "$1" ;; esac; }
+
 for f in $(ls "$B" | grep -E '^hdfs__.*\.tar(\.part_aa)?$'); do
-  base="${f%.part_aa}"; u="${base#hdfs__}"; u="${u%.tar}"; u="${u//__//}"
-  if nn "hdfs dfs -test -e $ROOT/$u"; then echo "ABORT: $ROOT/$u already exists (refusing to overwrite)"; exit 1; fi
-  echo "== $u"
+  base="${f%.part_aa}"; u="${base#hdfs__}"; u="${u%.tar}"; u="${u//__//}"; d="$(dest_of "$u")"
+  if nn "hdfs dfs -test -e $ROOT/$d"; then echo "ABORT: $ROOT/$d already exists (refusing to overwrite)"; exit 1; fi
+  echo "== $u -> $d"
   nn "rm -rf /tmp/imp && mkdir -p /tmp/imp"
   if [[ "$f" == *.part_aa ]]; then cat "$B/$base".part_*; else cat "$B/$f"; fi \
     | $DC exec -T namenode tar -C /tmp/imp -xf -
-  nn "HADOOP_USER_NAME=citibike hdfs dfs -put /tmp/imp/$u $ROOT/$(dirname "$u")/ && rm -rf /tmp/imp"
+  nn "HADOOP_USER_NAME=citibike hdfs dfs -put /tmp/imp/$u $ROOT/$d && rm -rf /tmp/imp"
 done
 nn "HADOOP_USER_NAME=citibike hdfs dfs -mkdir -p $ROOT/checkpoints && hdfs dfs -du -h $ROOT"
 
