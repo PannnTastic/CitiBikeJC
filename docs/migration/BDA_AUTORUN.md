@@ -6,52 +6,48 @@ memperbaiki error hanya sesuai tabel di §4, dan menulis laporan. Detail latar b
 
 ---
 
-## 1. Yang dikerjakan PENGGUNA sebelum Codex mulai (sekali, ±5 menit, butuh sudo)
+## 1. Yang diketik PENGGUNA (sekali, ±1 menit) — sisanya semua Codex
 
-Di console Proxmox `bda`:
-
-```bash
-# a) Docker + make (sudo minta password)
-sudo apt-get update && sudo apt-get install -y ca-certificates curl make tmux
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list
-sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-sudo systemctl enable --now docker && sudo usermod -aG docker $USER
-
-# b) hanya jika dashboard BOLEH dibuka untuk jaringan kampus:
-sudo ufw allow 18504/tcp
-```
-**Logout lalu login lagi** (supaya grup `docker` aktif), lalu:
+Di console Proxmox `bda`, **4 perintah** saja:
 
 ```bash
-# c) token GitHub (fine-grained, hanya repo CitiBikeJC, Contents read) — diketik, tidak tampil
+# a) izinkan sudo tanpa password SEMENTARA (minta password sekali). Codex menghapusnya di akhir.
+echo "$USER ALL=(ALL:ALL) NOPASSWD:ALL" | sudo tee /etc/sudoers.d/90-codex-migrasi >/dev/null && sudo chmod 440 /etc/sudoers.d/90-codex-migrasi
+
+# b) token GitHub (fine-grained, hanya repo CitiBikeJC, Contents read) — paste, tidak tampil di layar
 read -rs GH_TOKEN; export GH_TOKEN
 
-# d) clone, lalu hapus token dari config git
-mkdir -p ~/citibike && cd ~/citibike
-git clone https://PannnTastic:$GH_TOKEN@github.com/PannnTastic/CitiBikeJC.git ProyekAkhir_20230140021_20230140002
-cd ProyekAkhir_20230140021_20230140002 && git remote set-url origin https://github.com/PannnTastic/CitiBikeJC.git
+# c) dashboard boleh dibuka ke jaringan kampus? 1 = ya (port 18504 dibuka di ufw), 0 = hanya lokal
+export ALLOW_CAMPUS_DASHBOARD=1
 
-# e) jalankan Codex di tmux (tetap jalan walau console Proxmox ditutup), tanpa sandbox jaringan
-export ALLOW_CAMPUS_DASHBOARD=1      # isi 0 jika dashboard hanya lokal
+# d) Codex di tmux (tetap jalan walau console Proxmox ditutup), tanpa sandbox supaya bisa sudo/docker/jaringan
 tmux new -s migrasi
 codex --sandbox danger-full-access --ask-for-approval never
 ```
-Lalu beri Codex prompt di §2. Lepas dari tmux: `Ctrl+B` lalu `D`. Kembali: `tmux attach -t migrasi`.
+Lalu paste prompt §2 ke Codex. Lepas dari tmux: `Ctrl+B` lalu `D`. Kembali melihat: `tmux attach -t migrasi`.
 
-Cek: `docker run --rm hello-world` harus jalan **tanpa sudo** sebelum memulai Codex.
+> Selama migrasi, user `kelompok01` (dan Codex) bisa sudo tanpa password. Itu sengaja dan sementara: langkah
+> terakhir Codex menghapus `/etc/sudoers.d/90-codex-migrasi`. Kalau Codex berhenti di tengah, hapus sendiri:
+> `sudo rm /etc/sudoers.d/90-codex-migrasi`.
 
 ---
 
 ## 2. Prompt untuk Codex (salin apa adanya)
 
-> Kamu berjalan di server bda (Ubuntu x86_64) di repo `~/citibike/ProyekAkhir_20230140021_20230140002`.
-> Baca `docs/migration/BDA_AUTORUN.md` dan `docs/migration/BDA_CODEX.md` sampai habis, lalu kerjakan migrasi secara mandiri:
-> jalankan `bash scripts/migrate/bda_autorun.sh`, tangani kegagalan HANYA sesuai tabel §4 BDA_AUTORUN.md,
-> jalankan ulang script setelah perbaikan (script melewati fase yang sudah selesai), dan berhenti ketika
-> script selesai dengan exit 0 ATAU ketika tabel §4 menyuruh berhenti. Jangan bertanya ke saya kecuali
-> butuh sudo. Patuhi semua aturan di §3. Di akhir, lengkapi `docs/migration/BDA_RESULT.md` dan tampilkan isinya.
+> Kamu berjalan di server bda (Ubuntu 24.04 x86_64, user kelompok01, sudo tanpa password sementara).
+> Variabel GH_TOKEN dan ALLOW_CAMPUS_DASHBOARD sudah di-export. JANGAN pernah mencetak GH_TOKEN atau isi infra/.env.
+> Kerjakan migrasi proyek Citi Bike JC secara mandiri tanpa bertanya ke saya:
+> 1. Instal Docker Engine + compose plugin dari repo apt resmi Docker, plus make, tmux, ca-certificates, curl;
+>    `sudo systemctl enable --now docker`; `sudo usermod -aG docker $USER`. Mulai sekarang jalankan semua perintah
+>    docker/make lewat `sg docker -c '...'` (grup baru belum aktif di sesi ini). Cek: `sg docker -c 'docker run --rm hello-world'`.
+> 2. `mkdir -p ~/citibike && cd ~/citibike && git clone https://PannnTastic:$GH_TOKEN@github.com/PannnTastic/CitiBikeJC.git ProyekAkhir_20230140021_20230140002`,
+>    lalu di folder itu `git remote set-url origin https://github.com/PannnTastic/CitiBikeJC.git` (token keluar dari .git/config).
+> 3. Baca `docs/migration/BDA_AUTORUN.md` dan `docs/migration/BDA_CODEX.md` sampai habis. Patuhi semua aturan §3 BDA_AUTORUN.md.
+> 4. Jika ALLOW_CAMPUS_DASHBOARD=1: `sudo ufw allow 18504/tcp` (hanya port itu).
+> 5. Jalankan `sg docker -c 'bash scripts/migrate/bda_autorun.sh'` dari root repo. Tangani kegagalan HANYA sesuai tabel §4,
+>    jalankan ulang setelah perbaikan (fase yang selesai dilewati). Script menunggu sendiri bila data di GitHub Release belum lengkap.
+> 6. Berhenti ketika script exit 0 ATAU tabel §4 menyuruh berhenti. Apa pun hasilnya, langkah terakhir:
+>    `sudo rm -f /etc/sudoers.d/90-codex-migrasi`, lalu lengkapi `docs/migration/BDA_RESULT.md` dan tampilkan isinya.
 
 ---
 
@@ -60,7 +56,7 @@ Cek: `docker run --rm hello-world` harus jalan **tanpa sudo** sebelum memulai Co
 1. **Jangan mencetak, menyalin, atau menyimpan** `GH_TOKEN` atau isi `infra/.env` ke mana pun (log, file, commit,
    output). Jangan jalankan `env`, `printenv`, `set`, atau `cat infra/.env`.
 2. **Dilarang:** `docker compose down -v`, `docker volume rm/prune`, `docker system prune`, `hdfs dfs -rm` pada data
-   hasil impor, `git push`, `sudo` (kecuali pengguna hadir), memasang VPN/tunnel, membuka port selain 18504,
+   hasil impor, `git push`, `sudo` untuk hal di luar langkah §2 (instal paket Docker, ufw 18504, hapus sudoers), memasang VPN/tunnel, membuka port selain 18504,
    mengubah `models/ACTIVE*.json`, menjalankan walk-forward/test-eval/retrain.
 3. Jangan mengedit kode di `src/` atau file di `infra/` kecuali tabel §4 menyebutnya secara eksplisit.
 4. Tidak ada hasil karangan: setiap baris di `BDA_RESULT.md` harus berasal dari output perintah nyata.
@@ -76,7 +72,8 @@ Script keluar dengan kode berikut. Log lengkap: `~/citibike/logs/bda_autorun.log
 
 | Exit | Fase | Penyebab umum | Tindakan Codex |
 |---|---|---|---|
-| 2 | preflight | docker butuh sudo / grup belum aktif | **Berhenti**, minta pengguna logout-login atau ulangi §1a. |
+| 2 | preflight | docker butuh sudo / grup belum aktif | Pastikan script dijalankan lewat `sg docker -c '...'`; cek `getent group docker` memuat kelompok01. |
+| 2 | preflight | `GH_TOKEN not exported` padahal sudah di-export (hilang di dalam `sg`) | Jalankan sebagai gantinya: `sudo --preserve-env=GH_TOKEN,ALLOW_CAMPUS_DASHBOARD -u $USER -g docker bash scripts/migrate/bda_autorun.sh` |
 | 2 | preflight | `GH_TOKEN` tidak di-export / HTTP 404 | **Berhenti**, minta pengguna `read -rs GH_TOKEN; export GH_TOKEN` (token: repo CitiBikeJC, Contents read). |
 | 2 | preflight | `no network to ...` | Ulangi sekali setelah 5 menit; jika masih gagal **berhenti** (mungkin diblokir kampus). |
 | 2 | preflight | disk kurang | `docker image prune -f` (aman: hanya image tanpa tag), `docker builder prune -f`; ulangi. Jika tetap kurang, berhenti. |
