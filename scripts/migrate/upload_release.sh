@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Upload every file of an export bundle as assets of a GitHub release (private repo), creating the release if needed.
 # Token from $GH_TOKEN only (fine-grained, this repo, Contents: read+write, short expiry). Never printed or stored.
+# Streams each file with -T (curl --data-binary @file buffers it in RAM and fails at ~2 GB).
 # Skips assets that already exist with the same size, so it can be re-run after an interruption.
 # Usage: GH_TOKEN=... bash scripts/migrate/upload_release.sh TAG BUNDLE_DIR
 set -euo pipefail
@@ -20,7 +21,7 @@ for f in "$B"/*; do
   n=$(basename "$f"); s=$(stat -f%z "$f" 2>/dev/null || stat -c%s "$f")
   if printf '%s\n' "$have" | grep -qx "$n $s"; then echo "have $n"; continue; fi
   echo "put  $n ($((s/1048576)) MiB) $(date -u +%T)"
-  curl -fsS "${H[@]}" -H "Content-Type: application/octet-stream" --retry 3 --data-binary @"$f" -o /dev/null \
+  curl -fsS "${H[@]}" -H "Content-Type: application/octet-stream" --retry 3 -X POST -T "$f" -o /dev/null \
     "https://uploads.github.com/repos/$REPO/releases/$id/assets?name=$n"
 done
 echo "done $(date -u +%T)"
