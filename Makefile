@@ -26,6 +26,12 @@ infra-up:          ## start shared infra (idempotent; never formats existing vol
 infra-stop:        ## stop containers, KEEP volumes
 	@$(DCI) stop
 
+vm-down:           ## stop the Colima VM (disk/volumes kept; logs the live-data gap to evidence/vm_downtime.tsv)
+	@bash scripts/vm_down.sh
+
+vm-up:             ## start the VM + infra + jc_full apps + f3 dashboard, then health (VM_MEMORY=8 optional)
+	@bash scripts/vm_up.sh
+
 health:            ## real requests to every service
 	@$(LOG) health_$(MODE) bash scripts/health.sh $(MODE)
 

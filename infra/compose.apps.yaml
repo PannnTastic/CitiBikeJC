@@ -173,7 +173,9 @@ services:
       - "${PROJECT_DIR}/src:/opt/project/src:ro"
       - "${PROJECT_DIR}/configs:/opt/project/configs:ro"
     ports:
-      - "127.0.0.1:${WEB_PORT_F3:-18504}:8501"   # loopback only (annarbor); no public exposure
+      # loopback only by default (annarbor). WEB_BIND=0.0.0.0 in infra/.env exposes it to the host's network
+      # (bda campus VM, approved by the team for campus-LAN access only); never set it on a public host.
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT_F3:-18504}:8501"
     mem_limit: 768m
     restart: unless-stopped
     logging: *logging
