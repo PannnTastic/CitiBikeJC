@@ -173,9 +173,11 @@ def live_badge():
     except Q.DBUnavailable:
         st.markdown(":red[● database tidak dapat dihubungi]")
         return
-    st.markdown(f"**{status_text(c.iloc[0]['last_obs'] if len(c) else None, now_)}**  \n"
-                f"<span style='font-size:0.8rem;opacity:0.7'>diperbarui otomatis tiap {REFRESH_S} detik · "
-                f"{local(pd.Timestamp(now_), '%H:%M %Z')}</span>", unsafe_allow_html=True)
+    last_obs = c.iloc[0]["last_obs"] if len(c) else None
+    st.markdown(f"**{status_text(last_obs, now_)}**")
+    if last_obs is not None and pd.notna(last_obs):
+        st.caption(f"Observasi PostgreSQL terbaru: {pd.Timestamp(last_obs).tz_convert('UTC').isoformat()}")
+    st.caption(f"Diperbarui otomatis tiap {REFRESH_S} detik")
 
 
 with h2:
@@ -256,12 +258,14 @@ def overview_live():
 
     # ---- KPI row
     k = st.columns(5)
-    active = len(lt) - int(counts["Tidak aktif / data lama"])
+    active_stations = lt[lt["status"] != "Tidak aktif / data lama"]
+    active = len(active_stations)
     k[0].metric("Stasiun aktif", f"{active} / {len(lt)}", help="stasiun JC di feed live yang sedang melayani dan datanya segar")
-    k[1].metric("Sepeda tersedia", int(lt["num_bikes_available"].fillna(0).sum()),
-                help=f"termasuk {int(lt['num_ebikes_available'].fillna(0).sum())} e-bike")
-    k[2].metric("Dock kosong", int(lt["num_docks_available"].fillna(0).sum()), help="slot untuk mengembalikan sepeda")
-    k[3].metric("Kosong atau penuh", int(counts["Kosong"] + counts["Penuh"]),
+    k[1].metric("Sepeda tersedia", int(active_stations["num_bikes_available"].sum()) if active else "—",
+                help=f"stasiun aktif, termasuk {int(active_stations['num_ebikes_available'].sum())} e-bike")
+    k[2].metric("Dock kosong", int(active_stations["num_docks_available"].sum()) if active else "—",
+                help="slot untuk mengembalikan sepeda di stasiun aktif")
+    k[3].metric("Kosong atau penuh", int(counts["Kosong"] + counts["Penuh"]) if active else "—",
                 help=f"kosong {counts['Kosong']}, penuh {counts['Penuh']}. Ditambah hampir kosong {counts['Hampir kosong']} "
                      f"dan hampir penuh {counts['Hampir penuh']}, total {attention} stasiun perlu perhatian (filter peta).")
     if fc_label and has_fc.any():
@@ -279,7 +283,12 @@ def overview_live():
     near = counts["Hampir kosong"] + counts["Hampir penuh"]
     if near:
         parts.append(f"{near} hampir kosong/penuh")
-    summary = ("Saat ini " + ", ".join(parts) + ".") if parts else "Saat ini semua stasiun aktif punya sepeda dan dock yang cukup."
+    if not active:
+        summary = "Belum ada stasiun dengan status segar yang sedang melayani."
+    elif parts:
+        summary = "Saat ini " + ", ".join(parts) + "."
+    else:
+        summary = "Saat ini semua stasiun aktif punya sepeda dan dock yang cukup."
     if fc_label:
         summary += (f" Prediksi untuk jam {fc_label} " + ("(sedang berjalan)" if fc_running else "(jam berikutnya)")
                     + f" dibuat {local(fr.iloc[0]['generated_at_utc'], '%H:%M')}.")
@@ -404,7 +413,7 @@ def overview_live():
 
     # ---- technical details, collapsed by default
     with st.expander("Detail teknis: kesegaran feed, window streaming, unduh data"):
-        st.caption(f"Fetch sukses terakhir: {local(last_obs)} · median umur data stasiun: "
+        st.caption(f"Observasi tersaji terakhir: {local(last_obs)} · median umur data stasiun: "
                    f"{int(np.nanmedian(lt['source_age_s'])) if lt['source_age_s'].notna().any() else '—'} detik · "
                    f"stasiun tanpa riwayat (live-only): {int((~lt['mapped']).sum())} · "
                    f"kualitas tidak ok: {int((lt['quality_status'] != 'ok').sum())}. "
@@ -517,7 +526,7 @@ with tab2:
             pv = hm.pivot(index="local_dow", columns="local_hour", values="mean").reindex(index=range(1, 8))
             fh = px.imshow(pv.values, x=list(range(24)), y=[DOW[d] for d in pv.index], color_continuous_scale="YlOrRd", aspect="auto",
                            labels=dict(x="Jam lokal (America/New_York)", y="Hari", color="per stasiun-jam"), height=360)
-            fh.update_layout(margin=dict(t=10))
+            fh.update_layout(title="Rata-rata perjalanan per stasiun-jam", margin=dict(t=45))
             st.plotly_chart(fh, use_container_width=True)
             st.caption("Makin gelap = makin ramai. Nilai = rata-rata per jam stasiun yang tercakup data (termasuk jam bernilai nol).")
 

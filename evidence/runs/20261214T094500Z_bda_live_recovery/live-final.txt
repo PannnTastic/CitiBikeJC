@@ -1,0 +1,25 @@
+2026-12-14T10:32:53Z
+enabled
+active
+/citibike-infra-namenode-1 status=running restart=unless-stopped restart_count=0
+/citibike-infra-datanode-1 status=running restart=unless-stopped restart_count=0
+/citibike-infra-kafka-1 status=running restart=unless-stopped restart_count=0
+/citibike-infra-postgres-1 status=running restart=unless-stopped restart_count=0
+/citibike-infra-spark-master-1 status=running restart=unless-stopped restart_count=0
+/citibike-infra-spark-worker-1 status=running restart=unless-stopped restart_count=0
+/citibike-jc-full-collector-1 status=running restart=unless-stopped restart_count=0
+/citibike-jc-full-streaming-1 status=running restart=unless-stopped restart_count=0
+/citibike-jc-full-forecaster-f3-1 status=running restart=unless-stopped restart_count=0
+/citibike-jc-full-web-f3-1 status=running restart=unless-stopped restart_count=0
+2026-12-14 10:08:01.724906+00|2026-12-14 11:00:00+00|80|OK
+-rw-r--r--   3 citibike supergroup      36459 2026-12-14 10:28 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-14/hour=10/part-00000-be9412a2-de43-4249-b57c-4844863e81a8.c000.snappy.parquet
+-rw-r--r--   3 citibike supergroup      36437 2026-12-14 10:16 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-14/hour=10/part-00000-e626d860-d7ac-420f-b1e8-e4cdfc10c8e5.c000.snappy.parquet
+-rw-r--r--   3 citibike supergroup      36507 2026-12-14 10:18 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-14/hour=10/part-00000-f5f9f798-786f-437e-ad71-f6679c5ca321.c000.snappy.parquet
+-rw-r--r--   3 citibike supergroup      36554 2026-12-14 10:22 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-14/hour=10/part-00000-fe1fb805-14b3-4eb0-8b57-23d4b647a2a0.c000.snappy.parquet
+[2026-12-14T10:27:50.902790Z] poll 20261214T102750857215Z_77dcdb82: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797244002
+[2026-12-14T10:28:52.753960Z] poll 20261214T102852705330Z_d89e3913: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797244123
+[2026-12-14T10:29:50.896928Z] poll 20261214T102950850126Z_d89e3913: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797244123
+[2026-12-14T10:30:52.666384Z] poll 20261214T103052618734Z_1aea4d68: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797244242
+[2026-12-14T10:31:50.906530Z] poll 20261214T103150860306Z_1aea4d68: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797244242
+[2026-12-14T10:32:52.708094Z] poll 20261214T103252661845Z_03fe22ff: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797244362
+dashboard_http=200

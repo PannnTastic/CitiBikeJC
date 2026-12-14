@@ -28,7 +28,12 @@ services:
   streaming:
     image: citibike/spark:3.5.9-j17
     entrypoint: ["/opt/project/scripts/container/spark-submit.sh"]
-    command: ["/opt/project/src/citibike/streaming/stream_job.py", "--mode", "${CITIBIKE_MODE}"]
+    command:
+      - /opt/project/src/citibike/streaming/stream_job.py
+      - --mode
+      - "${CITIBIKE_MODE}"
+      - --kafka-data-loss
+      - "${STREAM_KAFKA_DATA_LOSS:-continue}"
     environment:
       HADOOP_USER_NAME: citibike
       PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:?}

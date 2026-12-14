@@ -236,3 +236,20 @@ The frozen Jan–Mar validation block is one season only, so f1/f2 selection cou
 - Per musim: pada musim dingin (DJF) kedua pembanding lebih baik dari GBT. Keberangkatan: SARIMAX 0,4963, GLM 0,5176, GBT 0,5529. Kedatangan: SARIMAX 0,4688, GLM 0,5092, GBT 0,5363. Pada MAM, JJA, dan SON, GBT lebih baik. Dilaporkan apa adanya. Keputusan model live tidak diubah karena aturan pre-registrasi memakai MAE pooled. Model musiman atau ensemble untuk musim dingin bisa menjadi ADR baru.
 - Holdout Oktober 2026 (31 hari, 57.288 baris per target), selisih MAE pembanding − GBT: GLM +0,0541 [+0,0478; +0,0623] / +0,0567 [+0,0493; +0,0653]; SARIMAX +0,1031 [+0,0854; +0,1214] / +0,0763 [+0,0588; +0,0943]. MAE: GLM 0,7579 / 0,7479; SARIMAX 0,8068 / 0,7676.
 - SARIMAX: 1.416.176 baris, 23.760 baris (1,7%) memakai fallback baseline. Semua fallback karena `few_obs` (stasiun baru dengan < 336 jam berlabel di jendela), tidak ada fit gagal. Waktu total 63.456 detik (~17,6 jam) dengan 3 worker, rata-rata 90–104 detik per fit (2026-10 keberangkatan 162 detik), lebih lambat dari probe (~63 detik per fit) karena worker berbagi CPU.
+
+## ADR-020 — Pulihkan streaming bda dengan checkpoint yang ada (2026-12-14)
+
+- Spark meminta offset Kafka 90636, sedangkan offset tertua yang masih tersedia adalah 90714. Collector masih menerbitkan 78 observasi per poll, HDFS keluar dari safe mode, dan PostgreSQL memakai UTC. PostgreSQL berhenti di 2026-12-02 07:59:06 UTC sebelum pemulihan.
+- Compose menjalankan streaming dengan kebijakan `continue`; Spark melanjutkan dari offset yang masih disimpan Kafka dan mencatat peringatan atas offset yang hilang. CLI langsung tetap ketat, dan Compose dapat menggunakan `STREAM_KAFKA_DATA_LOSS=fail` untuk audit yang mensyaratkan kesinambungan penuh.
+- Pilihan mempertahankan checkpoint, state watermark, nomor batch dan jalur sink. Membuat checkpoint baru berisiko memulai nomor batch dari nol pada sink yang sudah memuat data. Pemulihan live tidak mengisi ulang offset yang keluar dari retensi; arsip mentah dan sink lama dipertahankan.
+- Dashboard menampilkan waktu observasi UTC yang dibaca dari PostgreSQL, terpisah dari waktu render. Cache live 20 detik dan refresh fragmen 60 detik tetap berlaku. Waktu lokal pada grafik memakai America/New_York.
+- Uji README dijalankan pada namespace `jc_smoke` yang kosong di bda dengan infrastruktur proyek yang sudah ada. Hasil ilmiah `jc_full` berasal dari eksperimen historis yang terdokumentasi. Deployment tetap pada akses kampus yang sudah diotorisasi.
+
+Bukti ada di `evidence/runs/20261214T094500Z_bda_live_recovery/`.
+
+## ADR-021 — Reproduksi native Linux dan paket pengumpulan (2026-12-14)
+
+- Driver Spark sekali-jalan memakai grup pemilik checkout untuk menulis keluaran batch. Proses aplikasi dan infrastruktur tetap memakai identitas kontainernya. Direktori keluaran disiapkan dengan setgid sehingga hasil percobaan dapat tetap dikelola oleh grup proyek.
+- Jalur f1 diekspor dengan versi registry model dari HDFS. Transaksi serving tetap atomik dan versi f3 produksi tidak diganti oleh uji smoke.
+- Paket source code berasal dari daftar file sumber yang dikomit dan tidak membawa kredensial, direktori runtime atau bundel data. Hasil ilmiah penuh memakai bukti eksperimen tersimpan. Uji jalan ulang pada bda memakai data nyata Januari 2025 pada mode smoke.
+- Sesi memakai kredensial migrasi lagi untuk uji push sesuai instruksi pengguna. Pengujian dry-run diterima saat HEAD masih sama dengan origin, sehingga hasil push commit baru tetap memerlukan verifikasi terpisah.

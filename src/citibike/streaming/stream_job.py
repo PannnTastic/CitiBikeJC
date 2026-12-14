@@ -68,6 +68,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", required=True)
     ap.add_argument("--bootstrap", default="kafka:9092")
+    ap.add_argument("--kafka-data-loss", choices=("fail", "continue"), default="fail",
+                    help="Continue from retained Kafka offsets and log gaps when older offsets are unavailable.")
     ap.add_argument("--trigger-seconds", type=int, default=60)
     ap.add_argument("--freshness-seconds", type=int, default=None)
     # latest_batch collects the micro-batch on the driver (768m); 200k offsets after a multi-day outage was OOM-killed
@@ -89,8 +91,11 @@ def main(argv=None):
     xw_map = {r["station_id"]: r["canonical_station_id"] for r in xw.collect()}
     xw_b = spark.sparkContext.broadcast(xw_map)
 
+    if args.kafka_data_loss == "continue":
+        print("Kafka recovery policy: continue from retained offsets; unavailable records are not replayed.", flush=True)
     src = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", args.bootstrap)
            .option("subscribe", ns.kafka_topic).option("startingOffsets", "earliest")
+           .option("failOnDataLoss", args.kafka_data_loss == "fail")
            .option("maxOffsetsPerTrigger", args.max_offsets_per_trigger).load())
     trig = f"{args.trigger_seconds} seconds"
 

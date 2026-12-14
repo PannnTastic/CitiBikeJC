@@ -1,0 +1,23 @@
+2026-12-14T09:56:20Z
+enabled
+active
+/citibike-infra-namenode-1 restart=unless-stopped status=running restart_count=0
+/citibike-infra-datanode-1 restart=unless-stopped status=running restart_count=0
+/citibike-infra-kafka-1 restart=unless-stopped status=running restart_count=0
+/citibike-infra-postgres-1 restart=unless-stopped status=running restart_count=0
+/citibike-infra-spark-master-1 restart=unless-stopped status=running restart_count=0
+/citibike-infra-spark-worker-1 restart=unless-stopped status=running restart_count=0
+/citibike-jc-full-collector-1 restart=unless-stopped status=running restart_count=0
+/citibike-jc-full-streaming-1 restart=unless-stopped status=running restart_count=0
+/citibike-jc-full-forecaster-f3-1 restart=unless-stopped status=running restart_count=0
+/citibike-jc-full-web-f3-1 restart=unless-stopped status=running restart_count=0
+-rw-r--r--   1 citibike supergroup        774 2026-12-14 09:53 /citibike/jersey_city_only/jc_full/checkpoints/latest/v1/offsets/1169
+-rw-r--r--   1 citibike supergroup        774 2026-12-14 09:54 /citibike/jersey_city_only/jc_full/checkpoints/latest/v1/offsets/1170
+-rw-r--r--   1 citibike supergroup        774 2026-12-14 09:55 /citibike/jersey_city_only/jc_full/checkpoints/latest/v1/offsets/1171
+-rw-r--r--   1 citibike supergroup        774 2026-12-14 09:56 /citibike/jersey_city_only/jc_full/checkpoints/latest/v1/offsets/1172
+drwxr-xr-x   - citibike supergroup          0 2026-12-14 09:56 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/_spark_metadata
+drwxr-xr-x   - citibike supergroup          0 2026-12-01 23:02 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-01
+drwxr-xr-x   - citibike supergroup          0 2026-12-02 07:02 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-02
+drwxr-xr-x   - citibike supergroup          0 2026-12-14 09:46 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-11
+drwxr-xr-x   - citibike supergroup          0 2026-12-14 09:56 /citibike/jersey_city_only/jc_full/bronze/gbfs_events/date=2026-12-12
+dashboard_http=200

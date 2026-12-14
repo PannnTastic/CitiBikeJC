@@ -7,13 +7,17 @@ from streamlit.testing.v1 import AppTest
 
 at = AppTest.from_file("/opt/project/src/citibike/web/app.py", default_timeout=120)
 at.run()
-status = [m.value for m in at.markdown if "Status live" in m.value]
+status = [m.value for m in at.markdown if any(label in m.value for label in ("● LIVE", "● DATA LAMA", "● OFFLINE"))]
+observations = [caption.value for caption in at.caption if caption.value.startswith("Observasi PostgreSQL terbaru:")]
 print("APPTEST " + json.dumps({
     "exceptions": [str(e.value)[:300] for e in at.exception],
     "errors": [e.value[:200] for e in at.error],
     "warnings": [w.value[:120] for w in at.warning],
     "infos": [i.value[:160] for i in at.info],
-    "status": [s.split("**Status live:**")[-1][:120].strip() for s in status],
+    "status": status,
+    "observations": observations,
     "metrics": {m.label: m.value for m in at.metric},
     "n_tables": len(at.dataframe), "n_tabs": len(at.tabs),
 }, ensure_ascii=False))
+if at.exception or at.error or not observations or len(at.tabs) < 3:
+    raise SystemExit(1)

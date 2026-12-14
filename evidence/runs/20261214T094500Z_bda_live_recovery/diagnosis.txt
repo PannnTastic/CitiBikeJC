@@ -1,0 +1,20 @@
+2026-12-14T09:45:37Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        63G   40G   20G  67% /
+/citibike-jc-full-streaming-1 restarting false 2801
+2026-12-14T09:45:26.330+0000 WARN TaskSetManager: Lost task 0.0 in stage 3.0 (TID 4) (172.18.0.6 executor 0): java.lang.IllegalStateException: Cannot fetch offset 90636 (GroupId: spark-kafka-source-42f5e224-3665-403b-9d87-7d6582b3f879--1809116121-executor, TopicPartition: citibike.jersey_city_only.jc_full.station_status.v1-0). 
+2026-12-14T09:45:27.299+0000 WARN TaskSetManager: Lost task 0.0 in stage 5.0 (TID 11) (172.18.0.6 executor 0): java.lang.IllegalStateException: Cannot fetch offset 90636 (GroupId: spark-kafka-source-c366aadb-0f2f-4b84-80c2-1b166893a534--1184595273-executor, TopicPartition: citibike.jersey_city_only.jc_full.station_status.v1-0). 
+Caused by: java.lang.IllegalStateException: Cannot fetch offset 90636 (GroupId: spark-kafka-source-fbf9edf3-db2f-4049-b3b5-378090c00c8d--824513649-executor, TopicPartition: citibike.jersey_city_only.jc_full.station_status.v1-0). 
+Caused by: org.apache.kafka.clients.consumer.OffsetOutOfRangeException: Fetch position FetchPosition{offset=90636, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=4}} is out of range for partition citibike.jersey_city_only.jc_full.station_status.v1-0
+org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 2.0 failed 4 times, most recent failure: Lost task 0.3 in stage 2.0 (TID 9) (172.18.0.6 executor 0): java.lang.IllegalStateException: Cannot fetch offset 90636 (GroupId: spark-kafka-source-fbf9edf3-db2f-4049-b3b5-378090c00c8d--824513649-executor, TopicPartition: citibike.jersey_city_onl
+pyspark.errors.exceptions.captured.StreamingQueryException: [STREAM_FAILED] Query [id = 7746e5fe-11d8-46d6-8f14-6424ae4aa003, runId = ecfd4e74-57a4-4bd6-ae8b-ec9d54ef8e93] terminated with exception: Job aborted due to stage failure: Task 0 in stage 2.0 failed 4 times, most recent failure: Lost task 0.3 in stage 2.0 (TID 9) (172.18.0.6 executor 0): java.lang.IllegalSta
+[2026-12-14T09:42:50.915764Z] poll 20261214T094250869545Z_404c2e2d: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797241290
+[2026-12-14T09:43:52.614986Z] poll 20261214T094352570074Z_cbdcabb6: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797241408
+[2026-12-14T09:44:51.022018Z] poll 20261214T094450977170Z_cbdcabb6: published=78 stats={'raw_total': 2521, 'scoped': 78, 'unknown_station_id': 0, 'no_region': 12, 'other_region': 2431, 'rejected_invalid_counts': 0} ttl=60 last_updated=1797241408
+earliest
+citibike.jersey_city_only.jc_full.station_status.v1:0:90714
+latest
+citibike.jersey_city_only.jc_full.station_status.v1:0:362232
+Etc/UTC
+2026-12-14 09:45:40.515946+00|2026-12-02 07:59:06.837885+00|78
+Safe mode is OFF

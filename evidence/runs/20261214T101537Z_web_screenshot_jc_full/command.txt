@@ -1,0 +1,1 @@
+bash -c source\ \"\$HOME/citibike/env.sh\"\ \&\&\ docker\ run\ --rm\ --network\ citibike-net\ --user\ \"\$\(id\ -u\):\$\(id\ -g\)\"\ -v\ \"\$\(pwd\)/scripts/checks:/w:ro\"\ -v\ \"\$\(realpath\ \"01_Final_Report\"\):/out\"\ --entrypoint\ python\ citibike/verification-browser:bookworm\ /w/web_screenshot.py\ \"http://citibike-jc-full-web-f3-1:8501\"\ \"/out/Dashboard\" 

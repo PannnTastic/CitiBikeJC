@@ -2,29 +2,32 @@
  "schema_version": "1.1",
  "project": "ProyekAkhir_20230140021_20230140002",
  "plan_date": "2026-10-31",
- "execution_status": "JC_FULL_E2E_VERIFIED",
- "note": "Engineering E2E verified for jc_smoke and jc_full on annarbor (Colima VM). Course submission items pending (human).",
+ "execution_status": "JC_FULL_BDA_LIVE_VERIFIED",
+ "note": "Jalur live jc_full pulih dan diverifikasi 31 menit pada bda. Clean-start jc_smoke lulus. Kewajiban video dan akses dashboard publik masih terbuka.",
  "current_phase": 14,
- "last_updated_at": "2026-10-31T13:27:00Z",
- "next_action": "Phase 14: final report PDF draft, video script/checklist, contributions from members, decide on public deployment (needs user authorization), optional deployment refit Apr2025-Sep2026, block bootstrap + multi-seed sensitivity.",
+ "last_updated_at": "2026-12-14T10:32:53Z",
+ "next_action": "Lengkapi video, konfirmasi kontribusi anggota, verifikasi tautan untuk penilai dan kumpulkan di MyKlass.",
  "environment": {
-  "os": "annarbor macOS 27.0.1 (Apple M4) -> Colima/Lima VM Ubuntu 24.04.4 aarch64",
-  "architecture": "arm64",
-  "docker": "29.5.2 (VM), compose v5.6.1",
-  "resource_budget": "4 vCPU / 10 GiB / 40 GiB (user-approved)",
+  "os": "bda Ubuntu 24.04 x86_64",
+  "architecture": "amd64",
+  "docker": "29.10.1, Compose 5.8.1",
+  "resource_budget": "4 vCPU / 7.8 GiB RAM / 4 GiB swap",
   "dependencies_lock": "configs/dependencies.lock"
  },
  "provenance": {
-  "git_remote": "github.com/PannnTastic/CitiBikeJC (private)",
+  "git_remote": "https://github.com/PannnTastic/CitiBikeJC.git (public)",
   "git_commit": "see git log",
   "dataset_manifest": "manifests/jc_archives_frozen.json",
   "model_version": {
    "jc_smoke": "jc_smoke-f1-refit20250127-20261031T112015",
-   "jc_full": "jc_full-f1-refit20260401-20261031T122928"
+   "jc_full": "jc_full-f1-refit20260401-20261031T122928",
+   "jc_full_f3": "jc_full-f3-walkforward-thru202609-20261118T152638"
   },
   "config_hash": "see evidence run.json/config_sha256"
  },
- "open_blockers": [],
+ "open_blockers": [
+  "BLK-012"
+ ],
  "phases": [
   {
    "id": 0,
@@ -212,10 +215,13 @@
    "status": "PASS",
    "started_at": "2026-10-31T10:00:00Z",
    "finished_at": "2026-10-31T13:27:00Z",
-   "run_ids": [],
+   "run_ids": [
+    "20261214T094500Z_bda_live_recovery"
+   ],
    "evidence": [
     "reports/phase_10_13_jc_smoke.md",
-    "docs/JC_E2E_ACCEPTANCE_jc_full.tsv"
+    "docs/JC_E2E_ACCEPTANCE_jc_full.tsv",
+    "evidence/runs/20261214T094500Z_bda_live_recovery/verification-summary.json"
    ],
    "blockers": [],
    "gate_result": "PASS"
@@ -266,12 +272,18 @@
    "status": "IN_PROGRESS",
    "started_at": "2026-10-31T10:00:00Z",
    "finished_at": null,
-   "run_ids": [],
-   "evidence": [
-    "recovery drill PASS; public deployment not authorised/requested"
+   "run_ids": [
+    "20261214T094500Z_bda_live_recovery"
    ],
-   "blockers": [],
-   "gate_result": "IN_PROGRESS"
+   "evidence": [
+    "recovery drill PASS; public deployment not authorised/requested",
+    "docs/migration/BDA_RESULT.md",
+    "evidence/runs/20261214T094500Z_bda_live_recovery/live-final.txt"
+   ],
+   "blockers": [
+    "BLK-012"
+   ],
+   "gate_result": "PASS_CAMPUS_ONLY_PUBLIC_PENDING"
   },
   {
    "id": 14,
@@ -286,26 +298,31 @@
    "run_ids": [],
    "evidence": [
     "docs/JC_E2E_ACCEPTANCE_jc_smoke.tsv",
-    "docs/JC_E2E_ACCEPTANCE_jc_full.tsv"
+    "docs/JC_E2E_ACCEPTANCE_jc_full.tsv",
+    "01_Final_Report/",
+    "FINAL_STATUS.md"
    ],
-   "blockers": [],
+   "blockers": [
+    "BLK-012"
+   ],
    "gate_result": "IN_PROGRESS"
   }
  ],
  "plan_version": "1.1-jc",
  "scope_id": "jersey_city_only",
- "active_mode": "jc_smoke",
+ "active_mode": "jc_full",
  "source_precheck": "references/JC_SOURCE_AUDIT.json; source-only, not a completed runtime phase",
  "mode_results": {
   "jc_smoke": "JC_SMOKE_E2E_VERIFIED (J01-J12 PASS; J08/J09 display bugs BLK-008/009 fixed and re-verified)",
   "jc_full": "JC_FULL_E2E_VERIFIED (J01-J12 PASS)"
  },
- "submission_status": "DELIVERY_PARTIAL: report PDF, video (both members), contributions, public links not done",
+ "submission_status": "DELIVERY_PARTIAL: paket sumber, PDF dan screenshot tersedia; video, kontribusi aktual dan akses dashboard bagi penilai masih terbuka.",
  "accepted_limitations": [
-  "BLK-007 arrivals from NYC-origin trips not in JC archives (user accepted)"
+  "BLK-007 arrivals from NYC-origin trips not in JC archives (user accepted)",
+  "BLK-010: offset Kafka yang sudah keluar dari retensi tidak direkonstruksi."
  ],
  "live_services": {
-  "jc_full": "collector+streaming+forecaster+web on annarbor 127.0.0.1:18502",
-  "jc_smoke": "web only 127.0.0.1:18501 (live services stopped, ADR-012)"
+  "jc_full": "bda collector, streaming, forecaster-f3, web-f3 di 10.64.25.247:18504",
+  "jc_smoke": "Aplikasi uji dihentikan setelah cek dashboard lulus. Data uji dipertahankan."
  }
 }

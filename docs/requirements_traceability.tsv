@@ -7,15 +7,15 @@ R05	B, hlm 2	Kode/dokumentasi pengambilan API	collector + log fetch nyata	G2/G10
 R06	D, hlm 3	Ingest -> simpan -> preprocessing -> analisis -> dashboard	pipeline run + lineage	G12	3-12	PASS	docs/JC_E2E_ACCEPTANCE_jc_full.tsv (J01–J12)	
 R07	D, hlm 3	Seluruh preprocessing dijelaskan	rules, reject reasons, count reconciliation	G4	4	PASS	configs/quality_rules.json; quality_report.json reconciliation	
 R08	D, hlm 3	Algoritma, alasan, split, parameter, metrik	experiment manifest + model card	G8/G9	8,9	PASS	experiment_manifest.json; test_report.json; reports/phase_03_09_jc_full.md	model card prose for report pending
-R09	E.1, hlm 3	Seluruh kode tersedia, tidak hanya hasil	repo + config + reproducibility run	G14	14	IN_PROGRESS	repo PannnTastic/CitiBikeJC (private) with all code	clean-start reproduction run pending
-R10	E.1, hlm 3	README berisi sumber, dependencies, run steps, struktur	clean-start reproduction	G14	14	IN_PROGRESS	README.md	validate by clean-start reproduction
-R11	E.2, hlm 4	Lima bagian laporan wajib	final report + evidence references	G14	14	NOT_STARTED		Manusia menyetujui isi akhir
+R09	E.1, hlm 3	Seluruh kode tersedia, tidak hanya hasil	repo + config + reproducibility run	G14	14	PASS	Source ZIP; evidence/runs/20261214T094500Z_bda_live_recovery/clean-smoke.log	Clean namespace jc_smoke di bda; jc_full dievaluasi sebelumnya.
+R10	E.1, hlm 3	README berisi sumber, dependencies, run steps, struktur	clean-start reproduction	G14	14	PASS	README.md; evidence/runs/20261214T094500Z_bda_live_recovery/clean-smoke.log	Jalur f1 dari awal diuji pada data Januari 2025.
+R11	E.2, hlm 4	Lima bagian laporan wajib	final report + evidence references	G14	14	PASS	01_Final_Report/ProyekAkhir_20230140021_20230140002_Laporan.pdf	Enam halaman A4 dicek di Chromium dan PyMuPDF.
 R12	E.3, hlm 5	Video 5–10 menit, konten lengkap	script, durasi, tautan teruji	G14	14	NOT_STARTED		Agent hanya membuat script/checklist
 R13	E.3, hlm 5	Kedua anggota tampil/berbicara	video dan kontribusi nyata	G14	14	NOT_STARTED		Kewajiban manusia
-R14	E.4, hlm 5	>=3 jenis visual, termasuk hasil model	peta, bar, line, heatmap + demo	G12	12	PASS	dashboard: map, bar, heatmap, line + tables; evidence/screenshots	
-R15	E.4, hlm 5	Tiap visual menjawab pertanyaan dan memiliki label	chart-to-question mapping	G12	12	IN_PROGRESS	chart titles/units/insight captions in app	team review of chart-question mapping
-R16	F, hlm 5–6	Nama file/repo memakai kedua NIM	audit penamaan	G14	0,14	IN_PROGRESS	Folder ProyekAkhir_20230140021_20230140002	Nama laporan PDF belum ada
-R17	F, hlm 6	Tautan pengumpulan publik dapat diakses	logged-out access check	G14	13,14	NOT_STARTED		Panduan menyebut contoh dashboard Tableau Public; proyek memakai Streamlit (C. Tools: boleh tambah tools bila dijelaskan)
+R14	E.4, hlm 5	>=3 jenis visual, termasuk hasil model	peta, bar, line, heatmap + demo	G12	12	PASS	01_Final_Report/Dashboard_*.png	Peta, diagram batang, heatmap, dan grafik garis termasuk hasil GBT.
+R15	E.4, hlm 5	Tiap visual menjawab pertanyaan dan memiliki label	chart-to-question mapping	G12	12	PASS	README.md; laporan §5; 01_Final_Report/Dashboard_*.png	Pertanyaan, judul, dan satuan visual dapat ditelusuri.
+R16	F, hlm 5–6	Nama file/repo memakai kedua NIM	audit penamaan	G14	0,14	PASS	01_Final_Report/ProyekAkhir_20230140021_20230140002_Laporan.pdf	ZIP memakai awalan kedua NIM.
+R17	F, hlm 6	Tautan pengumpulan publik dapat diakses	logged-out access check	G14	13,14	IN_PROGRESS	Tautan GitHub publik; dashboard HTTP 200 dari bda	Dashboard luar kampus dan video belum terverifikasi.
 R18	G, hlm 6	Checkpoint minggu 7/9/11/14	empat laporan checkpoint	G0/G5/G9/G14	0,5,9,14	NOT_STARTED		Tanggal kalender belum diberikan; gunakan minggu relatif
 R19	H, hlm 6	Data/pipeline 35%; model/viz 40%; docs/code 25%	audit rubrik tanpa nilai rekaan	G14	14	NOT_STARTED		
 B01	H, hlm 7	Streaming nyata + incremental/windowing, bonus penuh +5%	live demo + timestamps/windows	G10/G14	10,14	IN_PROGRESS	live GBFS→Kafka→Spark windows running (J06/J07)	must be demonstrated live in the presentation

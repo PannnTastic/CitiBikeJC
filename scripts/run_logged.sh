@@ -8,7 +8,7 @@ label="${1:?run label}"; shift
 cd "$(dirname "$0")/.."
 run_id="$(date -u +%Y%m%dT%H%M%SZ)_${label}"
 dir="evidence/runs/${run_id}"
-mkdir -p "$dir"
+mkdir -p -m 2775 "$dir"
 if [ "$(uname -s)" = "Darwin" ]; then SED_LB="-l"; else SED_LB="-u"; fi   # line-buffered for live logs
 mask() { sed $SED_LB -E 's/(PASSWORD|password|TOKEN|token|SECRET|secret)([=: ]+)[^ ]+/\1\2***REDACTED***/g'; }
 printf '%q ' "$@" | mask > "$dir/command.txt"; echo >> "$dir/command.txt"

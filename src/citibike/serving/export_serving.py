@@ -157,6 +157,7 @@ def main(argv=None):
     xw = spark.read.parquet(ns.hdfs("silver/stations/crosswalk")).filter("scope = 'jersey_city'")
     dataset_version = feat.select("dataset_version").first()["dataset_version"]
     registry = json.loads(hdfs_read_text(spark, ns.hdfs("models", "ACTIVE.json")))
+    mv = registry["model_version"]
     test_report = json.loads(hdfs_read_text(spark, ns.hdfs("manifests/models", f"test_report_{registry['created_run_id']}.json")))
     manifest = json.loads(hdfs_read_text(spark, ns.hdfs("models", "experiment_manifest.json")))
     contract = json.loads(hdfs_read_text(spark, ns.hdfs("models", registry["nmf_version"], "feature_contract.json")))

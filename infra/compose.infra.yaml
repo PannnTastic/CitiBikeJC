@@ -145,6 +145,8 @@ services:
   spark-client:
     <<: *spark
     profiles: ["tools"]
+    group_add:
+      - "${CITIBIKE_HOST_GID:-185}"
     entrypoint: ["/opt/project/scripts/container/spark-submit.sh"]
     environment:
       HADOOP_USER_NAME: citibike

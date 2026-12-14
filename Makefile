@@ -2,13 +2,16 @@
 SHELL := /bin/bash
 MODE ?= jc_smoke
 SCOPE ?= jersey_city_only
-ENVSH := source $$HOME/citibike/env.sh
+ENVSH := source "$$HOME/citibike/env.sh"
+export CITIBIKE_HOST_GID := $(shell id -g "$$(id -un)")
 DCI := $(ENVSH) && docker compose -f infra/compose.infra.yaml --env-file infra/.env
 LOG := scripts/run_logged.sh
 
 .PHONY: init-env doctor build infra-up infra-stop health hdfs-init ps pilot ingest clean gbfs-snapshot gold features validate test-eval migrate kafka-topic build-app apps-up apps-stop apps-ps apps-logs export-serving forecast window-audit retry-replay recovery-drill web-check lineage-check persistence-check web-screenshot nmf-primitives web-autorefresh weather-ingest features-f2 validate-f2 test-eval-f2 export-serving-f2 apps-up-f2 apps-stop-f2 features-f3 walkforward-f3 final-f3 export-serving-f3 apps-up-f3 apps-stop-f3
 
 init-env:          ## create infra/.env with random passwords (never printed)
+	@mkdir -p data/raw artifacts/jc_smoke artifacts/jc_full manifests/jc_smoke manifests/jc_full evidence/runs tests
+	@chmod g+rws data data/raw artifacts artifacts/jc_smoke artifacts/jc_full manifests manifests/jc_smoke manifests/jc_full models evidence evidence/runs
 	@test -f infra/.env && echo "infra/.env exists; not overwriting" || { \
 	  umask 077; { echo "PROJECT_DIR=$$(pwd)"; \
 	  echo "PG_ADMIN_PASSWORD=$$(openssl rand -hex 24)"; \
@@ -127,15 +130,26 @@ retry-replay:      ## J07/J10: re-publish an already-sent poll with the same ids
 	@$(LOG) retry_replay_$(MODE) bash scripts/checks/retry_replay.sh $(MODE)
 recovery-drill:    ## J09/J10: streaming restart, collector stop/resume (stale UI), PG outage
 	@$(LOG) recovery_drill_$(MODE) bash scripts/checks/recovery_drill.sh $(MODE)
+WEB_SERVICE ?= web
+WEB_REFRESH_DURATION ?= 135
+WEB_SCREENSHOT_DIR ?= evidence/screenshots
+WEB_SCREENSHOT_PREFIX ?= $(MODE)
+BROWSER_IMAGE := citibike/verification-browser:bookworm
+BROWSER := docker run --rm --network citibike-net --user "$$(id -u):$$(id -g)" -v "$$(pwd)/scripts/checks:/w:ro" -v "$$(realpath "$(WEB_SCREENSHOT_DIR)"):/out" --entrypoint python $(BROWSER_IMAGE)
+
+.PHONY: build-browser-check
+build-browser-check: build-app
+	@$(LOG) build_browser_check bash -c '$(ENVSH) && docker build --tag "$(BROWSER_IMAGE)" infra/browser'
+
 web-check:         ## headless AppTest of the dashboard
-	@$(LOG) web_check_$(MODE) bash -c 'source $$HOME/citibike/env.sh && docker exec -i citibike-$(subst _,-,$(MODE))-web-1 python - < scripts/checks/web_apptest.py 2>/dev/null | grep ^APPTEST'
+	@$(LOG) web_check_$(MODE) bash -o pipefail -c '$(ENVSH) && docker exec -i citibike-$(subst _,-,$(MODE))-$(WEB_SERVICE)-1 python - < scripts/checks/web_apptest.py 2>/dev/null | grep ^APPTEST'
 lineage-check:     ## J11: PG serving vs Gold, forecast keys/scope
 	@$(LOG) lineage_$(MODE) bash -c '$(DCI) --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[2]" /opt/project/scripts/checks/lineage_check.py $(MODE) 2>&1 | grep -E "^LINEAGE|Error|Traceback"'
 persistence-check: ## J11: restart infra containers (volumes kept) and verify state + resume. Do NOT run during batch jobs.
 	@$(LOG) persistence_$(MODE) bash scripts/checks/persistence_check.sh $(MODE)
-web-screenshot:    ## J09 visual: headless Chromium screenshots of every tab (evidence/screenshots/)
-	@mkdir -p evidence/screenshots && $(LOG) web_screenshot_$(MODE) bash -c '$(ENVSH) && docker run --rm --network citibike-net -v "$$(pwd)/scripts/checks:/w:ro" -v "$$(pwd)/evidence/screenshots:/out" mcr.microsoft.com/playwright/python:v1.48.0-noble bash -c "pip install -q playwright==1.48.0 2>/dev/null; python /w/web_screenshot.py http://citibike-$(subst _,-,$(MODE))-web-1:8501 /out/$(MODE)"'
+web-screenshot:    ## J09 visual: headless Chromium screenshots with the verification image
+	@mkdir -p "$(WEB_SCREENSHOT_DIR)" && $(LOG) web_screenshot_$(MODE) bash -c '$(ENVSH) && $(BROWSER) /w/web_screenshot.py "http://citibike-$(subst _,-,$(MODE))-$(WEB_SERVICE)-1:8501" "/out/$(WEB_SCREENSHOT_PREFIX)"'
 nmf-primitives:    ## exploratory: NMF components as mobility primitives (interpretability, parsimony, stability, transfer)
 	@$(LOG) nmf_primitives_$(MODE) bash -c '$(DCI) --profile tools run --rm -T --entrypoint /opt/spark/bin/spark-submit spark-client --master "local[3]" --driver-memory 1500m /opt/project/scripts/analysis/nmf_primitives.py $(MODE) 2>&1 | grep -E "^PRIMITIVES|Error|Traceback|line [0-9]"'
 web-autorefresh:   ## J09: real-browser check that the live section refreshes without reload
-	@mkdir -p evidence/screenshots && $(LOG) web_autorefresh_$(MODE) bash -c '$(ENVSH) && docker run --rm --network citibike-net -v "$$(pwd)/scripts/checks:/w:ro" -v "$$(pwd)/evidence/screenshots:/out" mcr.microsoft.com/playwright/python:v1.48.0-noble bash -c "pip install -q playwright==1.48.0 2>/dev/null; python /w/web_autorefresh.py http://citibike-$(subst _,-,$(MODE))-web-1:8501 /out/$(MODE)"'
+	@mkdir -p "$(WEB_SCREENSHOT_DIR)" && $(LOG) web_autorefresh_$(MODE) bash -c '$(ENVSH) && $(BROWSER) /w/web_autorefresh.py "http://citibike-$(subst _,-,$(MODE))-$(WEB_SERVICE)-1:8501" "/out/$(WEB_SCREENSHOT_PREFIX)" --duration $(WEB_REFRESH_DURATION)'

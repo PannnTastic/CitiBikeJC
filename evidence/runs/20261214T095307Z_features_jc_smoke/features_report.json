@@ -1,0 +1,446 @@
+{
+  "run_id": "20261214T095307Z_features_jc_smoke",
+  "mode": "jc_smoke",
+  "step": "phase06_07_features_nmf",
+  "config_sha256": "5ff65a7a67b3c45dbcc54abfcb47417a4171e326f25f752864edbc85a830b983",
+  "split_bounds_utc": {
+    "reference": [
+      "2025-01-01 05:00:00",
+      "2025-01-08 05:00:00"
+    ],
+    "train": [
+      "2025-01-08 05:00:00",
+      "2025-01-22 05:00:00"
+    ],
+    "validation": [
+      "2025-01-22 05:00:00",
+      "2025-01-27 05:00:00"
+    ],
+    "test": [
+      "2025-01-27 05:00:00",
+      "2025-02-01 05:00:00"
+    ],
+    "supervised_refit": [
+      "2025-01-08 05:00:00",
+      "2025-01-27 05:00:00"
+    ]
+  },
+  "split_counts_station_hours": {
+    "reference": 8904,
+    "validation": 6360,
+    "test": 6360,
+    "train": 17808
+  },
+  "label_ok_by_split": {
+    "reference": {
+      "dep_ok": 8904,
+      "arr_ok": 8904
+    },
+    "validation": {
+      "dep_ok": 6360,
+      "arr_ok": 6360
+    },
+    "test": {
+      "dep_ok": 5088,
+      "arr_ok": 6360
+    },
+    "train": {
+      "dep_ok": 17808,
+      "arr_ok": 17808
+    }
+  },
+  "n_fit_stations": 53,
+  "n_reference_stations": 53,
+  "volume_cohort_thresholds_ref_dep_mean": [
+    0.36904761904761907,
+    0.6488095238095238
+  ],
+  "nmf": {
+    "matrix_shape": [
+      168,
+      707
+    ],
+    "matrix_bytes": 950208,
+    "total_reference_internal_trips": 4720,
+    "selected_edges": 707,
+    "selected_edge_trip_coverage": 0.9,
+    "dropped_volume_share": 0.09999999999999998,
+    "edge_selection_rule": "top reference edges until >= 90% of reference internal trips or 3000 edges",
+    "slot_denominator_rule": "mean count per weekly slot = reference trips in slot / number of reference hours in slot",
+    "slots_with_zero_exposure": 0,
+    "k_candidates_used": [
+      4
+    ],
+    "k_candidates_dropped_dimension": [],
+    "per_k": {
+      "4": {
+        "k": 4,
+        "seed": 42,
+        "n_iter": 72,
+        "reconstruction_err": 63.568373078149676,
+        "relative_frobenius_err": 0.8425751587057141,
+        "params": {
+          "init": "nndsvda",
+          "solver": "cd",
+          "beta_loss": "frobenius",
+          "max_iter": 1000,
+          "tol": 0.0001
+        },
+        "warnings": [],
+        "all_seed_runs": {
+          "42": {
+            "rel_err": 0.8425751587057141,
+            "n_iter": 72,
+            "warnings": []
+          }
+        },
+        "seed_stability_mean_max_cosine_H": {},
+        "component_top_edges": {
+          "0": [
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.05156
+            },
+            {
+              "origin": "JC072",
+              "destination": "JC116",
+              "weight": 0.03616
+            },
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.03338
+            },
+            {
+              "origin": "JC081",
+              "destination": "JC115",
+              "weight": 0.03139
+            },
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.03029
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.02665
+            },
+            {
+              "origin": "JC035",
+              "destination": "JC115",
+              "weight": 0.02651
+            },
+            {
+              "origin": "JC095",
+              "destination": "JC109",
+              "weight": 0.02565
+            },
+            {
+              "origin": "JC093",
+              "destination": "JC109",
+              "weight": 0.02546
+            },
+            {
+              "origin": "JC053",
+              "destination": "JC109",
+              "weight": 0.02285
+            }
+          ],
+          "1": [
+            {
+              "origin": "JC115",
+              "destination": "JC052",
+              "weight": 0.06118
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.03971
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC110",
+              "weight": 0.03401
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC078",
+              "weight": 0.03008
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC095",
+              "weight": 0.02386
+            },
+            {
+              "origin": "JC082",
+              "destination": "JC081",
+              "weight": 0.02215
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.02213
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC009",
+              "weight": 0.02193
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.02144
+            },
+            {
+              "origin": "JC116",
+              "destination": "JC072",
+              "weight": 0.01972
+            }
+          ],
+          "2": [
+            {
+              "origin": "JC052",
+              "destination": "JC115",
+              "weight": 0.04843
+            },
+            {
+              "origin": "JC009",
+              "destination": "JC115",
+              "weight": 0.03875
+            },
+            {
+              "origin": "JC013",
+              "destination": "JC115",
+              "weight": 0.03801
+            },
+            {
+              "origin": "JC055",
+              "destination": "JC109",
+              "weight": 0.03137
+            },
+            {
+              "origin": "JC078",
+              "destination": "JC115",
+              "weight": 0.02644
+            },
+            {
+              "origin": "JC022",
+              "destination": "JC103",
+              "weight": 0.02449
+            },
+            {
+              "origin": "JC023",
+              "destination": "JC115",
+              "weight": 0.02406
+            },
+            {
+              "origin": "JC110",
+              "destination": "JC115",
+              "weight": 0.02183
+            },
+            {
+              "origin": "JC084",
+              "destination": "JC115",
+              "weight": 0.02124
+            },
+            {
+              "origin": "JC065",
+              "destination": "JC103",
+              "weight": 0.0181
+            }
+          ],
+          "3": [
+            {
+              "origin": "JC115",
+              "destination": "JC013",
+              "weight": 0.02133
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC099",
+              "weight": 0.01821
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC053",
+              "weight": 0.01513
+            },
+            {
+              "origin": "JC066",
+              "destination": "JC104",
+              "weight": 0.01489
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC076",
+              "weight": 0.01481
+            },
+            {
+              "origin": "JC115",
+              "destination": "JC084",
+              "weight": 0.01245
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC077",
+              "weight": 0.01194
+            },
+            {
+              "origin": "JC103",
+              "destination": "JC065",
+              "weight": 0.01124
+            },
+            {
+              "origin": "JC002",
+              "destination": "JC072",
+              "weight": 0.00977
+            },
+            {
+              "origin": "JC109",
+              "destination": "JC055",
+              "weight": 0.00922
+            }
+          ]
+        },
+        "component_peak_hour_of_week": {
+          "0": [
+            55,
+            31,
+            127,
+            103,
+            128
+          ],
+          "1": [
+            66,
+            42,
+            114,
+            41,
+            115
+          ],
+          "2": [
+            32,
+            56,
+            104,
+            30,
+            54
+          ],
+          "3": [
+            65,
+            136,
+            113,
+            14,
+            110
+          ]
+        },
+        "component_labels": {
+          "0": "pattern_1 (neutral label)",
+          "1": "pattern_2 (neutral label)",
+          "2": "pattern_3 (neutral label)",
+          "3": "pattern_4 (neutral label)"
+        },
+        "hdfs": {
+          "W": "/citibike/jersey_city_only/jc_smoke/models/nmf-jc_smoke-f1/k4_W.json",
+          "H": "/citibike/jersey_city_only/jc_smoke/models/nmf-jc_smoke-f1/k4_H.json",
+          "edges": "/citibike/jersey_city_only/jc_smoke/models/nmf-jc_smoke-f1/k4_edges.json"
+        }
+      }
+    },
+    "stations_without_selected_edge": [],
+    "version": "nmf-jc_smoke-f1"
+  },
+  "checks": {
+    "splits_non_overlapping_and_ordered": true,
+    "profiles_fit_on_reference_only": true,
+    "nmf_input_reference_only_nonnegative": true,
+    "nmf_k_within_dimensions": true,
+    "feature_rows_equal_station_hour_rows": true,
+    "no_null_baseline": true,
+    "no_null_nmf_features": true,
+    "test_rows_not_used_for_fit": true
+  },
+  "all_checks_pass": true,
+  "feature_contract": {
+    "feature_version": "f1",
+    "mode": "jc_smoke",
+    "target_unit": "station x local hour (UTC key)",
+    "base_features": [
+      "station_idx",
+      "local_hour",
+      "local_dow",
+      "is_weekend",
+      "hour_of_week",
+      "local_month",
+      "baseline_<target>",
+      "ref_<target>_station_f"
+    ],
+    "nmf_features": {
+      "4": [
+        "nmf4_out_0",
+        "nmf4_out_1",
+        "nmf4_out_2",
+        "nmf4_out_3",
+        "nmf4_in_0",
+        "nmf4_in_1",
+        "nmf4_in_2",
+        "nmf4_in_3"
+      ]
+    },
+    "availability_at_inference": "all features computable from station id + target-hour local calendar + frozen reference artifacts; no labels after issue time",
+    "fit_intervals": {
+      "reference_profiles": [
+        "2025-01-01",
+        "2025-01-08"
+      ],
+      "nmf_and_edge_selection": [
+        "2025-01-01",
+        "2025-01-08"
+      ],
+      "station_encoder": [
+        "2025-01-01",
+        "2025-01-22"
+      ]
+    },
+    "categorical": {
+      "station_idx": 54
+    },
+    "cold_start": "unseen station -> station_idx = n_fit_stations (shared bucket); baseline falls back station_how->station->global_how->global; NMF affinity 0 when station has no selected reference edge",
+    "dst": "hour_of_week from local calendar of the UTC hour; repeated fall-back hours excluded via coverage_status",
+    "label_rules": {
+      "departures": "departure_label_status == complete",
+      "arrivals": "arrival_label_status == complete"
+    }
+  },
+  "outputs": {
+    "features": {
+      "path": "/citibike/jersey_city_only/jc_smoke/gold/features",
+      "exists": true,
+      "bytes": 612839,
+      "files": 1,
+      "dirs": 2
+    },
+    "nmf": {
+      "path": "/citibike/jersey_city_only/jc_smoke/models/nmf-jc_smoke-f1",
+      "exists": true,
+      "bytes": 72024,
+      "files": 3,
+      "dirs": 1
+    }
+  },
+  "timing_s": {
+    "profiles": 6.72,
+    "nmf": 8.99,
+    "features": 14.0
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "spark://spark-master:7077",
+    "app_id": "app-20261214095309-2857",
+    "default_parallelism": 3,
+    "shuffle_partitions": "16",
+    "executor_memory": "2g",
+    "captured_at_utc": "2026-12-14T09:53:24.996517Z"
+  }
+}

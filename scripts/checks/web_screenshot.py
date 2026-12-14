@@ -1,30 +1,38 @@
-"""J09 visual check: render the Streamlit dashboard in headless Chromium (Playwright) and save screenshots
-of each tab, so map/chart rendering is verified in a real browser engine (AppTest does not render JS).
-Run inside mcr.microsoft.com/playwright/python on the compose network:
-  python web_screenshot.py http://citibike-jc-full-web-1:8501 /out/prefix"""
+"""Capture and verify live map, OD bars, weekly heatmap and forecast time series."""
+import os
 import sys
-import time
 
 from playwright.sync_api import sync_playwright
 
-url, out = sys.argv[1], sys.argv[2]
-with sync_playwright() as p:
-    b = p.chromium.launch()
-    pg = b.new_page(viewport={"width": 1500, "height": 1100})
-    pg.goto(url, wait_until="networkidle", timeout=120_000)
-    pg.wait_for_selector("text=Peta stasiun Jersey City", timeout=120_000)
-    time.sleep(12)                                   # let map tiles load
-    n_map = pg.locator(".mapboxgl-canvas, .maplibregl-canvas").count()
-    pg.screenshot(path=f"{out}_overview.png", full_page=False)
-    pg.locator("text=Peta stasiun Jersey City").first.scroll_into_view_if_needed()
-    time.sleep(3)
-    pg.screenshot(path=f"{out}_overview_map.png")
-    pg.get_by_role("tab", name="Historical Mobility").click()
-    time.sleep(15)
-    n_map2 = pg.locator(".mapboxgl-canvas, .maplibregl-canvas").count()
-    pg.screenshot(path=f"{out}_historical.png")
-    pg.get_by_role("tab", name="Model Evaluation").click()
-    time.sleep(10)
-    pg.screenshot(path=f"{out}_model.png")
-    print(f"SCREENSHOT map_canvases_overview={n_map} map_canvases_after_historical={n_map2} files={out}_*.png")
-    b.close()
+
+def capture(page, target, path):
+    target.wait_for(timeout=120_000)
+    target.scroll_into_view_if_needed()
+    page.wait_for_timeout(2500)
+    page.screenshot(path=path)
+    print(f"SCREENSHOT {path}", flush=True)
+
+
+def main(url, prefix):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.getenv("CITIBIKE_BROWSER"))
+        page = browser.new_page(viewport={"width": 1580, "height": 1160})
+        page.goto(url, wait_until="domcontentloaded", timeout=120_000)
+        page.get_by_text("Observasi PostgreSQL terbaru:", exact=False).wait_for(timeout=120_000)
+        page.locator(".mapboxgl-canvas, .maplibregl-canvas").first.wait_for(timeout=120_000)
+        page.wait_for_timeout(2500)
+        page.screenshot(path=f"{prefix}_overview_map.png")
+        print(f"SCREENSHOT {prefix}_overview_map.png", flush=True)
+        page.get_by_role("tab", name="Pola perjalanan").click()
+        capture(page, page.get_by_text("15 rute asal → tujuan teratas", exact=True), f"{prefix}_historical.png")
+        page.get_by_role("tab", name="Jam sibuk mingguan").click()
+        capture(page, page.locator(".heatmaplayer:visible").first, f"{prefix}_heatmap.png")
+        page.get_by_role("tab", name="Akurasi model").click()
+        series = page.get_by_role("heading", name="Prediksi vs kenyataan")
+        capture(page, series, f"{prefix}_model.png")
+        page.get_by_text("Kenyataan", exact=True).first.wait_for(timeout=30_000)
+        browser.close()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Citi Bike Jersey City — Laporan Proyek Akhir Analisis Big Data</title>
+<style>
+@page {size:A4; margin:15mm 17mm 18mm}
+*{box-sizing:border-box} body{margin:0;color:#192b3c;font:10.4pt/1.47 "DejaVu Sans",sans-serif}
+section.page{break-after:page} section.page:last-child{break-after:auto}
+h1,h2,h3{line-height:1.15;color:#12334b;margin:0 0 10px} h1{font-size:27pt} h2{font-size:20pt} h3{font-size:12.6pt;margin-top:17px}
+p{margin:0 0 9px} strong{color:#12334b} .eyebrow{font-size:9pt;letter-spacing:.1em;font-weight:bold;color:#226e73;margin-bottom:14px}
+.strap{color:#226e73;font-size:15pt;line-height:1.3;margin-bottom:19px}
+.name{margin-bottom:17px;padding:10px 13px;background:#eef6f7;border-left:4px solid #267d80}
+.panel{padding:10px 12px;background:#eff5fa;border:1px solid #d9e5ef;border-radius:4px;margin:13px 0}
+table{border-collapse:collapse;width:100%;font-size:9.3pt;margin:5px 0 12px} th,td{border-bottom:1px solid #d4e1e9;padding:6px 7px;text-align:left;vertical-align:top}
+th{background:#e8f2f3;font-weight:bold} caption{text-align:left;color:#335369;font-size:9.2pt;font-weight:bold;margin-bottom:3px}
+figure{margin:10px 0 12px} figcaption,.small{font-size:8.8pt;color:#41596a} img{display:block;max-width:100%;border:1px solid #d4e1e9}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center} .lane{padding:9px;background:#f0f5f9;border:1px solid #d7e4ed;border-radius:4px}
+.lane b{display:block;margin-bottom:6px} .step,.sink{padding:5px;background:white;border:1px solid #b7d0de;border-radius:4px;margin:0 auto}
+.arrow{font-size:12px;color:#226e73;line-height:1.15} .sink{text-align:center;background:#e4f3f0;width:75%}
+ol,ul{padding-left:19px;margin:3px 0 10px} li{margin:3px 0} code{font-size:.88em;overflow-wrap:anywhere}
+a{color:#135d70;text-decoration:none} .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid img{width:100%;height:45mm;object-fit:contain}
+</style>
+</head>
+<body>
+<section class="page">
+<div class="eyebrow">PROYEK AKHIR ANALISIS BIG DATA · DESEMBER 2026</div>
+<h1>Citi Bike Jersey City</h1>
+<p class="strap">Prediksi arus perjalanan dan pemantauan kondisi stasiun secara real-time</p>
+<div class="name"><strong>Ahmad Alfan Alfian Irfan</strong> · 20230140021<br><strong>Nabil Nasruddin Al-Mutawakkil</strong> · 20230140002</div>
+<h2>1. Latar belakang</h2>
+<p>Di jaringan bike-sharing, jumlah sepeda atau dock yang tersedia dapat berubah jauh lebih cepat daripada pola perjalanan bulanan. Status stasiun menjawab apakah pengguna bisa meminjam atau mengembalikan sepeda sekarang. Riwayat perjalanan membantu memperkirakan arus keberangkatan dan kedatangan per stasiun untuk satu jam mendatang.</p>
+<p>Arsip Citi Bike menyediakan perjalanan bertimestamp dengan pasangan asal–tujuan. Feed GBFS menyediakan status stasiun dengan interval yang cukup rapat untuk menguji pipeline streaming. Analisis dibatasi pada Jersey City dengan aturan cakupan yang diaudit. Arsip berawalan JC juga memuat Hoboken dan beberapa endpoint lain.</p>
+<h3>Pertanyaan analisis</h3>
+<ol>
+<li>Pasangan stasiun internal Jersey City mana yang paling sering muncul dan kapan keberangkatan terpadat?</li>
+<li>Seberapa baik RF dan GBT memprediksi arus per stasiun-jam dibanding profil historis? Seberapa besar tambahan manfaat NMF?</li>
+<li>Di mana stok atau dock saat ini menipis, dan bagaimana prakiraan jam berikut membantu prioritas pemeriksaan stasiun?</li>
+</ol>
+<div class="panel"><strong>Skala dataset.</strong> Sebanyak 1.745.393 baris, 13 kolom, dan 379.041.032 byte CSV dari 21 arsip bulanan yang diukur. Dataset memenuhi kedua ambang minimum mata kuliah, yaitu 500.000 baris dan 50 MB.</div>
+<p>Produk berupa pipeline batch dan streaming, model yang dievaluasi, dashboard Streamlit, serta paket kode dan bukti. Prediksi menyatakan jumlah perjalanan yang tercatat. Perubahan stok GBFS bisa mencakup relokasi atau servis dan tidak digunakan sebagai label perjalanan.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">ARSITEKTUR SISTEM</div>
+<h2>2. Aliran data dan pembagian tanggung jawab</h2>
+<p>Gambar 1 menelusuri dua jalur dari sumber hingga dashboard. HDFS adalah penyimpanan utama. PostgreSQL menyajikan agregat dan status untuk query dashboard.</p>
+<figure>
+<div class="lanes">
+<div class="lane"><b>Batch · riwayat perjalanan</b><div class="step">Citi Bike S3 · ZIP/CSV bulanan<br>Open-Meteo · cuaca per jam</div><div class="arrow">↓</div><div class="step">Python ingest · verifikasi manifest<br>HDFS Bronze · sumber dan hash</div><div class="arrow">↓</div><div class="step">PySpark · validasi dan crosswalk<br>Silver/Gold Parquet · agregat</div><div class="arrow">↓</div><div class="step">NMF, baseline, RF, GBT<br>Evaluasi dan forecast berversi</div></div>
+<div class="lane"><b>Streaming · kondisi stasiun</b><div class="step">GBFS · status, metadata, region</div><div class="arrow">↓</div><div class="step">Collector Python · scope JC dan outbox<br>Kafka · satu partisi untuk jc_full</div><div class="arrow">↓</div><div class="step">Spark Structured Streaming<br>Micro-batch · checkpoint dan watermark</div><div class="arrow">↓</div><div class="step">HDFS · arsip, snapshot, window<br>Upsert latest dan window</div></div>
+</div>
+<div class="arrow" style="text-align:center">↓</div><div class="sink">PostgreSQL · agregat historis, model, forecast dan status live</div>
+<div class="arrow" style="text-align:center">↓</div><div class="sink">Streamlit + Plotly · peta, batang, heatmap dan garis</div>
+<figcaption>Gambar 1. Pipeline yang dijalankan untuk Jersey City. Mode jc_smoke dan jc_full memakai namespace terpisah.</figcaption>
+</figure>
+<p>Runtime bda menggunakan Docker Compose di Ubuntu x86_64. Stack memuat Hadoop 3.4.3, Spark 3.5.9, Kafka 4.2.2, PostgreSQL 17, Streamlit 1.40.1, dan Plotly 5.24.1. Spark memproses partisi secara terdistribusi melalui master dan worker. Deployment bda menggunakan satu host, satu broker dan satu DataNode, sehingga tidak memberikan high availability lintas host.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">IMPLEMENTASI · DATA DAN STREAMING</div>
+<h2>3. Pengambilan dan persiapan data</h2>
+<table>
+<caption>Tabel 1. Profil sumber yang digunakan</caption>
+<tr><th>Sumber</th><th>Format dan cakupan</th><th>Ukuran dan skema</th></tr>
+<tr><td>Citi Bike, arsip JC</td><td>21 ZIP/CSV, Jan 2025–Sep 2026. Arsip dikelompokkan berdasarkan bulan akhir perjalanan.</td><td>61.547.207 byte ZIP dan 379.041.032 byte CSV. 1.745.393 baris × 13 kolom.</td></tr>
+<tr><td>Citi Bike GBFS 2.3</td><td>JSON. Discovery menemukan <code>system_regions</code>, <code>station_information</code> dan <code>station_status</code>.</td><td>78 stasiun JC per poll pada diagnosis bda. Pilot mencatat sekitar 1,08 MB per respons status untuk seluruh jaringan.</td></tr>
+<tr><td>Open-Meteo</td><td>JSON per jam dari API historical forecast untuk training dan forecast API untuk serving. Satu titik grid Jersey City.</td><td>9 variabel cuaca sumber. Ukuran dan jumlah baris minimum di atas dihitung dari arsip perjalanan.</td></tr>
+</table>
+<p>Kolom CSV adalah <code>ride_id</code>, <code>rideable_type</code>, <code>started_at</code>, <code>ended_at</code>, nama dan ID stasiun start/end, koordinat lat/lng start/end serta <code>member_casual</code>. Source manifest membekukan nama, ukuran dan checksum arsip. Citi Bike menyediakan unduhan dan GBFS dengan Data Sharing Policy, yang membatasi redistribusi dataset mandiri. Data cuaca Open-Meteo memakai CC BY 4.0 dengan ketentuan API.</p>
+<p>Spark mempertahankan ID sebagai string dan menyimpan waktu lokal America/New_York serta UTC. Durasi di luar rentang, duplikat dan kelengkapan endpoint diaudit. Sebanyak 849 baris dikeluarkan, terdiri dari 824 durasi lebih dari 24 jam, 7 durasi nonpositif, dan 18 duplikat identik. Hasil Silver terdiri dari 1.744.544 baris Parquet. Waktu DST yang ambigu ditandai. Crosswalk mencocokkan ID historis dengan <code>short_name</code> GBFS dan memeriksa cakupan serta koordinat. Label keberangkatan dan kedatangan memakai syarat endpoint masing-masing.</p>
+<h3>Streaming bertahap</h3>
+<p>Collector mengikuti TTL feed, menyimpan snapshot sumber, menyaring JC District, lalu menerbitkan event dengan ID stabil dan timestamp observasi UTC. Outbox menjaga ID event ketika kiriman harus dicoba ulang. Kafka menahan event selama 72 jam. Setiap micro-batch Spark membaca rentang offset baru dari checkpoint, memvalidasi JSON, dan memproses hingga 20.000 offset per trigger.</p>
+<p>Tiga query menyimpan arsip Bronze, snapshot Silver dan latest PostgreSQL, serta window Gold dan PostgreSQL. Window event-time berdurasi 15 menit, bergeser 5 menit, dengan watermark 10 menit dan deduplikasi ID event. Upsert latest mempertahankan urutan waktu sumber dan waktu observasi. Setelah waktu akhir window dilewati watermark, hasil final ditulis. Dashboard menghitung kesegaran dengan UTC, memakai cache live 20 detik dan memuat ulang fragmen setiap 60 detik.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">IMPLEMENTASI · MODEL DAN EVALUASI</div>
+<h2>4. Model, protokol dan hasil</h2>
+<p>Gold menghasilkan 1.224.880 stasiun-jam dari 80 stasiun × 15.311 jam. Keberangkatan dihitung dari asal dan kedatangan dari tujuan yang berada di JC. Untuk OD internal, keduanya harus berada di JC. NMF scikit-learn menguraikan matriks 168 jam-dalam-pekan × 1.007 pasangan OD menjadi K=4, 8 atau 12 pola referensi. K yang lebih besar menurunkan galat rekonstruksi, sedangkan pasangan langka di luar 90% cakupan referensi tidak masuk dekomposisi.</p>
+<p>Baseline mengambil rata-rata referensi menurut stasiun dan jam-dalam-pekan. RF merata-ratakan pohon acak, sedangkan GBT menambahkan pohon secara bertahap untuk mengoreksi galat. Eksperimen f1 memakai referensi Jan–Mar 2025, train Apr–Des 2025, validasi Jan–Mar 2026, lalu refit Apr 2025–Mar 2026 dan uji beku Apr–Sep 2026. RF terpilih memakai 80 pohon, kedalaman 14, subsampling 0,8 dan sepertiga fitur per split. Grid GBT memakai 60 iterasi/kedalaman 5/langkah 0,1 atau 100/6/0,05. Seed eksperimen 42.</p>
+<table>
+<caption>Tabel 2. Uji beku f1 · MAE dan RMSE dalam perjalanan per stasiun-jam</caption>
+<tr><th>Model</th><th>MAE berangkat / tiba</th><th>RMSE berangkat / tiba</th></tr>
+<tr><td>Baseline referensi</td><td>0,911 / 0,898</td><td>1,566 / 1,526</td></tr>
+<tr><td>RF terpilih</td><td>0,715 / 0,705</td><td>1,345 / 1,335</td></tr>
+<tr><td>RF + NMF</td><td>0,713 / 0,706</td><td>1,336 / 1,323</td></tr>
+<tr><td>GBT</td><td>0,726 / 0,716</td><td>1,354 / 1,347</td></tr>
+<tr><td>GBT + NMF</td><td>0,717 / 0,706</td><td>1,342 / 1,326</td></tr>
+</table>
+<p>MAE merata-ratakan besar galat absolut. RMSE memberi bobot lebih besar pada galat besar. Baseline terbaik pada validasi musim dingin, sedangkan RF mengunggulinya pada periode uji f1. NMF memberi keuntungan kecil pada GBT dan nyaris nol pada RF. RF meremehkan volume kumulatif uji sekitar 21%, sehingga perbaikan MAE belum menghilangkan bias total.</p>
+<p>F3 memakai 12 fold bulanan Okt 2025–Sep 2026. Setiap fold hanya memakai bulan latih sebelumnya. Fold Apr–Sep 2026 bersifat post-hoc karena sudah dibuka pada f1. Serving memilih <code>gbt_f2recipe</code> untuk kedua target, dengan 100 iterasi, kedalaman 6, langkah 0,05, subsampling 0,8, seed 42, dan maxBins 79. Fitur mencakup stasiun, kalender, profil referensi dan cuaca. Registry refit berisi 895.396 baris latih per target sampai Sep 2026.</p>
+</section>
+
+<section class="page">
+<div class="eyebrow">HASIL · FORECAST DAN DASHBOARD</div>
+<h2>5. Temuan dan verifikasi live</h2>
+<table>
+<caption>Tabel 3. F3 pooled walk-forward dan holdout Oktober 2026 · MAE berangkat / tiba</caption>
+<tr><th>Metode</th><th>Walk-forward 12 fold</th><th>Holdout Oktober</th></tr>
+<tr><td>GBT + cuaca</td><td>0,668 / 0,657</td><td>0,704 / 0,691</td></tr>
+<tr><td>Poisson GLM</td><td>0,709 / 0,701</td><td>0,758 / 0,748</td></tr>
+<tr><td>SARIMAX per stasiun</td><td>0,718 / 0,701</td><td>0,807 / 0,768</td></tr>
+<tr><td>Naif musiman</td><td>0,778 / 0,769</td><td>0,730 / 0,723</td></tr>
+<tr><td>Baseline referensi</td><td>0,831 / 0,822</td><td>0,896 / 0,881</td></tr>
+</table>
+<p>Walk-forward memuat 649.876 baris keberangkatan dan 651.724 baris kedatangan. Holdout Oktober memuat 57.288 per target. RMSE GBT f3 pada walk-forward adalah 1,191 / 1,176, dan pada holdout 1,240 / 1,238. Keunggulan MAE pooled terhadap baseline sekitar 20% untuk masing-masing target. Poisson dan SARIMAX lebih baik dari GBT pada subset musim dingin. Selang bootstrap per hari mengasumsikan independensi antarhari.</p>
+<p>Pasangan internal-JC teratas pada dashboard adalah McGinley Square → Bergen Ave &amp; Sip Ave dengan 7.780 perjalanan. Heatmap keberangkatan mencapai 2,67 perjalanan per stasiun-jam pada Selasa pukul 17.00 waktu lokal. Agregat OD mengukur pasangan endpoint, dan A→B dibedakan dari B→A. Heatmap mengukur rataan per jam stasiun yang tercakup, termasuk jam tanpa perjalanan. Peta live menggunakan warna konsisten untuk status stok dan kesegaran. Grafik garis menempatkan aktual historis dan prediksi model pada sumbu waktu dan unit yang sama.</p>
+<figure>
+<div class="grid">
+<img src="../01_Final_Report/Dashboard_overview_map.png" alt="Peta status sepeda dan dock di Jersey City">
+<img src="../01_Final_Report/Dashboard_historical.png" alt="Diagram batang pasangan asal dan tujuan teratas">
+<img src="../01_Final_Report/Dashboard_heatmap.png" alt="Heatmap hari dan jam perjalanan">
+<img src="../01_Final_Report/Dashboard_model.png" alt="Grafik garis perjalanan aktual dan prediksi">
+</div>
+<figcaption>Gambar 2. Empat tampilan Streamlit yang dirender Chromium di bda. PNG asli tersedia di paket pengumpulan.</figcaption>
+</figure>
+</section>
+
+<section class="page">
+<div class="eyebrow">KESIMPULAN DAN REPRODUKSI</div>
+<h2>6. Kesimpulan dan keterbatasan</h2>
+<p>GBT dengan cuaca memberi galat MAE pooled terendah di antara pembanding pada walk-forward dan holdout Oktober. Hasil f1 menunjukkan bahwa NMF menambah manfaat kecil untuk GBT dan memberi pola OD yang dapat dibaca. Peta live dan perkiraan arus dapat membantu memilih stasiun untuk diperiksa. Rasio perkiraan terhadap stok merupakan indikator eksploratif, bukan probabilitas stasiun kosong.</p>
+<p>Arsip JC menangkap keberangkatan dari JC/Hoboken. Dataset kurang mencakup kedatangan JC dari perjalanan yang bermula di NYC. Metadata sekarang tidak membuktikan kapasitas atau masa operasi historis. Hasil evaluasi memakai satu seed, performa berbeda antarmusim, dan aplikasi bertumpu pada satu host serta layanan sumber eksternal.</p>
+<h3>Pemulihan bda</h3>
+<p>Collector masih menerbitkan 78 observasi per poll ketika checkpoint meminta offset Kafka 90636, lebih rendah daripada offset tertua 90714. Mode pemulihan mempertahankan checkpoint dan membaca offset yang masih tersedia. Celah offset kedaluwarsa tetap dicatat. Riwayat boot mencatat bda mati dari 2 Desember pukul 08.01 UTC sampai 11 Desember pukul 23.32 UTC. Collector mulai menerbitkan lagi setelah host menyala. Kafka sudah tidak menyimpan offset yang diminta saat diagnosis. Bukti pemantauan PostgreSQL dan Chromium disimpan dalam run pemulihan bda bertanggal 14 Desember 2026.</p>
+<p>Verifikasi langsung selama 31 menit mencatat 31 kemajuan timestamp pada PostgreSQL dan 31 pada satu sesi Chromium tanpa reload. Sebanyak 31 timestamp muncul di kedua log dan umur data maksimum di browser 71,7 detik. PostgreSQL mencatat 77 stasiun terpasang dengan observasi segar pada semua sampel. Forecast pukul 10.08 UTC menghasilkan 80 prediksi berstatus OK untuk target 11.00 UTC.</p>
+<h3>Reproduksi dan sumber bukti</h3>
+<ul>
+<li>README mendokumentasikan setup Docker, perolehan data, tahapan batch, model, serving dan streaming. Manifest arsip dan data card menjelaskan provenance, volume dan kontrak input.</li>
+<li>Run ilmiah f1 <code>20261031T122928Z_test_jc_full</code>. Evaluasi f3 <code>20261118T152533Z_walkforward_summarize_jc_full</code> dan <code>20261118T152554Z_walkforward_holdout_jc_full</code>. Parameter live tersedia di <code>models/jc_full_registry_f3.json</code>.</li>
+<li><a href="https://citibikenyc.com/system-data">Data sistem Citi Bike</a>, <a href="https://citibikenyc.com/data-sharing-policy">Data Sharing Policy</a>, <a href="https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json">GBFS discovery</a>, dan <a href="https://open-meteo.com/en/terms">ketentuan Open-Meteo</a>. Weather data by Open-Meteo.com.</li>
+<li><a href="https://spark.apache.org/docs/3.5.7/structured-streaming-kafka-integration.html">Panduan integrasi Kafka untuk Spark Structured Streaming 3.5</a> dan referensi lokal <code>Panduan_Proyek_Akhir_Analisis_Big_Data.pdf</code>.</li>
+</ul>
+<p class="small">Bantuan agen AI digunakan untuk implementasi, audit operasional dan penyusunan laporan. Repositori menyimpan pembagian peran rencana. Kontribusi aktual tiap anggota belum tercatat dengan verifikasi.</p>
+</section>
+</body>
+</html>

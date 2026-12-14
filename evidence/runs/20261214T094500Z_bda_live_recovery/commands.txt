@@ -1,0 +1,8 @@
+Writer group on bda: sg docker -c '<command>'.
+Recovery: make apps-up MODE=jc_full SERVICES=streaming
+PostgreSQL monitoring: bash scripts/checks/observe_live_postgres.sh 1860
+Chromium monitoring: python scripts/checks/web_autorefresh.py http://citibike-jc-full-web-f3-1:8501 /out/dashboard --duration 1860
+Chromium ran on citibike-net in the project browser image with Chromium Headless Shell and the Playwright Python library.
+Repeat the browser monitor from the published Makefile with: make web-autorefresh MODE=jc_full WEB_SERVICE=web-f3 WEB_REFRESH_DURATION=1860
+Batch clean-start used the existing Docker infra and a previously empty HDFS root, PostgreSQL schema and Kafka topic for jc_smoke.
+Smoke batch and serving commands correspond to the README f1 workflow. See clean-smoke.log for exit codes and corrections.

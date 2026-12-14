@@ -1,0 +1,222 @@
+{
+  "run_id": "20261214T095243Z_gold_jc_smoke",
+  "mode": "jc_smoke",
+  "scope_id": "jersey_city_only",
+  "step": "phase05_crosswalk_gold",
+  "dataset_version": "g1",
+  "config_sha256": "5ff65a7a67b3c45dbcc54abfcb47417a4171e326f25f752864edbc85a830b983",
+  "metadata_version": "jc-r70-1797241947-b9675670e2",
+  "metadata_observed_at_utc": "2026-12-14T09:52:41.667442Z",
+  "archive_time_partition_check": [
+    {
+      "source_year": 2025,
+      "source_month": 1,
+      "min_start": "2024-12-31 23:46:42.360000",
+      "max_start": "2025-01-31 23:53:42.476000",
+      "min_end": "2025-01-01 00:09:08.455000",
+      "max_end": "2025-01-31 23:56:23.266000",
+      "start_outside_archive_month": 2,
+      "end_outside_archive_month": 0,
+      "rows": 50590
+    }
+  ],
+  "archive_keyed_on": "ended_at",
+  "period_local": [
+    "2025-01-01T00:00:00-05:00",
+    "2025-02-01T00:00:00-05:00"
+  ],
+  "period_utc": [
+    "2025-01-01T05:00:00",
+    "2025-02-01T05:00:00"
+  ],
+  "n_hours": 744,
+  "crosswalk": {
+    "distinct_historical_ids": 138,
+    "match_methods": {
+      "unmatched": 6,
+      "short_name_exact": 132
+    },
+    "scope_by_method": {
+      "nyc_or_other": {
+        "gbfs_region_current": 51,
+        "reviewed_inferred_prefix_neighbors": 3
+      },
+      "hoboken": {
+        "gbfs_region_current": 26,
+        "reviewed_inferred_prefix_neighbors": 4
+      },
+      "unknown": {
+        "none": 1
+      },
+      "jersey_city": {
+        "gbfs_region_current": 52,
+        "reviewed_inferred_prefix_neighbors": 1
+      }
+    },
+    "jc_stations": 53,
+    "unknown_scope_ids": [
+      {
+        "id": "HB508",
+        "name": "Monroe St & 11 St",
+        "endpoints": 475,
+        "evidence": "inconclusive: prefix=HB; nearest=HB503:Hoboken District@68m; HB305:Hoboken District@287m; JC059:JC District@356m; within_1000m=True"
+      }
+    ],
+    "inferred_scope_ids": [
+      {
+        "id": "5329.03",
+        "name": "West St & Chambers St",
+        "scope": "nyc_or_other",
+        "evidence": "prefix=numeric_decimal; nearest=5368.03:NYC District@224m; 5329.09:NYC District@246m; 5329.13:NYC District@259m"
+      },
+      {
+        "id": "5561.06",
+        "name": "Lafayette St & Jersey St",
+        "scope": "nyc_or_other",
+        "evidence": "prefix=numeric_decimal; nearest=5561.08:NYC District@41m; 5561.04:NYC District@170m; 5679.08:NYC District@183m"
+      },
+      {
+        "id": "5847.01",
+        "name": "Christopher St & Greenwich St",
+        "scope": "nyc_or_other",
+        "evidence": "prefix=numeric_decimal; nearest=5847.10:NYC District@59m; 5847.06:NYC District@131m; 5805.05:NYC District@136m"
+      },
+      {
+        "id": "HB102",
+        "name": "Hoboken Terminal - River St & Hudson Pl",
+        "scope": "hoboken",
+        "evidence": "prefix=HB; nearest=HB107:Hoboken District@70m; HB101:Hoboken District@100m; HB103:Hoboken District@152m"
+      },
+      {
+        "id": "HB609",
+        "name": "River St & 1 St",
+        "scope": "hoboken",
+        "evidence": "prefix=HB; nearest=HB103:Hoboken District@95m; HB107:Hoboken District@163m; HB612:Hoboken District@177m"
+      },
+      {
+        "id": "HB610",
+        "name": "Adams St & 12 St",
+        "scope": "hoboken",
+        "evidence": "prefix=HB; nearest=HB505:Hoboken District@246m; HB506:Hoboken District@283m; HB503:Hoboken District@306m"
+      },
+      {
+        "id": "HB611",
+        "name": "4 St & River St",
+        "scope": "hoboken",
+        "evidence": "prefix=HB; nearest=HB602:Hoboken District@260m; HB103:Hoboken District@427m; HB601:Hoboken District@455m"
+      },
+      {
+        "id": "JC104",
+        "name": "Harborside",
+        "scope": "jersey_city",
+        "evidence": "prefix=JC; nearest=JC149:JC District@225m; JC116:JC District@321m; JC006:JC District@383m"
+      }
+    ]
+  },
+  "trip_cohorts": {
+    "internal_jc": 23713,
+    "no_jc_endpoint:hoboken_to_hoboken": 21216,
+    "jc_to_hoboken": 2523,
+    "hoboken_to_jc": 2411,
+    "no_jc_endpoint:hoboken_to_unknown": 232,
+    "no_jc_endpoint:unknown_to_hoboken": 214,
+    "jc_to_nyc_or_other": 106,
+    "jc_to_missing": 71,
+    "no_jc_endpoint:hoboken_to_missing": 40,
+    "no_jc_endpoint:hoboken_to_nyc_or_other": 36,
+    "unknown_to_jc": 15,
+    "jc_to_unknown": 11,
+    "no_jc_endpoint:unknown_to_unknown": 1,
+    "no_jc_endpoint:unknown_to_missing": 1
+  },
+  "eligibility_counts": {
+    "dep_eligible_in_window": 26422,
+    "arr_eligible_in_window": 26139,
+    "od_eligible_in_window": 23711,
+    "dep_eligible_outside_window": 2,
+    "arr_eligible_outside_window": 0
+  },
+  "gold_totals": {
+    "dep": 26422,
+    "arr": 26139,
+    "rows": 39432,
+    "distinct_keys": 39432
+  },
+  "od_totals": {
+    "trips": 23711,
+    "rows": 20601,
+    "keys": 20601
+  },
+  "coverage_counts": {
+    "covered|dep:complete|arr:complete": 38160,
+    "covered|dep:partial_tail_trips_end_after_last_archive|arr:complete": 1272
+  },
+  "covered_zero_share": {
+    "dep_zero_share": 0.6534540474741327,
+    "arr_zero_share": 0.6605041590586326
+  },
+  "checks": {
+    "trip_scope_join_no_multiplication": true,
+    "departures_reconciled": true,
+    "arrivals_reconciled": true,
+    "station_hour_keys_unique": true,
+    "station_hour_rows_expected": true,
+    "od_reconciled": true,
+    "od_keys_unique": true,
+    "no_hb_or_nyc_in_internal_od": true
+  },
+  "all_checks_pass": true,
+  "outputs": {
+    "silver/stations/crosswalk": {
+      "path": "/citibike/jersey_city_only/jc_smoke/silver/stations/crosswalk",
+      "exists": true,
+      "bytes": 44978,
+      "files": 4,
+      "dirs": 1
+    },
+    "silver/trips_scoped": {
+      "path": "/citibike/jersey_city_only/jc_smoke/silver/trips_scoped",
+      "exists": true,
+      "bytes": 8508080,
+      "files": 2,
+      "dirs": 3
+    },
+    "gold/station_hour": {
+      "path": "/citibike/jersey_city_only/jc_smoke/gold/station_hour",
+      "exists": true,
+      "bytes": 56511,
+      "files": 1,
+      "dirs": 2
+    },
+    "gold/od_hour": {
+      "path": "/citibike/jersey_city_only/jc_smoke/gold/od_hour",
+      "exists": true,
+      "bytes": 86428,
+      "files": 1,
+      "dirs": 2
+    },
+    "gold/top_od": {
+      "path": "/citibike/jersey_city_only/jc_smoke/gold/top_od",
+      "exists": true,
+      "bytes": 20780,
+      "files": 6,
+      "dirs": 1
+    }
+  },
+  "spark_plan_station_hour": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- Project [canonical_station_id#8980, year_month#8963, hour_start_utc#8943, utc_offset_h#8948, local_date#8952, local_hour#8957, dst_repeated_local_hour#8971, departures#9255L, arrivals#9267L, month_exposed#9243, coverage_status#9279, CASE WHEN NOT (coverage_status#9279 = covered) THEN coverage_status#9279 WHEN (hour_start_utc#8943 >= 2025-01-31 05:00:00) THEN partial_tail_trips_end_after_last_archive ELSE complete END AS departure_label_status#9292, CASE WHEN NOT (coverage_status#9279 = covered) THEN coverage_status#9279 ELSE complete END AS arrival_label_status#9306, hour_start_utc#8943 + INTERVAL '01' HOUR AS hour_end_utc#9321, g1 AS dataset_version#9337, jersey_city_only AS scope_id#9354, 20261214T095243Z_gold_jc_smoke AS gold_run_id#9372]\n   +- Project [canonical_station_id#8980, year_month#8963, hour_start_utc#8943, utc_offset_h#8948, local_date#8952, local_hour#8957, dst_repeated_local_hour#8971, departures#9255L, arrivals#9267L, month_exposed#9243, CASE WHEN NOT month_exposed#9243 THEN unknown_no_activity_in_month WHEN dst_repeated_local_hour#8971 THEN dst_ambiguous ELSE covered END AS coverage_status#9279]\n      +- Project [canonical_station_id#8980, year_month#8963, hour_start_utc#8943, utc_offset_h#8948, local_date#8952, local_hour#8957, dst_repeated_local_hour#8971, coalesce(departures#9023L, 0) AS departures#9255L, coalesce(arrivals#9068L, 0) AS arrivals#9267L, coalesce(month_exposed#9123, false) AS month_exposed#9243]\n         +- BroadcastHashJoin [canonical_station_id#8980, year_month#8963], [canonical_station_id#8982, year_month#9117], LeftOuter, BuildRight, false\n            :- Project [canonical_station_id#8980, hour_start_utc#8943, utc_offset_h#8948, local_date#8952, local_hour#8957, year_month#8963, dst_repeated_local_hour#8971, departures#9023L, arrivals#9068L]\n            :  +- BroadcastHashJoin [canonical_station_id#8980, hour_start_utc#8943], [canonical_station_id#9027, hour_start_utc#9028], LeftOuter, BuildRight, false\n            :     :- Project [canonical_station_id#8980, hour_start_utc#8943, utc_offset_h#8948, local_date#8952, local_hour#8957, year_month#8963, dst_repeated_local_hour#8971, departures#9023L]\n            :     :  +- BroadcastHashJoin [canonical_station_id#8980, hour_start_utc#8943], [canonical_station_id#8982, hour_start_utc#8983], LeftOuter, BuildRight, false\n            :     :     :- BroadcastNestedLoopJoin BuildRight, Cross\n            :     :     :  :- Scan ExistingRDD[canonical_station_id#8980]\n            :     :     :  +- BroadcastExchange IdentityBroadcastMode, [plan_id=5278]\n            :     :     :     +- Project [hour_start_utc#8943, utc_offset_h#8948, local_date#8952, local_hour#8957, year_month#8963, (_we0#8972L > 1) AS dst_repeated_local_hour#8971]\n            :     :     :        +- Window [count(1) windowspecdefinition(local_date#8952, local_hour#8957, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS _we0#8972L], [local_date#8952, local_hour#8957]\n            :     :     :           +- Sort [local_date#8952 ASC NULLS FIRST, local_hour#8957 ASC NULLS FIRST], false, 0\n            :     :     :              +- Exchange hashpartitioning(local_date#8952, local_hour#8957, 16), ENSURE_REQUIREMENTS, [plan_id=5273]\n            :     :     :                 +- Project [hour_start_utc#8943, cast((cast((cast(local_start#8945 as bigint) - cast(hour_start_utc#8943 as bigint)) as double) / 3600.0) as int) AS utc_offset_h#8948, cast(local_start#8945 as date) AS local_date#8952, hour(local_start#8945, Some(UTC)) AS local_hour#8957, date_format(local_start#8945, yyyy-MM, Some(UTC)) AS year_month#8963]\n            :     :     :                    +- Project [hour_start_utc#8943, from_utc_timestamp(hour_start_utc#8943, America/New_York) AS local_start#8945]\n            :     :     :                       +- Project [timestamp_seconds((1735707600 + (id#8941L * 3600))) AS hour_start_utc#8943]\n       ",
+  "timing_s": {
+    "crosswalk": 9.53,
+    "scoped": 12.53,
+    "station_hour": 15.71,
+    "od": 18.31
+  },
+  "spark": {
+    "spark_version": "3.5.9",
+    "master": "spark://spark-master:7077",
+    "app_id": "app-20261214095245-2856",
+    "default_parallelism": 3,
+    "shuffle_partitions": "16",
+    "executor_memory": "2g",
+    "captured_at_utc": "2026-12-14T09:53:06.352416Z"
+  }
+}

@@ -1,0 +1,7 @@
+PDF pages=6 bytes=1644345
+page=1 chars=1763 first_line=PROYEK AKHIR ANALISIS BIG DATA · DESEMBER 2026
+page=2 chars=1371 first_line=ARSITEKTUR SISTEM
+page=3 chars=2581 first_line=IMPLEMENTASI · DATA DAN STREAMING
+page=4 chars=2132 first_line=IMPLEMENTASI · MODEL DAN EVALUASI
+page=5 chars=1487 first_line=HASIL · FORECAST DAN DASHBOARD
+page=6 chars=2652 first_line=KESIMPULAN DAN REPRODUKSI

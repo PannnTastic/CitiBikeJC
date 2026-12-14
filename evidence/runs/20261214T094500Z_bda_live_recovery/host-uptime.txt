@@ -1,0 +1,5 @@
+reboot   system boot  6.8.0-151-generi Sat Dec 12 06:36:24 2026   still running
+shutdown system down  6.8.0-151-generi Sat Dec 12 06:36:12 2026 - Sat Dec 12 06:36:24 2026  (00:00)
+reboot   system boot  6.8.0-151-generi Fri Dec 11 23:32:13 2026 - Sat Dec 12 06:36:12 2026  (07:03)
+shutdown system down  6.8.0-151-generi Wed Dec  2 08:01:00 2026 - Fri Dec 11 23:32:13 2026 (9+15:31)
+reboot   system boot  6.8.0-151-generi Tue Dec  1 03:54:40 2026 - Wed Dec  2 08:01:00 2026 (1+04:06)

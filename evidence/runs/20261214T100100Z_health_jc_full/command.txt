@@ -1,0 +1,1 @@
+bash scripts/health.sh jc_full 

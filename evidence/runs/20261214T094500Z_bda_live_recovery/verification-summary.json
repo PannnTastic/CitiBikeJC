@@ -1,0 +1,25 @@
+{
+  "pg": {
+    "samples": 63,
+    "seconds": 1865,
+    "first_observation": "2026-12-14T09:59:51+00:00",
+    "last_observation": "2026-12-14T10:30:53+00:00",
+    "advances": 31,
+    "min_fresh_installed_stations": 77,
+    "max_age_seconds": 67,
+    "first_latest_batch": 1176,
+    "last_latest_batch": 1207,
+    "first_finalized_window_end": "2026-12-14T07:05:00+00:00",
+    "last_finalized_window_end": "2026-12-14T10:15:00+00:00"
+  },
+  "chromium": {
+    "samples": 63,
+    "seconds": 1860.1,
+    "first_observation": "2026-12-14T10:00:52.579680+00:00",
+    "last_observation": "2026-12-14T10:31:50.860306+00:00",
+    "advances_without_reload": 31,
+    "max_age_seconds": 71.7,
+    "map_canvases": 3,
+    "distinct_observations_seen_in_both": 31
+  }
+}

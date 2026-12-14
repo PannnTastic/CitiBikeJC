@@ -1,0 +1,23 @@
+ Container citibike-infra-spark-client-run-a4666806c239 Creating 
+ Container citibike-infra-spark-client-run-a4666806c239 Created 
+2026-12-14T09:54:37.919+0000 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-14T09:54:42.737+0000 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[test] departures baseline: MAE=0.7777 fit=0.0s
+[test] departures gbt_base_c0: MAE=0.6562 fit=15.24s
+[test] departures gbt_nmf4_c0: MAE=0.6593 fit=11.66s
+2026-12-14T09:55:23.002+0000 WARN DAGScheduler: Broadcasting large task binary with size 1110.6 KiB
+2026-12-14T09:55:23.451+0000 WARN DAGScheduler: Broadcasting large task binary with size 1881.0 KiB
+[test] departures rf_base_c0: MAE=0.6844 fit=2.41s
+2026-12-14T09:55:27.314+0000 WARN DAGScheduler: Broadcasting large task binary with size 1077.4 KiB
+2026-12-14T09:55:27.781+0000 WARN DAGScheduler: Broadcasting large task binary with size 1813.8 KiB
+[test] departures rf_nmf4_c0: MAE=0.6830 fit=2.67s
+[test] arrivals baseline: MAE=0.7399 fit=0.0s
+[test] arrivals gbt_base_c0: MAE=0.6462 fit=9.77s
+[test] arrivals gbt_nmf4_c0: MAE=0.6442 fit=9.95s
+2026-12-14T09:55:59.447+0000 WARN DAGScheduler: Broadcasting large task binary with size 1078.3 KiB
+2026-12-14T09:55:59.891+0000 WARN DAGScheduler: Broadcasting large task binary with size 1797.9 KiB
+[test] arrivals rf_base_c0: MAE=0.6697 fit=2.41s
+2026-12-14T09:56:04.187+0000 WARN DAGScheduler: Broadcasting large task binary with size 1056.0 KiB
+2026-12-14T09:56:04.647+0000 WARN DAGScheduler: Broadcasting large task binary with size 1747.5 KiB
+[test] arrivals rf_nmf4_c0: MAE=0.6717 fit=3.23s
+{"label": "SMOKE_ONLY", "model_version": "jc_smoke-f1-refit20250127-20261214T095435", "test_mae": {"departures": {"baseline": 0.7777, "gbt_base_c0": 0.6562, "gbt_nmf4_c0": 0.6593, "rf_base_c0": 0.6844, "rf_nmf4_c0": 0.683}, "arrivals": {"baseline": 0.7399, "gbt_base_c0": 0.6462, "gbt_nmf4_c0": 0.6442, "rf_base_c0": 0.6697, "rf_nmf4_c0": 0.6717}}, "test_rmse": {"departures": {"baseline": 1.4762, "gbt_base_c0": 1.1752, "gbt_nmf4_c0": 1.1728, "rf_base_c0": 1.2145, "rf_nmf4_c0": 1.1907}, "arrivals": {"baseline": 1.5031, "gbt_base_c0": 1.1839, "gbt_nmf4_c0": 1.1716, "rf_base_c0": 1.1965, "rf_nmf4_c0": 1.1646}}, "reload": {"departures": {"model": "gbt_base_c0", "max_abs_diff": 0.0, "rows": 5088, "ok": true}, "arrivals": {"model": "gbt_base_c0", "max_abs_diff": 0.0, "rows": 6360, "ok": true}}, "bootstrap": {"departures": {"rf_nmf4_c0 - rf_base_c0": {"mae_diff": -0.001451294405840291, "ci95": [-0.012777209270863555, 0.01309608175494311], "n_days": 4, "resamples": 2000, "relative_improvement_vs_b": 0.0021204085978259787}, "gbt_nmf4_c0 - gbt_base_c0": {"mae_diff": 0.0031425404573220076, "ci95": [-0.01013610963894962, 0.010985424096341276], "n_days": 4, "resamples": 2000, "relative_improvement_vs_b": -0.0047890040725158504}, "gbt_base_c0 - baseline": {"mae_diff": -0.12151310254298332, "ci95": [-0.21637631938981794, -0.05468598528813958], "n_days": 4, "resamples": 2000, "relative_improvement_vs_b": 0.1562442925799088}, "gbt_base_c0 - rf_base_c0": {"mae_diff": -0.028241755736121664, "ci95": [-0.037102596592422654, -0.0205307524902844], "n_days": 4, "resamples": 2000, "relative_improvement_vs_b": 0.04126251809390873}}, "arrivals": {"rf_nmf4_c0 - rf_base_c0": {"mae_diff": 0.0020433484263578995, "ci95": [-0.009893585062566117, 0.01520213111728445], "n_days": 5, "resamples": 2000, "relative_improvement_vs_b": -0.0030512581066423792}, "gbt_nmf4_c0 - gbt_base_c0": {"mae_diff": -0.0020218606041733597, "ci95": [-0.011244934007417438, 0.0063494335532796875], "n_days": 5, "resamples": 2000, "relative_improvement_vs_b": 0.0031289174052953348}, "gbt_base_c0 - baseline": {"mae_diff": -0.09375175196077289, "ci95": [-0.1962504080400408, -0.025105347780945864], "n_days": 5, "resamples": 2000, "relative_improvement_vs_b": 0.12670232521685412}, "gbt_base_c0 - rf_base_c0": {"mae_diff": -0.023488712244410487, "ci95": [-0.033995042180315835, -0.010185842781130126], "n_days": 5, "resamples": 2000, "relative_improvement_vs_b": 0.035074842217728726}}}, "timing": {"tested": 90.23}}

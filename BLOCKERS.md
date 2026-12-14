@@ -109,3 +109,21 @@ Validation: screenshot after fix shows target 10:00–11:00 EDT generated 09:05 
 - Verifikasi: 78/78 stasiun segar (< 10 menit) pukul 02:41 UTC. Batch normal 78 baris. Restart 0. AppTest web-f3: tidak ada exception, "Stasiun aktif 76 / 78".
 - Data: tidak ada data yang hilang. Kafka masih menyimpan antrean dan streaming memprosesnya ulang. `station_window` untuk 19–24 Nov terisi dari replay.
 - Belum ada: peringatan otomatis untuk disk VM atau HDFS safe mode. Image di VM yang bukan milik CitiBike (carla-macvnv-client, occl-pomdp-client, playwright, ±4 GB) tidak disentuh.
+
+## BLK-010 — Offset Kafka kedaluwarsa membuat streaming bda restart berulang
+
+Ditemukan 2026-12-14 09:45 UTC. Severity P1. PostgreSQL terakhir mencatat observasi 2 Desember, sementara collector masih menerbitkan 78 observasi per poll. Spark meminta offset 90636 di bawah offset tertua 90714, lalu berhenti dengan `OffsetOutOfRangeException`. Docker telah mencatat 2.801 restart saat pemeriksaan.
+
+Perbaikan mengikuti ADR-020 dengan mempertahankan checkpoint dan melanjutkan dari offset Kafka yang tersedia. Catatan boot menunjukkan host mati dari 2 Desember 08:01:00 UTC hingga 11 Desember 23:32:13 UTC. Kemacetan yang terukur setelah nyala ulang berasal dari offset yang sudah tidak tersedia; waktu persis Kafka menghapus segmen tersebut belum terverifikasi. Data yang sudah keluar dari retensi Kafka belum dipulihkan. Diagnosis dan hasil pemantauan tersimpan di `evidence/runs/20261214T094500Z_bda_live_recovery/`.
+
+## BLK-011 — Clean start gagal menulis file host dan mengekspor f1
+
+Ditemukan 2026-12-14 pada namespace kosong `jc_smoke`. Status diselesaikan melalui perbaikan kode dan pengujian ulang. User `spark` dalam kontainer tidak dapat membuat `data/raw` pada Docker native bda. Hak tulis diberikan lewat grup pengguna proyek ke driver sekali-jalan, dengan direktori output setgid. Uji juga menemukan variabel `mv` yang belum diinisialisasi saat transaksi ekspor f1 mengisi registry. Nilainya kini diambil dari registry HDFS yang sedang diekspor. Log percobaan awal dan pengulangan ada di `evidence/runs/20261214T094500Z_bda_live_recovery/clean-smoke.log`.
+
+## BLK-012 — Bukti pengumpulan mata kuliah perlu tindakan anggota tim
+
+Video dengan kedua mahasiswa tampil, kontribusi aktual yang dikonfirmasi anggota, dan verifikasi akses dashboard dari jaringan luar kampus belum tersedia. Dashboard saat ini diuji di bda dan terbatas pada jaringan yang diizinkan. Kode, laporan, dan screenshot dapat dikumpulkan secara terpisah. Ketentuan pengumpulan publik tetap perlu ditangani sesuai panduan dan otorisasi pengelola server.
+
+## BLK-013 — Image browser lama tidak selesai diunduh dari MCR
+
+Ditemukan 2026-12-14 pada pemeriksaan dashboard bda. Status diselesaikan. Pull image Playwright lama tidak menyelesaikan satu layer selama percobaan. Pemeriksaan beralih ke image verifikasi proyek dengan Chromium Headless Shell dari Debian, Playwright dan PyMuPDF. `make build-browser-check` dan `make web-screenshot MODE=jc_full WEB_SERVICE=web-f3` berhasil pada bda. Bukti ada pada run `20261214T101158Z_build_browser_check` dan `20261214T101537Z_web_screenshot_jc_full`.
