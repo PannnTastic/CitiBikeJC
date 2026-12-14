@@ -20,3 +20,7 @@
 1. Rekam video 5–10 menit dengan kedua anggota berbicara dan menunjukkan kontribusinya. Tambahkan kontribusi aktual ke `docs/team_contributions.md`.
 2. Pastikan tautan PDF, video, dan dashboard dapat dibuka oleh penilai. Koordinasikan akses dashboard di luar kampus dengan pengelola server.
 3. Kumpulkan tautan melalui MyKlass sesuai panduan mata kuliah.
+
+## GitHub
+
+Paket, kode, dan bukti dipublikasikan ke branch `main` pada commit `a9a3372270c6ad092a3e021fe08822bffa0f851e`. Hash diverifikasi langsung dari origin.
